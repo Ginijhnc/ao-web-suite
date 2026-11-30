@@ -1,2 +1,2 @@
-export { default as ErrorDialog } from './ErrorDialog';
+export { ErrorDialog } from './ErrorDialog';
 export type { ErrorDialogProps } from './ErrorDialog.types';

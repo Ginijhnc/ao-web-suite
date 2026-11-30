@@ -1,5 +1,5 @@
 import { HomeUploaders } from '@Components/pages/home';
-import DemoUploadFab from '@Components/pages/home/DemoUploadFab/DemoUploadFab';
+import { DemoUploadFab } from '@Components/pages/home/DemoUploadFab/DemoUploadFab';
 import { AppHeader } from '@Components/shared/AppHeader';
 import { Container } from '@Components/shared/Container';
 import { PageMetadata } from '@Components/shared/PageMeta';

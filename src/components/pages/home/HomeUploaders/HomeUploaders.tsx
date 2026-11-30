@@ -23,7 +23,7 @@ import { useGraphicsFiles } from '@Stores/graphicsStore';
 import { useIndices } from '@Stores/indicesStore';
 import { truncateNameList } from '@Utils/file';
 import { prefetchOverviewPage } from '@Utils/prefetcher';
-import UploaderStatusPanel from '../UploaderStatusPanel/UploaderStatusPanel';
+import { UploaderStatusPanel } from '../UploaderStatusPanel/UploaderStatusPanel';
 import {
 	actionsAndPanelGroupStyle,
 	actionsRowStyle,

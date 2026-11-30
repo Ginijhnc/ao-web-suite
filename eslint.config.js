@@ -11,6 +11,7 @@ import noDeepSharedImport from './scripts/eslint/rules/no-deep-shared-import.js'
 import requireUseDisclosureDestructuring from './scripts/eslint/rules/require-use-disclosure-destructuring.js';
 import requireProcessCwdFixtures from './scripts/eslint/rules/require-process-cwd-fixtures.js';
 import noDirectEnvAccess from './scripts/eslint/rules/no-direct-env-access.js';
+import noDefaultExportComponent from './scripts/eslint/rules/no-default-export-component.js';
 
 export default [
 	js.configs.recommended,
@@ -78,6 +79,12 @@ export default [
 			'local-env': {
 				rules: {
 					'no-direct-env-access': noDirectEnvAccess,
+				},
+			},
+			'local-components': {
+				rules: {
+					'no-default-export-component':
+						noDefaultExportComponent,
 				},
 			},
 		},
@@ -355,6 +362,12 @@ export default [
 		files: ['src/types/utility-types.ts'],
 		rules: {
 			'no-restricted-syntax': 'off',
+		},
+	},
+	{
+		files: ['**/*.tsx'],
+		rules: {
+			'local-components/no-default-export-component': 'error',
 		},
 	},
 	{
