@@ -1,6 +1,7 @@
 import path from 'path';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { VitePWA } from 'vite-plugin-pwa';
 import { deferCssPlugin } from './vite-plugin-defer-css.js';
 
 export default defineConfig({
@@ -24,6 +25,60 @@ export default defineConfig({
 			},
 		} as never),
 		deferCssPlugin(),
+		VitePWA({
+			registerType: 'autoUpdate',
+			manifest: {
+				name: 'AOWeb Suite',
+				short_name: 'AOWeb',
+				description:
+					'Administrador y editor de recursos para Argentum Online Web.',
+				theme_color: '#0E0D0A',
+				background_color: '#0E0D0A',
+				display: 'standalone',
+				scope: '/',
+				start_url: '/',
+				icons: [
+					{
+						src: '/favicon-32x32.png',
+						sizes: '32x32',
+						type: 'image/png',
+					},
+					{
+						src: '/apple-touch-icon.png',
+						sizes: '180x180',
+						type: 'image/png',
+					},
+				],
+			},
+			workbox: {
+				/* Precache every build chunk so lazy routes (@Pages/*)
+				   resolve from cache offline instead of surfacing
+				   PageErrorFallback for what is really just uncached. */
+				globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+				/* game_assets exceeds Workbox's 2 MiB precache limit and
+				   is handled by the runtimeCaching entry below instead. */
+				globIgnores: ['**/game_assets/**'],
+				/* SPA fallback: offline navigation resolves to the cached
+				   shell, replacing vercel.json's rewrite at the server. */
+				navigateFallback: '/index.html',
+				runtimeCaching: [
+					{
+						/* StaleWhileRevalidate: serves the cached file
+						   immediately, then refetches in the background,
+						   since these filenames can change in place. */
+						urlPattern: /\/game_assets\/.*/,
+						handler: 'StaleWhileRevalidate',
+						options: {
+							cacheName: 'game-assets-cache',
+							expiration: {
+								maxEntries: 500,
+								maxAgeSeconds: 60 * 60 * 24 * 30,
+							},
+						},
+					},
+				],
+			},
+		}),
 	],
 	resolve: {
 		alias: {
