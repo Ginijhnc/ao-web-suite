@@ -298,6 +298,9 @@ importers:
             globals:
                 specifier: 15.14.0
                 version: 15.14.0
+            happy-dom:
+                specifier: 21.0.4
+                version: 21.0.4
             husky:
                 specifier: 9.1.7
                 version: 9.1.7
@@ -321,7 +324,7 @@ importers:
                 version: 2.0.0(supports-color@7.2.0)(vite@8.3.4(@types/node@26.6.3)(terser@5.51.2)(yaml@2.9.1))(workbox-build@7.4.1(supports-color@7.2.0))(workbox-window@7.4.1)
             vitest:
                 specifier: 5.0.2
-                version: 5.0.2(@types/node@26.6.3)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.0.2)(jsdom@30.1.3)(vite@8.3.4(@types/node@26.6.3)(terser@5.51.2)(yaml@2.9.1))
+                version: 5.0.2(@types/node@26.6.3)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.0.2)(happy-dom@21.0.4)(jsdom@30.1.3)(vite@8.3.4(@types/node@26.6.3)(terser@5.51.2)(yaml@2.9.1))
             workbox-window:
                 specifier: 7.4.1
                 version: 7.4.1
@@ -2224,6 +2227,18 @@ packages:
                 integrity: sha512-ScaPdn1dQczgbl0QFTeTOmVHFULt394XJgOQNoyVhZ6r2vLnMLJfBPd53SB52T/3G36VI1/g2MZaX0cwDuXsfw==,
             }
 
+    '@types/whatwg-mimetype@3.0.2':
+        resolution:
+            {
+                integrity: sha512-c2AKvDT8ToxLIOUlN51gTiHXflsfIFisS4pO7pDPoKouJCESkhZnEy623gwP9laCy5lnLDAw1vAzu2vM2YLOrA==,
+            }
+
+    '@types/ws@8.18.2':
+        resolution:
+            {
+                integrity: sha512-67MQl+fpWKVTT1NYdnmo3U4sc/xPo/zQBncVnI74qmQa0z/b+1g6iYqNmGCPbxO+zz2aklb08a0oHfegiVd0/w==,
+            }
+
     '@typescript-eslint/eslint-plugin@8.70.1':
         resolution:
             {
@@ -2660,6 +2675,13 @@ packages:
                 integrity: sha512-E+XQCRwSbaaiChtv6k6Dwgc+bx+Bs6vuKJHHl5kox/BaKbhiXzqQOwK4cO22yElGp2OCmjwVhT3HmxgyPGnJfQ==,
             }
 
+    buffer-image-size@0.6.4:
+        resolution:
+            {
+                integrity: sha512-nEh+kZOPY1w+gcCMobZ6ETUp9WfibndnosbpwB1iJk/8Gt5ZF2bhS6+B6bPYz424KtwsR6Rflc3tCz1/ghX2dQ==,
+            }
+        engines: { node: '>=4.0' }
+
     call-bind-apply-helpers@1.0.2:
         resolution:
             {
@@ -2955,6 +2977,13 @@ packages:
             {
                 integrity: sha512-dKeYk/3SFQz+nXi5whp3OuJzeWABEG4zCtkWJ9+Vby1E1iFM2y0gElRtQvNXRPJTsj8WAF4HMP7hvP790QtJ9g==,
             }
+
+    entities@7.0.1:
+        resolution:
+            {
+                integrity: sha512-TWrgLOFUQTH994YUyl1yT4uyavY5nNB5muff+RtWaqNVCAK408b5ZnnbNAUEWLTCpum9w6arT70i1XdQ4UeOPA==,
+            }
+        engines: { node: '>=0.12' }
 
     entities@8.1.0:
         resolution:
@@ -3452,6 +3481,13 @@ packages:
             {
                 integrity: sha512-iuyGF2E4oafQfPsRrG2wtY2ILupMhvtdrhzrxB+0VcjsPpSPttpfYdjnGFGsTi5MaJFjI1jOKHPQ6UTbTj9TAw==,
             }
+
+    happy-dom@21.0.4:
+        resolution:
+            {
+                integrity: sha512-tFm+GaLBgo6o0awHnvHaNoraVo27qJ+2tZEtZ+cIa08hXbeitrxAJajLI05hsUy/2/YTKcUjQYzHe5mCcraLBw==,
+            }
+        engines: { node: '>=20.0.0' }
 
     has-bigints@1.1.0:
         resolution:
@@ -5299,6 +5335,13 @@ packages:
             }
         engines: { node: '>=20' }
 
+    whatwg-mimetype@3.0.0:
+        resolution:
+            {
+                integrity: sha512-nt+N2dzIutVRxARx1nghPKGv1xHikU7HKdfafKkLNLindmPU/ch3U31NOCGGA/dmPcmb1VlofO0vnKAcsm0o/Q==,
+            }
+        engines: { node: '>=12' }
+
     whatwg-mimetype@5.0.0:
         resolution:
             {
@@ -5461,6 +5504,21 @@ packages:
                 integrity: sha512-notZDH2u8VXaqyuD7xaqIfEFi6SRM4SUSd7ewe9PDsVqADuepxX2ZMY3uvuZGxzY5ZOsGC/vD3A/3smFtJt4/A==,
             }
 
+    ws@8.23.0:
+        resolution:
+            {
+                integrity: sha512-wCkmX8QMOrKjgO8HW2WyDbTSGeqkocxgDzS9iR79rEAexty6/2qzilx3Ag8Tqf9ykop3irLKle0MtVn5qjVnoQ==,
+            }
+        engines: { node: '>=10.0.0' }
+        peerDependencies:
+            bufferutil: ^4.0.1
+            utf-8-validate: '>=5.0.2'
+        peerDependenciesMeta:
+            bufferutil:
+                optional: true
+            utf-8-validate:
+                optional: true
+
     xml-name-validator@5.0.0:
         resolution:
             {
@@ -5608,7 +5666,7 @@ snapshots:
 
     '@babel/helper-annotate-as-pure@7.29.7':
         dependencies:
-            '@babel/types': 7.29.8
+            '@babel/types': 7.29.14
 
     '@babel/helper-compilation-targets@7.29.13':
         dependencies:
@@ -5649,7 +5707,7 @@ snapshots:
     '@babel/helper-define-polyfill-provider@0.6.8(@babel/core@7.29.7(supports-color@7.2.0))(supports-color@7.2.0)':
         dependencies:
             '@babel/core': 7.29.7(supports-color@7.2.0)
-            '@babel/helper-compilation-targets': 7.29.7
+            '@babel/helper-compilation-targets': 7.29.13
             '@babel/helper-plugin-utils': 7.29.7
             debug: 4.4.3(supports-color@7.2.0)
             lodash.debounce: 4.0.8
@@ -5694,7 +5752,7 @@ snapshots:
 
     '@babel/helper-optimise-call-expression@7.29.7':
         dependencies:
-            '@babel/types': 7.29.8
+            '@babel/types': 7.29.14
 
     '@babel/helper-plugin-utils@7.29.7': {}
 
@@ -5703,7 +5761,7 @@ snapshots:
             '@babel/core': 7.29.7(supports-color@7.2.0)
             '@babel/helper-annotate-as-pure': 7.29.7
             '@babel/helper-wrap-function': 7.29.14(supports-color@7.2.0)
-            '@babel/traverse': 7.29.10(supports-color@7.2.0)
+            '@babel/traverse': 7.29.14(supports-color@7.2.0)
         transitivePeerDependencies:
             - supports-color
 
@@ -5712,7 +5770,7 @@ snapshots:
             '@babel/core': 7.29.7(supports-color@7.2.0)
             '@babel/helper-member-expression-to-functions': 7.29.14(supports-color@7.2.0)
             '@babel/helper-optimise-call-expression': 7.29.7
-            '@babel/traverse': 7.29.10(supports-color@7.2.0)
+            '@babel/traverse': 7.29.14(supports-color@7.2.0)
         transitivePeerDependencies:
             - supports-color
 
@@ -5756,7 +5814,7 @@ snapshots:
         dependencies:
             '@babel/core': 7.29.7(supports-color@7.2.0)
             '@babel/helper-plugin-utils': 7.29.7
-            '@babel/traverse': 7.29.10(supports-color@7.2.0)
+            '@babel/traverse': 7.29.14(supports-color@7.2.0)
         transitivePeerDependencies:
             - supports-color
 
@@ -5791,7 +5849,7 @@ snapshots:
         dependencies:
             '@babel/core': 7.29.7(supports-color@7.2.0)
             '@babel/helper-plugin-utils': 7.29.7
-            '@babel/traverse': 7.29.10(supports-color@7.2.0)
+            '@babel/traverse': 7.29.14(supports-color@7.2.0)
         transitivePeerDependencies:
             - supports-color
 
@@ -5825,7 +5883,7 @@ snapshots:
             '@babel/core': 7.29.7(supports-color@7.2.0)
             '@babel/helper-plugin-utils': 7.29.7
             '@babel/helper-remap-async-to-generator': 7.29.7(@babel/core@7.29.7(supports-color@7.2.0))(supports-color@7.2.0)
-            '@babel/traverse': 7.29.10(supports-color@7.2.0)
+            '@babel/traverse': 7.29.14(supports-color@7.2.0)
         transitivePeerDependencies:
             - supports-color
 
@@ -5868,11 +5926,11 @@ snapshots:
         dependencies:
             '@babel/core': 7.29.7(supports-color@7.2.0)
             '@babel/helper-annotate-as-pure': 7.29.7
-            '@babel/helper-compilation-targets': 7.29.7
+            '@babel/helper-compilation-targets': 7.29.13
             '@babel/helper-globals': 7.29.7
             '@babel/helper-plugin-utils': 7.29.7
             '@babel/helper-replace-supers': 7.29.7(@babel/core@7.29.7(supports-color@7.2.0))(supports-color@7.2.0)
-            '@babel/traverse': 7.29.10(supports-color@7.2.0)
+            '@babel/traverse': 7.29.14(supports-color@7.2.0)
         transitivePeerDependencies:
             - supports-color
 
@@ -5941,9 +5999,9 @@ snapshots:
     '@babel/plugin-transform-function-name@7.29.7(@babel/core@7.29.7(supports-color@7.2.0))(supports-color@7.2.0)':
         dependencies:
             '@babel/core': 7.29.7(supports-color@7.2.0)
-            '@babel/helper-compilation-targets': 7.29.7
+            '@babel/helper-compilation-targets': 7.29.13
             '@babel/helper-plugin-utils': 7.29.7
-            '@babel/traverse': 7.29.10(supports-color@7.2.0)
+            '@babel/traverse': 7.29.14(supports-color@7.2.0)
         transitivePeerDependencies:
             - supports-color
 
@@ -5986,10 +6044,10 @@ snapshots:
     '@babel/plugin-transform-modules-systemjs@7.29.8(@babel/core@7.29.7(supports-color@7.2.0))(supports-color@7.2.0)':
         dependencies:
             '@babel/core': 7.29.7(supports-color@7.2.0)
-            '@babel/helper-module-transforms': 7.29.7(@babel/core@7.29.7(supports-color@7.2.0))(supports-color@7.2.0)
+            '@babel/helper-module-transforms': 7.29.14(@babel/core@7.29.7(supports-color@7.2.0))(supports-color@7.2.0)
             '@babel/helper-plugin-utils': 7.29.7
             '@babel/helper-validator-identifier': 7.29.7
-            '@babel/traverse': 7.29.10(supports-color@7.2.0)
+            '@babel/traverse': 7.29.14(supports-color@7.2.0)
         transitivePeerDependencies:
             - supports-color
 
@@ -6025,11 +6083,11 @@ snapshots:
     '@babel/plugin-transform-object-rest-spread@7.29.7(@babel/core@7.29.7(supports-color@7.2.0))(supports-color@7.2.0)':
         dependencies:
             '@babel/core': 7.29.7(supports-color@7.2.0)
-            '@babel/helper-compilation-targets': 7.29.7
+            '@babel/helper-compilation-targets': 7.29.13
             '@babel/helper-plugin-utils': 7.29.7
             '@babel/plugin-transform-destructuring': 7.29.13(@babel/core@7.29.7(supports-color@7.2.0))(supports-color@7.2.0)
             '@babel/plugin-transform-parameters': 7.29.7(@babel/core@7.29.7(supports-color@7.2.0))
-            '@babel/traverse': 7.29.10(supports-color@7.2.0)
+            '@babel/traverse': 7.29.14(supports-color@7.2.0)
         transitivePeerDependencies:
             - supports-color
 
@@ -6229,7 +6287,7 @@ snapshots:
         dependencies:
             '@babel/core': 7.29.7(supports-color@7.2.0)
             '@babel/helper-plugin-utils': 7.29.7
-            '@babel/types': 7.29.8
+            '@babel/types': 7.29.14
             esutils: 2.0.3
 
     '@babel/runtime@7.29.10': {}
@@ -6662,7 +6720,7 @@ snapshots:
 
     '@rollup/pluginutils@5.5.1(rollup@4.68.7)':
         dependencies:
-            '@types/estree': 1.0.9
+            '@types/estree': 1.0.10
             estree-walker: 2.0.2
             picomatch: 4.0.7
         optionalDependencies:
@@ -6769,7 +6827,7 @@ snapshots:
             picocolors: 1.1.1
             redent: 3.0.0
         optionalDependencies:
-            vitest: 5.0.2(@types/node@26.6.3)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.0.2)(jsdom@30.1.3)(vite@8.3.4(@types/node@26.6.3)(terser@5.51.2)(yaml@2.9.1))
+            vitest: 5.0.2(@types/node@26.6.3)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.0.2)(happy-dom@21.0.4)(jsdom@30.1.3)(vite@8.3.4(@types/node@26.6.3)(terser@5.51.2)(yaml@2.9.1))
 
     '@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
         dependencies:
@@ -6832,6 +6890,12 @@ snapshots:
     '@types/resolve@1.20.2': {}
 
     '@types/trusted-types@2.0.7': {}
+
+    '@types/whatwg-mimetype@3.0.2': {}
+
+    '@types/ws@8.18.2':
+        dependencies:
+            '@types/node': 26.6.3
 
     '@typescript-eslint/eslint-plugin@8.70.1(@typescript-eslint/parser@8.70.1(eslint@9.39.5(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@9.39.5(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)':
         dependencies:
@@ -6941,7 +7005,7 @@ snapshots:
             obug: 3.0.0
             std-env: 4.3.0
             tinyrainbow: 3.2.0
-            vitest: 5.0.2(@types/node@26.6.3)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.0.2)(jsdom@30.1.3)(vite@8.3.4(@types/node@26.6.3)(terser@5.51.2)(yaml@2.9.1))
+            vitest: 5.0.2(@types/node@26.6.3)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.0.2)(happy-dom@21.0.4)(jsdom@30.1.3)(vite@8.3.4(@types/node@26.6.3)(terser@5.51.2)(yaml@2.9.1))
 
     '@vitest/istanbul-lib-coverage@2.1.0': {}
 
@@ -6972,7 +7036,7 @@ snapshots:
             pathe: 2.0.3
             sirv: 3.0.2
             tinyrainbow: 3.2.0
-            vitest: 5.0.2(@types/node@26.6.3)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.0.2)(jsdom@30.1.3)(vite@8.3.4(@types/node@26.6.3)(terser@5.51.2)(yaml@2.9.1))
+            vitest: 5.0.2(@types/node@26.6.3)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.0.2)(happy-dom@21.0.4)(jsdom@30.1.3)(vite@8.3.4(@types/node@26.6.3)(terser@5.51.2)(yaml@2.9.1))
 
     '@vitest/utils@5.0.2':
         dependencies:
@@ -7168,6 +7232,10 @@ snapshots:
 
     buffer-from@1.1.2: {}
 
+    buffer-image-size@0.6.4:
+        dependencies:
+            '@types/node': 26.6.3
+
     call-bind-apply-helpers@1.0.2:
         dependencies:
             es-errors: 1.3.0
@@ -7328,6 +7396,8 @@ snapshots:
             jake: 10.9.4
 
     electron-to-chromium@1.5.449: {}
+
+    entities@7.0.1: {}
 
     entities@8.1.0: {}
 
@@ -7744,6 +7814,19 @@ snapshots:
     gopd@1.2.0: {}
 
     graceful-fs@4.2.12: {}
+
+    happy-dom@21.0.4:
+        dependencies:
+            '@types/node': 26.6.3
+            '@types/whatwg-mimetype': 3.0.2
+            '@types/ws': 8.18.2
+            buffer-image-size: 0.6.4
+            entities: 7.0.1
+            whatwg-mimetype: 3.0.0
+            ws: 8.23.0
+        transitivePeerDependencies:
+            - bufferutil
+            - utf-8-validate
 
     has-bigints@1.1.0: {}
 
@@ -8807,7 +8890,7 @@ snapshots:
             terser: 5.51.2
             yaml: 2.9.1
 
-    vitest@5.0.2(@types/node@26.6.3)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.0.2)(jsdom@30.1.3)(vite@8.3.4(@types/node@26.6.3)(terser@5.51.2)(yaml@2.9.1)):
+    vitest@5.0.2(@types/node@26.6.3)(@vitest/coverage-v8@5.1.0)(@vitest/ui@5.0.2)(happy-dom@21.0.4)(jsdom@30.1.3)(vite@8.3.4(@types/node@26.6.3)(terser@5.51.2)(yaml@2.9.1)):
         dependencies:
             '@types/chai': 5.2.3
             '@vitest/mocker': 5.0.2(vite@8.3.4(@types/node@26.6.3)(terser@5.51.2)(yaml@2.9.1))
@@ -8827,6 +8910,7 @@ snapshots:
             '@types/node': 26.6.3
             '@vitest/coverage-v8': 5.1.0(vitest@5.0.2)
             '@vitest/ui': 5.0.2(vitest@5.0.2)
+            happy-dom: 21.0.4
             jsdom: 30.1.3
         transitivePeerDependencies:
             - msw
@@ -8836,6 +8920,8 @@ snapshots:
             xml-name-validator: 5.0.0
 
     webidl-conversions@8.0.1: {}
+
+    whatwg-mimetype@3.0.0: {}
 
     whatwg-mimetype@5.0.0: {}
 
@@ -9008,6 +9094,8 @@ snapshots:
         dependencies:
             '@types/trusted-types': 2.0.7
             workbox-core: 7.4.1
+
+    ws@8.23.0: {}
 
     xml-name-validator@5.0.0: {}
 
