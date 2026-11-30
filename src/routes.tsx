@@ -100,6 +100,14 @@ export const router = createBrowserRouter([
 					return { Component: SettingsPage };
 				},
 			},
+			{
+				path: ROUTES.TUTORIAL,
+				lazy: async () => {
+					const { TutorialPage } =
+						await import('@Pages/TutorialPage');
+					return { Component: TutorialPage };
+				},
+			},
 			// temporal hasta que termine de agregar todas las páginas
 			{ path: '*', element: null },
 		],
