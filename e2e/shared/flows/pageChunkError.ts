@@ -5,11 +5,13 @@ import { SidebarTestHelpers } from '../helpers/SidebarTestHelpers';
 export const assertPageChunkFailureShowsFallback = async (
 	page: Page,
 ): Promise<void> => {
-	await page.goto(ROUTES.RECURSOS, { waitUntil: 'domcontentloaded' });
-
+	/* Registered before navigation to also catch any eager prefetch,
+	   not just the on-demand import on click. */
 	await page.route(/LogsPage/, (route) => {
 		return route.abort();
 	});
+
+	await page.goto(ROUTES.RECURSOS, { waitUntil: 'domcontentloaded' });
 
 	const logsNavLink = SidebarTestHelpers.getNavLink(
 		page,

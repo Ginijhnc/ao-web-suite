@@ -13,12 +13,12 @@ type LogsPersistedState = { state: { entries: ReadonlyArray<LogEntry> } };
 export const assertDialogChunkFailureBehaviour = async (
 	page: Page,
 ): Promise<void> => {
-	await seedAndNavigate(page, loadFixture());
-	await LogsTestHelpers.waitForLogsTable(page);
-
 	await page.route(/LogDetailDialog/, (route) => {
 		return route.abort();
 	});
+
+	await seedAndNavigate(page, loadFixture());
+	await LogsTestHelpers.waitForLogsTable(page);
 
 	await LogsTestHelpers.openDetailDialog(page, TARGET_ROW_INDEX);
 

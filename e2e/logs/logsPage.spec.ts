@@ -136,8 +136,14 @@ test('logs page: confirming delete removes the entry from the table', async ({
 	await assertDeleteConfirmRemovesRow(page);
 });
 
-test('logs page: dialog chunk load failure shows toast and logs the error', async ({
-	page,
-}) => {
-	await assertDialogChunkFailureBehaviour(page);
+test.describe(() => {
+	/* The SW precaches this chunk, so page.route() would never see
+	   a request to abort unless service workers are blocked. */
+	test.use({ serviceWorkers: 'block' });
+
+	test('logs page: dialog chunk load failure shows toast and logs the error', async ({
+		page,
+	}) => {
+		await assertDialogChunkFailureBehaviour(page);
+	});
 });
