@@ -43,7 +43,7 @@ const getGraphicsLabel = (count: number): string => {
 	return `${count} imágenes subidas.`;
 };
 
-const UploaderStatusPanel = (
+export const UploaderStatusPanel = (
 	props: UploaderStatusPanelProps,
 ): React.ReactElement => {
 	if (props.variant === 'checklist') {
@@ -65,5 +65,3 @@ const UploaderStatusPanel = (
 		</aside>
 	);
 };
-
-export default UploaderStatusPanel;

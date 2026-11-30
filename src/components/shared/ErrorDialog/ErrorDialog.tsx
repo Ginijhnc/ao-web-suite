@@ -16,7 +16,7 @@ import type { ErrorDialogProps } from './ErrorDialog.types';
  * dialog using the Dialog primitives. For an example of that, see
  * LogDetailDialog.
  */
-const ErrorDialog = ({
+export const ErrorDialog = ({
 	open,
 	title,
 	message,
@@ -39,5 +39,3 @@ const ErrorDialog = ({
 		</Dialog>
 	);
 };
-
-export default ErrorDialog;

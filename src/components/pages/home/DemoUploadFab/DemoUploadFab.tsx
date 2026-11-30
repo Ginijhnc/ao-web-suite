@@ -10,7 +10,7 @@ import { useIndices } from '@Stores/indicesStore';
 import theme from '@Theme/theme';
 import { fabStyle } from './DemoUploadFab.styles';
 
-const DemoUploadFab = (): React.ReactElement | null => {
+export const DemoUploadFab = (): React.ReactElement | null => {
 	const isHydrated = useHydrated();
 	const graphicsFiles = useGraphicsFiles();
 	const dats = useDats();
@@ -55,5 +55,3 @@ const DemoUploadFab = (): React.ReactElement | null => {
 		</Tooltip>
 	);
 };
-
-export default DemoUploadFab;
