@@ -7,7 +7,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
 	test: {
 		globals: true,
-		environment: 'jsdom',
+		environment: 'happy-dom',
+		pool: 'threads',
+		isolate: false,
 		setupFiles: ['./vitest.setup.ts'],
 		include: [
 			'src/**/*.{test,spec}.{js,jsx,ts,tsx}',
