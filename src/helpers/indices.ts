@@ -1,5 +1,6 @@
 import type { IndiceName } from '@Constants/indices';
-import { INDICE_SCHEMAS } from '@Types/indices';
+import { INDICE_SCHEMAS, type IndiceEntriesByName } from '@Types/indices';
+import type { ValueOf } from '@Types/utility-types';
 
 /**
  * Extracts the lowercase basename (filename without extension) so it
@@ -30,10 +31,9 @@ export const stripZeroSentinels = (
 };
 
 /** Parsed and zero-stripped content of a single índice file. */
-export type ParsedIndice = {
-	name: IndiceName;
-	entries: ReadonlyArray<unknown>;
-};
+export type ParsedIndice = ValueOf<{
+	[K in IndiceName]: { name: K; entries: IndiceEntriesByName[K] };
+}>;
 
 export type IndiceParseResult =
 	| { success: true; parsed: ParsedIndice }
@@ -85,5 +85,8 @@ export const parseIndiceFile = (
 		};
 	}
 
-	return { success: true, parsed: { name, entries: result.data } };
+	return {
+		success: true,
+		parsed: { name, entries: result.data } as ParsedIndice,
+	};
 };

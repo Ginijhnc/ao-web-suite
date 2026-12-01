@@ -9,11 +9,9 @@ import {
 import {
 	DAT_ENTRY_KEYS,
 	DAT_SCHEMAS,
-	type HechizosDat,
-	type NpcsDat,
-	type ObjDat,
+	type DatDataByName,
 } from '@Types/dats';
-import type { DeepWriteable } from '@Types/utility-types';
+import type { DeepWriteable, ValueOf } from '@Types/utility-types';
 
 type RawPair = {
 	key: string;
@@ -377,10 +375,9 @@ export const parseHechizoTargets = (
 	return parseApostropheCategories(segment);
 };
 
-export type ParsedDat =
-	| { name: 'npcs'; data: NpcsDat }
-	| { name: 'obj'; data: ObjDat }
-	| { name: 'hechizos'; data: HechizosDat };
+export type ParsedDat = ValueOf<{
+	[K in DatName]: { name: K; data: DatDataByName[K] };
+}>;
 
 export type DatParseFailureReason =
 	| 'missing-header'

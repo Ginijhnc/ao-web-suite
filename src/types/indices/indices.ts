@@ -63,7 +63,11 @@ export const INDICE_SCHEMAS = {
 	[INDICES_NAMES.ESCUDOS]: escudosIndiceSchema,
 	[INDICES_NAMES.FXS]: fxsIndiceSchema,
 	[INDICES_NAMES.GRAFICOS]: graficosIndiceSchema,
-} satisfies Record<IndiceName, z.ZodType>;
+} as const satisfies Record<IndiceName, z.ZodType>;
+
+export type IndiceEntriesByName = {
+	[K in IndiceName]: z.infer<(typeof INDICE_SCHEMAS)[K]>;
+};
 
 export type DirectionalEntry = z.infer<typeof directionalEntrySchema>;
 export type ArmasIndice = z.infer<typeof armasIndiceSchema>;
