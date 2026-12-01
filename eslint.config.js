@@ -12,6 +12,7 @@ import requireUseDisclosureDestructuring from './scripts/eslint/rules/require-us
 import requireProcessCwdFixtures from './scripts/eslint/rules/require-process-cwd-fixtures.js';
 import noDirectEnvAccess from './scripts/eslint/rules/no-direct-env-access.js';
 import noDefaultExportComponent from './scripts/eslint/rules/no-default-export-component.js';
+import commentConventions from './scripts/eslint/rules/comment-conventions.js';
 
 export default [
 	js.configs.recommended,
@@ -85,6 +86,11 @@ export default [
 				rules: {
 					'no-default-export-component':
 						noDefaultExportComponent,
+				},
+			},
+			'local-comments': {
+				rules: {
+					'comment-conventions': commentConventions,
 				},
 			},
 		},
@@ -325,6 +331,7 @@ export default [
 			'local-shared/no-deep-shared-import': 'error',
 			'local-hooks/require-use-disclosure-destructuring': 'error',
 			'local-env/no-direct-env-access': 'error',
+			'local-comments/comment-conventions': 'error',
 
 			/* ==================== Import Organization ==================== */
 			'import/order': [
