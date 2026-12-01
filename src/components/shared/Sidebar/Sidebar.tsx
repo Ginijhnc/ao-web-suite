@@ -1,6 +1,7 @@
 import { ChevronLeftIcon, CloseIcon, MenuIcon } from '@Components/icons';
 import { Text } from '@Components/shared/Text';
 import { Tooltip, loadMuiTooltip } from '@Components/shared/Tooltip';
+import { cx } from '@emotion/css';
 import { useAppNavigate } from '@Hooks/useAppNavigate';
 import { useAssetsReady } from '@Hooks/useAssetsReady';
 import Drawer from '@mui/material/Drawer';
@@ -26,7 +27,6 @@ import {
 	sidebarLinksStyle,
 	sidebarLinksCollapsedStyle,
 	linkDisabledStyle,
-	sidebarNavItemCollapsedStyle,
 	sidebarNavItemStyle,
 	sidebarStyle,
 } from './Sidebar.styles';
@@ -50,7 +50,7 @@ const SidebarMobileDrawerToggle = ({
 			type="button"
 			className={mobileDrawerToggleStyle}
 			onClick={onToggleMobile}
-			aria-label={isMobileOpen ? 'Expandir menú' : 'Contraer menú'}
+			aria-label={isMobileOpen ? 'Contraer menú' : 'Expandir menú'}
 			aria-expanded={isMobileOpen}
 		>
 			{isMobileOpen ? <CloseIcon /> : <MenuIcon />}
@@ -102,22 +102,18 @@ const SidebarBadge = ({
 const SidebarInternalLinkItem = ({
 	link,
 	isActive,
-	isCollapsed,
 	isDisabled,
 	showTooltip,
 	badge,
 	onNavigate,
 }: SidebarInternalLinkItemProps): React.ReactElement => {
 	const Icon = link.icon;
-	const navItemClassName = [
+	const navItemClassName = cx(
 		linkStyle,
 		sidebarNavItemStyle,
-		isCollapsed ? sidebarNavItemCollapsedStyle : undefined,
-		isActive ? linkActiveStyle : undefined,
-		isDisabled ? linkDisabledStyle : undefined,
-	]
-		.filter(Boolean)
-		.join(' ');
+		isActive && linkActiveStyle,
+		isDisabled && linkDisabledStyle,
+	);
 
 	const button = (
 		<button
@@ -164,17 +160,10 @@ const SidebarInternalLinkItem = ({
 
 const SidebarExternalLinkItem = ({
 	link,
-	isCollapsed,
 	showTooltip,
 }: SidebarExternalLinkItemProps): React.ReactElement => {
 	const Icon = link.icon;
-	const externalLinkClassName = [
-		linkStyle,
-		sidebarNavItemStyle,
-		isCollapsed ? sidebarNavItemCollapsedStyle : undefined,
-	]
-		.filter(Boolean)
-		.join(' ');
+	const externalLinkClassName = cx(linkStyle, sidebarNavItemStyle);
 
 	const anchor = (
 		<a
@@ -225,12 +214,10 @@ const SidebarLinks = ({
 		),
 	};
 
-	const linksClassName = [
+	const linksClassName = cx(
 		sidebarLinksStyle,
-		isCollapsed ? sidebarLinksCollapsedStyle : undefined,
-	]
-		.filter(Boolean)
-		.join(' ');
+		isCollapsed && sidebarLinksCollapsedStyle,
+	);
 
 	return (
 		<div className={linksClassName}>
@@ -246,7 +233,6 @@ const SidebarLinks = ({
 						key={link.route}
 						link={link}
 						isActive={pathname === link.route}
-						isCollapsed={isCollapsed}
 						isDisabled={isDisabled}
 						showTooltip={showTooltip}
 						badge={badge}
@@ -259,7 +245,6 @@ const SidebarLinks = ({
 					<SidebarExternalLinkItem
 						key={link.href}
 						link={link}
-						isCollapsed={isCollapsed}
 						showTooltip={showTooltip}
 					/>
 				);
@@ -286,12 +271,10 @@ export const Sidebar = ({
 		onAfterNavigation();
 	};
 
-	const sidebarPaperClassName = [
+	const sidebarPaperClassName = cx(
 		sidebarStyle,
-		isCollapsed ? sidebarCollapsedStyle : undefined,
-	]
-		.filter(Boolean)
-		.join(' ');
+		isCollapsed && sidebarCollapsedStyle,
+	);
 
 	return (
 		<>
