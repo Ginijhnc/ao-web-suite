@@ -21,9 +21,11 @@ import { getDatsActions } from '@Stores/datsStore';
 import { getGraphicsActions } from '@Stores/graphicsStore';
 import { getIndicesActions } from '@Stores/indicesStore';
 import type {
+	DatRecord,
 	FileMeta,
+	IndiceRecord,
 	StoreName,
-	StoredFile,
+	StoredGraphic,
 	ValidationResult,
 } from '@Types/database';
 import type { FileTypeConfig } from '@Types/fileUploader';
@@ -85,7 +87,7 @@ const indicesConfig: FileTypeConfig = {
 	},
 	buildRecordsFromValidation: ({ parsedIndices }) => {
 		const uploadedAt = Date.now();
-		return (parsedIndices ?? []).map((indice) => {
+		return (parsedIndices ?? []).map((indice): IndiceRecord => {
 			return {
 				name: `${indice.name}.json`,
 				entries: indice.entries,
@@ -111,7 +113,7 @@ const datsConfig: FileTypeConfig = {
 	},
 	buildRecordsFromValidation: ({ parsedDats }) => {
 		const uploadedAt = Date.now();
-		return (parsedDats ?? []).map((dat) => {
+		return (parsedDats ?? []).map((dat): DatRecord => {
 			return {
 				name: `${dat.name}.dat`,
 				data: dat.data,
@@ -128,10 +130,10 @@ const FILE_TYPE_CONFIG: Record<FileType, FileTypeConfig> = {
 };
 
 /**
- * Converts a raw File into a StoredFile by reading its binary contents.
+ * Converts a raw File into a StoredGraphic by reading its binary contents.
  * Needed because IndexedDB stores ArrayBuffers, not File objects directly.
  */
-const readFileAsStoredFile = (file: File): Promise<StoredFile> => {
+const readFileAsStoredGraphic = (file: File): Promise<StoredGraphic> => {
 	return new Promise((resolve, reject) => {
 		const reader = new FileReader();
 		reader.onload = () => {
@@ -160,11 +162,11 @@ const readFileAsStoredFile = (file: File): Promise<StoredFile> => {
  * transaction. Batching prevents holding one massive transaction open
  * for the full upload.
  */
-const processBatch = async (
+const processGraphicsBatch = async (
 	batch: ReadonlyArray<File>,
 	storeName: StoreName,
 ): Promise<void> => {
-	const records = await Promise.all(batch.map(readFileAsStoredFile));
+	const records = await Promise.all(batch.map(readFileAsStoredGraphic));
 	await putFiles(storeName, records);
 };
 
@@ -182,7 +184,7 @@ const runBatchesSequentially = (
 	if (!batch) {
 		return Promise.resolve();
 	}
-	return processBatch(batch, config.store).then(() => {
+	return processGraphicsBatch(batch, config.store).then(() => {
 		return runBatchesSequentially(batches, config, index + 1);
 	});
 };
@@ -191,7 +193,7 @@ const runBatchesSequentially = (
  * Splits the file array into DB_BATCH_SIZE slices and runs them
  * sequentially to avoid overwhelming IDB with parallel transactions.
  */
-const processFiles = (
+const processGraphics = (
 	fileArray: ReadonlyArray<File>,
 	config: FileTypeConfig,
 ): Promise<void> => {
@@ -324,11 +326,12 @@ const persistAndNotify = async (
 ): Promise<void> => {
 	const config = FILE_TYPE_CONFIG[fileType];
 	try {
+		// is it a dat/indice file?
 		if (config.buildRecordsFromValidation) {
 			const records = config.buildRecordsFromValidation(parsed);
 			await putFiles(config.store, records);
 		} else {
-			await processFiles(files, config);
+			await processGraphics(files, config);
 		}
 	} catch (error) {
 		const message =

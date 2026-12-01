@@ -5,26 +5,35 @@ import type { ValueOf } from '@Types/utility-types';
 
 export type StoreName = ValueOf<typeof DB_STORE_NAMES>;
 
-/**
- * Shared base for every IDB record. Each store uses `name` as its
- * keyPath, so every record type must carry it regardless of the
- * file-type-specific fields that follow.
- */
-export type NamedRecord = {
-	name: string;
-	[key: string]: unknown;
-};
-
 export type FileMeta = {
 	name: string;
 	size: number;
 	type: string;
 };
 
-export type StoredFile = FileMeta & {
+/** IDB record for an uploaded graphics file and its binary data. */
+export type StoredGraphic = FileMeta & {
 	lastModified: number;
 	data: ArrayBuffer;
 };
+
+export type IndiceRecord = {
+	name: string;
+	entries: ParsedIndice['entries'];
+	uploadedAt: number;
+};
+
+export type DatRecord = {
+	name: string;
+	data: ParsedDat['data'];
+	uploadedAt: number;
+};
+
+/**
+ * Union of everything that can be written to IDB. Writes accept only
+ * these shapes.
+ */
+export type DbRecord = StoredGraphic | IndiceRecord | DatRecord;
 
 export type MagicByteCheck = {
 	extension: string;
