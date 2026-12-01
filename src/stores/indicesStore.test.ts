@@ -7,7 +7,7 @@ const makeIndice = (
 	name: IndiceName,
 	entries: Array<unknown> = [],
 ): ParsedIndice => {
-	return { name, entries };
+	return { name, entries } as ParsedIndice;
 };
 
 const getIndices = () => {

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { DB_STORE_NAMES } from '@Constants/database';
 import { getDatBasename, type ParsedDat } from '@Helpers/dats';
-import { getIndiceBasename } from '@Helpers/indices';
+import { getIndiceBasename, type ParsedIndice } from '@Helpers/indices';
 import { getDatsActions } from '@Stores/datsStore';
 import { getGraphicsActions } from '@Stores/graphicsStore';
 import { getIndicesActions } from '@Stores/indicesStore';
@@ -53,7 +53,10 @@ const hydrateIndices = async (): Promise<void> => {
 	);
 	getIndicesActions().setIndices(
 		indiceRecords.map((r) => {
-			return { name: getIndiceBasename(r.name), entries: r.entries };
+			return {
+				name: getIndiceBasename(r.name),
+				entries: r.entries,
+			} as ParsedIndice;
 		}),
 	);
 };
