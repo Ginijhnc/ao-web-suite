@@ -4,7 +4,8 @@ import type { INDICES_ACCEPTED_EXTENSIONS } from '@Constants/indices';
 import type { ParsedDat } from '@Helpers/dats';
 import type { ParsedIndice } from '@Helpers/indices';
 import type {
-	NamedRecord,
+	DatRecord,
+	IndiceRecord,
 	StoreName,
 	ValidationFn,
 } from '@Types/database';
@@ -70,5 +71,5 @@ export type FileTypeConfig = {
 	buildRecordsFromValidation?: (input: {
 		parsedIndices?: ReadonlyArray<ParsedIndice>;
 		parsedDats?: ReadonlyArray<ParsedDat>;
-	}) => ReadonlyArray<NamedRecord>;
+	}) => ReadonlyArray<IndiceRecord | DatRecord>;
 };

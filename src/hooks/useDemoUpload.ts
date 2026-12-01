@@ -11,7 +11,12 @@ import {
 import { getDatsActions } from '@Stores/datsStore';
 import { getGraphicsActions } from '@Stores/graphicsStore';
 import { getIndicesActions } from '@Stores/indicesStore';
-import type { FileMeta, StoredFile } from '@Types/database';
+import type {
+	DatRecord,
+	FileMeta,
+	IndiceRecord,
+	StoredGraphic,
+} from '@Types/database';
 import { putFiles } from '@Utils/database';
 import { log } from '@Utils/logger';
 import { Toast } from '@Utils/toast';
@@ -49,7 +54,7 @@ const fetchAsFile = async (
 	return new File([blob], filename, { type: blob.type });
 };
 
-const readAsStoredFile = async (file: File): Promise<StoredFile> => {
+const readAsStoredGraphic = async (file: File): Promise<StoredGraphic> => {
 	const data = await file.arrayBuffer();
 	return {
 		name: file.name,
@@ -68,7 +73,7 @@ const persistBatchSequentially = (
 	if (!batch) {
 		return Promise.resolve();
 	}
-	return Promise.all(batch.map(readAsStoredFile))
+	return Promise.all(batch.map(readAsStoredGraphic))
 		.then((records) => {
 			return putFiles(DB_STORE_NAMES.GRAPHICS, records);
 		})
@@ -112,13 +117,15 @@ const uploadIndices = async (
 		return;
 	}
 	const uploadedAt = Date.now();
-	const records = (result.parsedIndices ?? []).map((indice) => {
-		return {
-			name: `${indice.name}.json`,
-			entries: indice.entries,
-			uploadedAt,
-		};
-	});
+	const records = (result.parsedIndices ?? []).map(
+		(indice): IndiceRecord => {
+			return {
+				name: `${indice.name}.json`,
+				entries: indice.entries,
+				uploadedAt,
+			};
+		},
+	);
 	await putFiles(DB_STORE_NAMES.INDICES, records);
 	getIndicesActions().upsertIndices(result.parsedIndices ?? []);
 	Toast.success(INDICES_MESSAGES.UPLOAD_SUCCESS);
@@ -132,7 +139,7 @@ const uploadDats = async (files: ReadonlyArray<File>): Promise<void> => {
 		return;
 	}
 	const uploadedAt = Date.now();
-	const records = (result.parsedDats ?? []).map((dat) => {
+	const records = (result.parsedDats ?? []).map((dat): DatRecord => {
 		return { name: `${dat.name}.dat`, data: dat.data, uploadedAt };
 	});
 	await putFiles(DB_STORE_NAMES.DATS, records);

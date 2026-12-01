@@ -6,7 +6,12 @@ import { getDatsActions } from '@Stores/datsStore';
 import { getGraphicsActions } from '@Stores/graphicsStore';
 import { getIndicesActions } from '@Stores/indicesStore';
 import { useLogStore } from '@Stores/logStore';
-import type { FileMeta, StoredFile } from '@Types/database';
+import type {
+	DatRecord,
+	FileMeta,
+	IndiceRecord,
+	StoredGraphic,
+} from '@Types/database';
 import { getAll } from '@Utils/database';
 import { onStoreMessage } from '@Utils/storeChannel';
 import { useMountEffect } from './useMountEffect';
@@ -33,7 +38,7 @@ const getSnapshot = (): boolean => {
 };
 
 const hydrateGraphics = async (): Promise<void> => {
-	const graphicsFiles = await getAll<StoredFile>(
+	const graphicsFiles = await getAll<StoredGraphic>(
 		DB_STORE_NAMES.GRAPHICS,
 	);
 	const meta: Array<FileMeta> = graphicsFiles.map((f) => {
@@ -43,10 +48,9 @@ const hydrateGraphics = async (): Promise<void> => {
 };
 
 const hydrateIndices = async (): Promise<void> => {
-	const indiceRecords = await getAll<{
-		name: string;
-		entries: ReadonlyArray<unknown>;
-	}>(DB_STORE_NAMES.INDICES);
+	const indiceRecords = await getAll<IndiceRecord>(
+		DB_STORE_NAMES.INDICES,
+	);
 	getIndicesActions().setIndices(
 		indiceRecords.map((r) => {
 			return { name: getIndiceBasename(r.name), entries: r.entries };
@@ -55,9 +59,7 @@ const hydrateIndices = async (): Promise<void> => {
 };
 
 const hydrateDats = async (): Promise<void> => {
-	const datRecords = await getAll<{ name: string; data: unknown }>(
-		DB_STORE_NAMES.DATS,
-	);
+	const datRecords = await getAll<DatRecord>(DB_STORE_NAMES.DATS);
 	getDatsActions().setDats(
 		datRecords.map((r) => {
 			return {

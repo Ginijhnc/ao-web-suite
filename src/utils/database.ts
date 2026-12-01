@@ -6,10 +6,10 @@
 
 import { DB_NAME, DB_STORE_NAMES, DB_VERSION } from '@Constants/database';
 import type {
+	DbRecord,
 	DeleteResult,
 	GetResult,
-	NamedRecord,
-	StoredFile,
+	StoredGraphic,
 	StoreName,
 } from '@Types/database';
 import { log } from '@Utils/logger';
@@ -76,7 +76,7 @@ const getDb = (): Promise<IDBDatabase> => {
  */
 export const putFiles = async (
 	storeName: StoreName,
-	files: ReadonlyArray<NamedRecord>,
+	files: ReadonlyArray<DbRecord>,
 ): Promise<void> => {
 	const db = await getDb();
 	return new Promise<void>((resolve, reject) => {
@@ -115,22 +115,20 @@ export const putFiles = async (
 };
 
 /**
- * Retrieves a single file including its binary data by name from the
- * given store.
+ * Retrieves a single graphic including its binary data by name.
  */
-export const getFile = async (
-	storeName: StoreName,
+export const getGraphic = async (
 	name: string,
-): Promise<GetResult<StoredFile>> => {
+): Promise<GetResult<StoredGraphic>> => {
 	try {
 		const db = await getDb();
-		return await new Promise<GetResult<StoredFile>>((resolve) => {
-			const tx = db.transaction(storeName, 'readonly');
-			const store = tx.objectStore(storeName);
+		return await new Promise<GetResult<StoredGraphic>>((resolve) => {
+			const tx = db.transaction(DB_STORE_NAMES.GRAPHICS, 'readonly');
+			const store = tx.objectStore(DB_STORE_NAMES.GRAPHICS);
 			const request = store.get(name);
 
 			request.onsuccess = () => {
-				const value = request.result as StoredFile | undefined;
+				const value = request.result as StoredGraphic | undefined;
 				if (!value) {
 					resolve({
 						success: false,
