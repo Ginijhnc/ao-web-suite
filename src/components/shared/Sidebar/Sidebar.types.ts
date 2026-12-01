@@ -41,7 +41,6 @@ export type SidebarMobileDrawerToggleProps = {
 export type SidebarInternalLinkItemProps = {
 	link: SidebarInternalLink;
 	isActive: boolean;
-	isCollapsed: boolean;
 	isDisabled: boolean;
 	showTooltip: boolean;
 	badge?: React.ReactNode;
@@ -50,7 +49,6 @@ export type SidebarInternalLinkItemProps = {
 
 export type SidebarExternalLinkItemProps = {
 	link: SidebarExternalLink;
-	isCollapsed: boolean;
 	showTooltip: boolean;
 };
 

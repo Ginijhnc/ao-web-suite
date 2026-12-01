@@ -6,11 +6,12 @@ import {
 	warningIconContainerStyle,
 	warningToastStyle,
 } from '@Components/shared/ToastContainer/ToastContainer.styles';
+import { cx } from '@emotion/css';
 import toast from 'react-hot-toast';
 
 const success = (message: string): void => {
 	toast.success(message, {
-		className: `${toastBaseStyle} ${successToastStyle}`,
+		className: cx(toastBaseStyle, successToastStyle),
 	});
 };
 
@@ -21,13 +22,13 @@ const warning = (message: string): void => {
 				<WarningIcon />
 			</div>
 		),
-		className: `${toastBaseStyle} ${warningToastStyle}`,
+		className: cx(toastBaseStyle, warningToastStyle),
 	});
 };
 
 const error = (message: string): void => {
 	toast.error(message, {
-		className: `${toastBaseStyle} ${errorToastStyle}`,
+		className: cx(toastBaseStyle, errorToastStyle),
 	});
 };
 

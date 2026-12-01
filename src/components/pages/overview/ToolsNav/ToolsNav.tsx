@@ -4,6 +4,7 @@ import mapeadorImg from '@Assets/images/pages/mapeador.png';
 import { ArrowForwardIcon } from '@Components/icons';
 import { Text } from '@Components/shared/Text';
 import { ROUTES } from '@Constants/routes';
+import { cx } from '@emotion/css';
 import { useAppNavigate } from '@Hooks/useAppNavigate';
 import {
 	arrowStyle,
@@ -39,9 +40,7 @@ const ToolCard = ({
 
 	return (
 		<article
-			className={
-				isPending ? `${cardStyle} ${disabledCardStyle}` : cardStyle
-			}
+			className={cx(cardStyle, isPending && disabledCardStyle)}
 			onClick={isPending ? undefined : handleClick}
 		>
 			<img src={image} alt={title} className={cardImageStyle} />

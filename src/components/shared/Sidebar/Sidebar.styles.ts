@@ -67,15 +67,6 @@ export const sidebarNavItemStyle = css`
 	}
 `;
 
-export const sidebarNavItemCollapsedStyle = css`
-	@media (min-width: ${BREAKPOINTS.lg}em) {
-		width: 100%;
-		justify-content: center;
-		padding-left: 0;
-		padding-right: 0;
-	}
-`;
-
 export const sidebarCollapsedStyle = css`
 	@media (min-width: ${BREAKPOINTS.lg}em) {
 		&&& {

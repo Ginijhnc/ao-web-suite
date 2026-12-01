@@ -13,6 +13,7 @@ import requireProcessCwdFixtures from './scripts/eslint/rules/require-process-cw
 import noDirectEnvAccess from './scripts/eslint/rules/no-direct-env-access.js';
 import noDefaultExportComponent from './scripts/eslint/rules/no-default-export-component.js';
 import commentConventions from './scripts/eslint/rules/comment-conventions.js';
+import preferCxClassnames from './scripts/eslint/rules/prefer-cx-classnames.js';
 
 export default [
 	js.configs.recommended,
@@ -91,6 +92,11 @@ export default [
 			'local-comments': {
 				rules: {
 					'comment-conventions': commentConventions,
+				},
+			},
+			'local-styles': {
+				rules: {
+					'prefer-cx-classnames': preferCxClassnames,
 				},
 			},
 		},
@@ -332,6 +338,7 @@ export default [
 			'local-hooks/require-use-disclosure-destructuring': 'error',
 			'local-env/no-direct-env-access': 'error',
 			'local-comments/comment-conventions': 'error',
+			'local-styles/prefer-cx-classnames': 'error',
 
 			/* ==================== Import Organization ==================== */
 			'import/order': [
