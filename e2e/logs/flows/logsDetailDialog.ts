@@ -4,8 +4,8 @@ import { expect, type Page } from '@playwright/test';
 import { LogsTestHelpers } from '../helpers/LogsTestHelpers';
 import { loadFixture, seedAndNavigate } from './logsSetup';
 
-// Row 0 in default descending sort is id 226de989...
-// timestamp 2026-11-05T07:48:40.913Z -> Argentina time: 05/11/2026 04:48
+/* Row 0 in default descending sort is id 226de989...
+   timestamp 2026-11-05T07:48:40.913Z -> Argentina time: 05/11/2026 04:48 */
 const TARGET_ENTRY_ID = '226de989-1f18-4dbf-9292-4fbedc0db00d';
 const TARGET_ROW_INDEX = 0;
 const EXPECTED_LEVEL = 'Error';

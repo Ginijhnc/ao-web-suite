@@ -195,8 +195,8 @@ describe('getReplacedNames', () => {
 			{ name: 'Cabezas.json' } as File,
 			{ name: 'armas.json' } as File,
 		];
-		// 'cabezas.json' is the original, already-stored key.
-		// 'Cabezas.json' is the new upload being validated.
+		/* 'cabezas.json' is the original, already-stored key.
+		   'Cabezas.json' is the new upload being validated. */
 		expect(getReplacedNames(files, ['cabezas.json'])).toEqual([
 			'cabezas.json',
 		]);
