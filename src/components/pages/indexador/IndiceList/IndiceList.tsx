@@ -1,0 +1,168 @@
+import { useId, useRef, useState } from 'react';
+import { Text } from '@Components/shared/Text';
+import {
+	ANIMATION_TAG,
+	GRAFICOS_LIST_TITLE,
+	INDICE_LIST_OVERSCAN,
+	INDICE_ROW_HEIGHT_PX,
+	MAX_VISIBLE_ROWS,
+} from '@Constants/indexador';
+import { INDICE_LABELS, INDICES_NAMES } from '@Constants/indices';
+import { cx } from '@emotion/css';
+import { useIndice } from '@Stores/indicesStore';
+import {
+	graficosViewportStyle,
+	rowButtonStyle,
+	sectionStyle,
+	sideViewportStyle,
+	viewportStyle,
+} from './IndiceList.styles';
+import type { IndiceListProps, IndiceRowProps } from './IndiceList.types';
+
+/**
+ * Computes which rows to mount for the current first visible row,
+ * padded by the overscan so fast scrolls never show blank rows.
+ */
+const getVisibleRange = (firstRow: number, count: number) => {
+	return {
+		start: Math.max(0, firstRow - INDICE_LIST_OVERSCAN),
+		end: Math.min(
+			count,
+			firstRow + MAX_VISIBLE_ROWS + INDICE_LIST_OVERSCAN,
+		),
+	};
+};
+
+const IndiceRow = ({
+	label,
+	selected,
+	onSelect,
+}: IndiceRowProps): React.ReactElement => {
+	return (
+		<li>
+			<button
+				type="button"
+				aria-pressed={selected}
+				className={rowButtonStyle}
+				onClick={onSelect}
+			>
+				{label}
+			</button>
+		</li>
+	);
+};
+
+export const IndiceList = ({
+	name,
+	selectedId,
+	onSelect,
+}: IndiceListProps): React.ReactElement => {
+	const indice = useIndice(name);
+	const viewportRef = useRef<HTMLDivElement | null>(null);
+	const [firstRow, setFirstRow] = useState(0);
+	const labelId = useId();
+
+	const isGraficos = name === INDICES_NAMES.GRAFICOS;
+	const title = isGraficos ? GRAFICOS_LIST_TITLE : INDICE_LABELS[name];
+	const entries: ReadonlyArray<{ id: number }> = indice?.entries ?? [];
+	const { start, end } = getVisibleRange(firstRow, entries.length);
+
+	const handleScroll = (event: React.UIEvent<HTMLDivElement>) => {
+		const next = Math.floor(
+			event.currentTarget.scrollTop / INDICE_ROW_HEIGHT_PX,
+		);
+		if (next !== firstRow) {
+			setFirstRow(next);
+		}
+	};
+
+	const selectAt = (index: number) => {
+		const entry = entries[index];
+		if (!entry) {
+			return;
+		}
+		onSelect({ indice: name, id: entry.id });
+		const viewport = viewportRef.current;
+		if (!viewport) {
+			return;
+		}
+		const top = index * INDICE_ROW_HEIGHT_PX;
+		const bottom = top + INDICE_ROW_HEIGHT_PX;
+		if (top < viewport.scrollTop) {
+			viewport.scrollTop = top;
+			return;
+		}
+		if (bottom > viewport.scrollTop + viewport.clientHeight) {
+			viewport.scrollTop = bottom - viewport.clientHeight;
+		}
+	};
+
+	const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+		if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
+			return;
+		}
+		event.preventDefault();
+		const current = entries.findIndex((entry) => {
+			return entry.id === selectedId;
+		});
+		selectAt(
+			event.key === 'ArrowDown'
+				? current + 1
+				: Math.max(0, current - 1),
+		);
+	};
+
+	const getLabel = (entry: { id: number }) => {
+		if (isGraficos && 'frames' in entry) {
+			return `${entry.id} - ${ANIMATION_TAG}`;
+		}
+		return String(entry.id);
+	};
+
+	return (
+		<section className={sectionStyle}>
+			<Text id={labelId} size="base" weight="regular">
+				{title}
+			</Text>
+			<div
+				ref={viewportRef}
+				className={cx(
+					viewportStyle,
+					isGraficos ? graficosViewportStyle : sideViewportStyle,
+				)}
+				onScroll={handleScroll}
+				onKeyDown={handleKeyDown}
+				tabIndex={0}
+				aria-labelledby={labelId}
+			>
+				<div
+					style={{
+						height: entries.length * INDICE_ROW_HEIGHT_PX,
+					}}
+				>
+					<ul
+						style={{
+							transform: `translateY(${start * INDICE_ROW_HEIGHT_PX}px)`,
+						}}
+					>
+						{entries.slice(start, end).map((entry) => {
+							return (
+								<IndiceRow
+									key={entry.id}
+									label={getLabel(entry)}
+									selected={entry.id === selectedId}
+									onSelect={() => {
+										onSelect({
+											indice: name,
+											id: entry.id,
+										});
+									}}
+								/>
+							);
+						})}
+					</ul>
+				</div>
+			</div>
+		</section>
+	);
+};

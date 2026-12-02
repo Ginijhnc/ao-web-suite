@@ -78,11 +78,17 @@ export const router = createBrowserRouter([
 			},
 			{
 				path: ROUTES.INDEXADOR,
-				lazy: async () => {
-					const { IndexadorPage } =
-						await import('@Pages/IndexadorPage');
-					return { Component: IndexadorPage };
-				},
+				element: <RequireAssets />,
+				children: [
+					{
+						index: true,
+						lazy: async () => {
+							const { IndexadorPage } =
+								await import('@Pages/IndexadorPage');
+							return { Component: IndexadorPage };
+						},
+					},
+				],
 			},
 			{
 				path: ROUTES.DATEADOR,

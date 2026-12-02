@@ -1,0 +1,14 @@
+import type { IndiceName } from '@Constants/indices';
+import type { IndiceSelection } from '@Hooks/useIndiceSelection';
+
+export type IndiceListProps = {
+	name: IndiceName;
+	selectedId: number | null;
+	onSelect: (selection: IndiceSelection) => void;
+};
+
+export type IndiceRowProps = {
+	label: string;
+	selected: boolean;
+	onSelect: () => void;
+};
