@@ -1,4 +1,5 @@
 import { Text } from '@Components/shared/Text';
+import { INDICE_LABELS } from '@Constants/indices';
 import { useDat } from '@Stores/datsStore';
 import { useGraphicsFiles } from '@Stores/graphicsStore';
 import { useIndice } from '@Stores/indicesStore';
@@ -52,13 +53,16 @@ export const AssetsSummary = (): React.ReactElement => {
 		{ label: 'NPCs', count: entryCount(npcs) },
 		{ label: 'Objetos', count: entryCount(obj) },
 		{ label: 'Hechizos', count: entryCount(hechizos) },
-		{ label: 'Armas', count: entryCount(armas) },
-		{ label: 'Cabezas', count: entryCount(cabezas) },
-		{ label: 'Cascos', count: entryCount(cascos) },
-		{ label: 'Cuerpos', count: entryCount(cuerpos) },
-		{ label: 'Escudos', count: entryCount(escudos) },
-		{ label: 'FXs', count: entryCount(fxs) },
-		{ label: 'GRHs', count: entryCount(graficosIndice) },
+		{ label: INDICE_LABELS.armas, count: entryCount(armas) },
+		{ label: INDICE_LABELS.cabezas, count: entryCount(cabezas) },
+		{ label: INDICE_LABELS.cascos, count: entryCount(cascos) },
+		{ label: INDICE_LABELS.cuerpos, count: entryCount(cuerpos) },
+		{ label: INDICE_LABELS.escudos, count: entryCount(escudos) },
+		{ label: INDICE_LABELS.fxs, count: entryCount(fxs) },
+		{
+			label: INDICE_LABELS.graficos,
+			count: entryCount(graficosIndice),
+		},
 		{ label: 'Mapas', count: 0 },
 	];
 

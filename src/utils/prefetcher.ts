@@ -50,6 +50,10 @@ export const prefetchOverviewPage = createPagePrefetcher(async () => {
 	return overviewPageModule;
 });
 
+export const prefetchIndexadorPage = createPagePrefetcher(async () => {
+	return import('@Pages/IndexadorPage');
+});
+
 export const prefetchLogsPage = createPagePrefetcher(async () => {
 	return import('@Pages/LogsPage');
 });

@@ -9,6 +9,7 @@ import { CloudUploadIcon } from './CloudUploadIcon';
 import { CodeIcon } from './CodeIcon';
 import { CopyIcon } from './CopyIcon';
 import { DatsIcon } from './DatsIcon';
+import { DownloadIcon } from './DownloadIcon';
 import { ErrorFilledIcon } from './ErrorFilledIcon';
 import { ErrorOutlineIcon } from './ErrorOutlineIcon';
 import { EyeIcon } from './EyeIcon';
@@ -42,6 +43,7 @@ export {
 	CodeIcon,
 	CopyIcon,
 	DatsIcon,
+	DownloadIcon,
 	ErrorFilledIcon,
 	ErrorOutlineIcon,
 	EyeIcon,
@@ -76,6 +78,7 @@ export const icons = {
 	CodeIcon,
 	CopyIcon,
 	DatsIcon,
+	DownloadIcon,
 	ErrorFilledIcon,
 	ErrorOutlineIcon,
 	EyeIcon,

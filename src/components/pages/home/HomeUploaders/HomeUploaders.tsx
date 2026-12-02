@@ -22,7 +22,10 @@ import { useDats } from '@Stores/datsStore';
 import { useGraphicsFiles } from '@Stores/graphicsStore';
 import { useIndices } from '@Stores/indicesStore';
 import { truncateNameList } from '@Utils/file';
-import { prefetchOverviewPage } from '@Utils/prefetcher';
+import {
+	prefetchIndexadorPage,
+	prefetchOverviewPage,
+} from '@Utils/prefetcher';
 import { UploaderStatusPanel } from '../UploaderStatusPanel/UploaderStatusPanel';
 import {
 	actionsAndPanelGroupStyle,
@@ -171,6 +174,7 @@ export const HomeUploaders = (): React.ReactElement => {
 
 	if (isDashboardEnabled) {
 		prefetchOverviewPage();
+		prefetchIndexadorPage();
 	}
 
 	const uploadedDats = new Set(dats.keys());
