@@ -2,3 +2,7 @@ ignoreScripts: true
 # https://news.ycombinator.com/item?id=47582632
 minimumReleaseAge: 14400 # 10 days
 savePrefix: ''
+minimumReleaseAgeExclude:
+    - cross-spawn
+overrides:
+    cross-spawn: 7.1.2
