@@ -63,3 +63,37 @@ export const prefetchLogRowActions = createPagePrefetcher(async () => {
 
 	prefetchImages([borderSquareImg]);
 });
+
+const idleTimeoutMs = 2000;
+
+/**
+ * Lets background work like prefetching happen without slowing the
+ * page the user is looking at, so later navigation feels instant
+ * while the current page stays responsive.
+ */
+export const runOnIdle = (
+	callback: () => void,
+	delayMs: number,
+): (() => void) => {
+	let idleId: number | undefined;
+
+	const timeoutId = setTimeout(() => {
+		if (!('requestIdleCallback' in window)) {
+			callback();
+			return;
+		}
+		idleId = requestIdleCallback(
+			() => {
+				callback();
+			},
+			{ timeout: idleTimeoutMs },
+		);
+	}, delayMs);
+
+	return (): void => {
+		clearTimeout(timeoutId);
+		if (idleId !== undefined) {
+			cancelIdleCallback(idleId);
+		}
+	};
+};
