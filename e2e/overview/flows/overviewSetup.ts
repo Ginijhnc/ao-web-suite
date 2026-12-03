@@ -1,4 +1,5 @@
 import { FILE_TYPES } from '@Constants/database';
+import { GENERAL_SELECTORS } from '@Constants/selectors';
 import { expect, type Page } from '@playwright/test';
 import { uploadPublicGraphics } from '../../home/flows/homeAssetsUpload';
 import { uploadPublicDats } from '../../home/flows/homeDatsUpload';
@@ -26,6 +27,10 @@ export const uploadAllAssetsAndNavigate = async (
 	await uploadPublicIndices(page);
 
 	await expect(siguienteButton).toBeEnabled();
+	const toasts = page
+		.getByTestId(GENERAL_SELECTORS.TOAST)
+		.getByRole('status');
+	await expect(toasts).toHaveCount(0);
 	await siguienteButton.click();
 	await OverviewTestHelpers.waitForOverviewElements(page);
 };

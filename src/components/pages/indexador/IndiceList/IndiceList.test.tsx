@@ -61,6 +61,16 @@ const armasWithGap = {
 	entries: armasStripped,
 } as ParsedIndice;
 
+const getViewport = (title: string): HTMLElement => {
+	const viewport = screen
+		.getByRole('list', { name: title })
+		.closest<HTMLElement>('[tabindex]');
+	if (!viewport) {
+		throw new Error(`No viewport found for list ${title}`);
+	}
+	return viewport;
+};
+
 const scrollTo = (viewport: HTMLElement, scrollTop: number): void => {
 	Object.defineProperty(viewport, 'scrollTop', {
 		value: scrollTop,
@@ -119,7 +129,7 @@ describe('IndiceList', () => {
 				onSelect={vi.fn()}
 			/>,
 		);
-		const viewport = screen.getByLabelText(GRAFICOS_LIST_TITLE);
+		const viewport = getViewport(GRAFICOS_LIST_TITLE);
 		scrollTo(viewport, (GRAFICOS_COUNT - 21) * INDICE_ROW_HEIGHT_PX);
 		expect(
 			screen.getByRole('button', {
@@ -177,7 +187,7 @@ describe('IndiceList', () => {
 				onSelect={onSelect}
 			/>,
 		);
-		fireEvent.keyDown(screen.getByLabelText(INDICE_LABELS.cabezas), {
+		fireEvent.keyDown(getViewport(INDICE_LABELS.cabezas), {
 			key: 'ArrowDown',
 		});
 		expect(onSelect).toHaveBeenCalledWith({
@@ -195,7 +205,7 @@ describe('IndiceList', () => {
 				onSelect={onSelect}
 			/>,
 		);
-		fireEvent.keyDown(screen.getByLabelText(INDICE_LABELS.cabezas), {
+		fireEvent.keyDown(getViewport(INDICE_LABELS.cabezas), {
 			key: 'ArrowUp',
 		});
 		expect(onSelect).toHaveBeenCalledWith({
@@ -213,10 +223,84 @@ describe('IndiceList', () => {
 				onSelect={onSelect}
 			/>,
 		);
-		fireEvent.keyDown(screen.getByLabelText(INDICE_LABELS.cabezas), {
+		fireEvent.keyDown(getViewport(INDICE_LABELS.cabezas), {
 			key: 'ArrowDown',
 		});
 		expect(onSelect).not.toHaveBeenCalled();
+	});
+
+	it('does not reselect the first entry on ArrowUp', () => {
+		const onSelect = vi.fn();
+		render(
+			<IndiceList
+				name="cabezas"
+				selectedId={1}
+				onSelect={onSelect}
+			/>,
+		);
+		fireEvent.keyDown(getViewport(INDICE_LABELS.cabezas), {
+			key: 'ArrowUp',
+		});
+		expect(onSelect).not.toHaveBeenCalled();
+	});
+
+	it('keeps arrow navigation working after the clicked row scrolls out of the rendered window', async () => {
+		const onSelect = vi.fn();
+		const user = userEvent.setup();
+		render(
+			<IndiceList
+				name="graficos"
+				selectedId={1}
+				onSelect={onSelect}
+			/>,
+		);
+		await user.click(screen.getByRole('button', { name: '1' }));
+		scrollTo(
+			getViewport(GRAFICOS_LIST_TITLE),
+			(INDICE_LIST_OVERSCAN + 1) * INDICE_ROW_HEIGHT_PX,
+		);
+		expect(screen.queryByRole('button', { name: '1' })).toBeNull();
+
+		await user.keyboard('{ArrowDown}');
+		expect(onSelect).toHaveBeenLastCalledWith({
+			indice: 'graficos',
+			id: 2,
+		});
+	});
+
+	it('keeps arrow navigation working after a tabbed-to row scrolls out of the rendered window', async () => {
+		const onSelect = vi.fn();
+		const user = userEvent.setup();
+		const { rerender } = render(
+			<IndiceList
+				name="graficos"
+				selectedId={1}
+				onSelect={onSelect}
+			/>,
+		);
+		await user.tab();
+		await user.tab();
+		expect(screen.getByRole('button', { name: '1' })).toHaveFocus();
+
+		await user.keyboard('{ArrowDown}');
+		rerender(
+			<IndiceList
+				name="graficos"
+				selectedId={2}
+				onSelect={onSelect}
+			/>,
+		);
+		scrollTo(
+			getViewport(GRAFICOS_LIST_TITLE),
+			(INDICE_LIST_OVERSCAN + 1) * INDICE_ROW_HEIGHT_PX,
+		);
+		expect(screen.queryByRole('button', { name: '1' })).toBeNull();
+
+		await user.keyboard('{ArrowDown}');
+		expect(onSelect).toHaveBeenLastCalledWith({
+			indice: 'graficos',
+			id: 3,
+		});
 	});
 
 	it('tags entries whose every direction has no graphic', () => {

@@ -209,6 +209,18 @@ const assertNoWarnLogs = async (page: Page): Promise<void> => {
 	expect(warnLogs).toHaveLength(0);
 };
 
+// TO DO - Pendiente: refactorizar para no repetir tanto codigo con assertNoWarnLogs
+const assertNoErrorLogs = async (page: Page): Promise<void> => {
+	const stored = await getLocalStorageItem<{
+		state: { entries: ReadonlyArray<LogEntry> };
+	}>(page, STORE_NAMES.LOGS);
+	const entries = stored?.state.entries ?? [];
+	const errorLogs = entries.filter((log) => {
+		return log.level === 'error';
+	});
+	expect(errorLogs).toHaveLength(0);
+};
+
 const assertLastWarnLogEquals = async (
 	page: Page,
 	message: string,
@@ -224,6 +236,22 @@ const assertLastWarnLogEquals = async (
 	expect(warnLogs[warnLogs.length - 1]?.message).toBe(message);
 };
 
+// TO DO - Pendiente: refactorizar para no repetir tanto codigo con assertLastWarnLogEquals
+const assertLastErrorLogContains = async (
+	page: Page,
+	text: string,
+): Promise<void> => {
+	const stored = await getLocalStorageItem<{
+		state: { entries: ReadonlyArray<LogEntry> };
+	}>(page, STORE_NAMES.LOGS);
+	const entries = stored?.state.entries ?? [];
+	const errorLogs = entries.filter((log) => {
+		return log.level === 'error';
+	});
+	expect(errorLogs.length).toBeGreaterThan(0);
+	expect(errorLogs[errorLogs.length - 1]?.message).toContain(text);
+};
+
 export const GeneralTestHelpers = {
 	getFilePathsFromDirectory,
 	getIdbEntry,
@@ -233,4 +261,6 @@ export const GeneralTestHelpers = {
 	getLocalStorageItem,
 	assertNoWarnLogs,
 	assertLastWarnLogEquals,
+	assertNoErrorLogs,
+	assertLastErrorLogContains,
 };
