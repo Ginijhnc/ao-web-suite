@@ -3,6 +3,7 @@ import {
 	INDICES_NAMES,
 	type IndiceName,
 } from '@Constants/indices';
+import type { Direction } from '@Types/indices';
 
 export const SIDE_INDICES_ORDER = [
 	INDICES_NAMES.CUERPOS,
@@ -24,3 +25,29 @@ export const INDICE_ROW_HEIGHT_PX = 23;
 export const MAX_VISIBLE_ROWS = 24;
 
 export const INDICE_LIST_OVERSCAN = 8;
+
+export const DIRECTIONAL_INDICES = [
+	INDICES_NAMES.ARMAS,
+	INDICES_NAMES.CABEZAS,
+	INDICES_NAMES.CASCOS,
+	INDICES_NAMES.CUERPOS,
+	INDICES_NAMES.ESCUDOS,
+] as const satisfies ReadonlyArray<IndiceName>;
+
+export type DirectionalIndiceName = (typeof DIRECTIONAL_INDICES)[number];
+
+// reading order of the 2x2 preview grid: right, up on top, down, left below
+export const DIRECTION_ORDER = [
+	'right',
+	'up',
+	'down',
+	'left',
+] as const satisfies ReadonlyArray<Direction>;
+
+export const TEXTURE_CACHE_MAX_BYTES = 256 * 1024 * 1024;
+
+export const MAX_PRELOADED_TEXTURES = 2;
+
+export const EMPTY_GRH_ID = 0;
+
+export const EMPTY_ENTRY_TAG = '(VACÍO)';

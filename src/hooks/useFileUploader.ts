@@ -32,6 +32,7 @@ import type { FileTypeConfig } from '@Types/fileUploader';
 import { clearStore, putFiles } from '@Utils/database';
 import { truncateNameList } from '@Utils/file';
 import { log } from '@Utils/logger';
+import { clearTextureCache } from '@Utils/textureCache';
 import { Toast } from '@Utils/toast';
 import { validateDatsFiles } from '@Validators/dats';
 import { validateGraphicsFiles } from '@Validators/graphics';
@@ -60,9 +61,11 @@ const graphicsConfig: FileTypeConfig = {
 		const meta: Array<FileMeta> = files.map((f) => {
 			return { name: f.name, size: f.size, type: f.type };
 		});
+		clearTextureCache();
 		getGraphicsActions().addFiles(meta);
 	},
 	onClear: () => {
+		clearTextureCache();
 		getGraphicsActions().clear();
 	},
 	successMessages: {

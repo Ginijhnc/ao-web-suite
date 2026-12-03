@@ -1,12 +1,14 @@
 import { INDICES_NAMES, type IndiceName } from '@Constants/indices';
 import { z } from 'zod';
 
+const grhIdSchema = z.number().int().brand<'GrhId'>();
+
 const directionalEntrySchema = z.object({
 	id: z.number().int(),
-	up: z.number().int(),
-	down: z.number().int(),
-	left: z.number().int(),
-	right: z.number().int(),
+	up: grhIdSchema,
+	down: grhIdSchema,
+	left: grhIdSchema,
+	right: grhIdSchema,
 });
 
 const cuerposEntrySchema = directionalEntrySchema.extend({
@@ -16,13 +18,13 @@ const cuerposEntrySchema = directionalEntrySchema.extend({
 
 const fxsEntrySchema = z.object({
 	id: z.number().int(),
-	animacion: z.number().int(),
+	animacion: grhIdSchema,
 	offX: z.number().int(),
 	offY: z.number().int(),
 });
 
 const graficosStaticEntrySchema = z.object({
-	id: z.number().int(),
+	id: grhIdSchema,
 	grafico: z.union([z.string(), z.number()]),
 	offX: z.number().int(),
 	offY: z.number().int(),
@@ -32,8 +34,8 @@ const graficosStaticEntrySchema = z.object({
 });
 
 const graficosAnimationEntrySchema = z.object({
-	id: z.number().int(),
-	frames: z.array(z.number().int()).min(1),
+	id: grhIdSchema,
+	frames: z.array(grhIdSchema).min(1),
 	velocidad: z.number(),
 });
 
@@ -69,7 +71,23 @@ export type IndiceEntriesByName = {
 	[K in IndiceName]: z.infer<(typeof INDICE_SCHEMAS)[K]>;
 };
 
+/** A Grh id after upload validation. Only graficos entry ids are Grh ids. */
+export type GrhId = z.infer<typeof grhIdSchema>;
+
+/**
+ * A directional entry after upload validation. Its Grh ids are `GrhId`,
+ * because only data that passed the schema gets the brand.
+ */
 export type DirectionalEntry = z.infer<typeof directionalEntrySchema>;
+
+/**
+ * A directional entry before validation, as raw JSON. Zod brands only
+ * its output, so here the Grh ids are plain numbers.
+ */
+export type DirectionalEntryInput = z.input<typeof directionalEntrySchema>;
+
+export type Direction = Exclude<keyof DirectionalEntry, 'id'>;
+
 export type ArmasIndice = z.infer<typeof armasIndiceSchema>;
 export type CabezasIndice = z.infer<typeof cabezasIndiceSchema>;
 export type CascosIndice = z.infer<typeof cascosIndiceSchema>;
@@ -84,3 +102,4 @@ export type GraficosStaticEntry = z.infer<
 export type GraficosAnimationEntry = z.infer<
 	typeof graficosAnimationEntrySchema
 >;
+export type GraficosEntry = GraficosIndice[number];

@@ -30,6 +30,9 @@ export const stripZeroSentinels = (
 	});
 };
 
+/** A single entry of any índice. */
+export type IndiceEntry = ParsedIndice['entries'][number];
+
 /** Parsed and zero-stripped content of a single índice file. */
 export type ParsedIndice = ValueOf<{
 	[K in IndiceName]: { name: K; entries: IndiceEntriesByName[K] };

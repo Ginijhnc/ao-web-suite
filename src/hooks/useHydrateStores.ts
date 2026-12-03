@@ -14,6 +14,7 @@ import type {
 } from '@Types/database';
 import { getAll } from '@Utils/database';
 import { onStoreMessage } from '@Utils/storeChannel';
+import { clearTextureCache } from '@Utils/textureCache';
 import { useMountEffect } from './useMountEffect';
 
 let hydrated = false;
@@ -76,6 +77,7 @@ const hydrateDats = async (): Promise<void> => {
 type StoreMessage = Parameters<Parameters<typeof onStoreMessage>[0]>[0];
 
 const handleGraphicsMessage = (msg: StoreMessage): void => {
+	clearTextureCache();
 	switch (msg.type) {
 		case 'CLEARED':
 			getGraphicsActions().clear();

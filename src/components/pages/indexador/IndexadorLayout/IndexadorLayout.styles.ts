@@ -50,7 +50,6 @@ export const previewAreaStyle = css`
 	max-height: 31.25rem;
 	aspect-ratio: 1;
 	overflow: hidden;
-	background-color: hsl(0, 0%, 0%);
 
 	@media (min-width: ${theme.breakpoints.values.lg}em) {
 		justify-self: start;

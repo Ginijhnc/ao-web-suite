@@ -1,6 +1,8 @@
 import { SIDE_INDICES_ORDER } from '@Constants/indexador';
 import { INDICES_NAMES } from '@Constants/indices';
+import { useIndexadorTextures } from '@Hooks/useIndexadorTextures';
 import { useIndiceSelection } from '@Hooks/useIndiceSelection';
+import { GrhPreview } from '../GrhPreview';
 import { IndexadorFooter } from '../IndexadorFooter';
 import { IndiceList } from '../IndiceList';
 import {
@@ -11,7 +13,9 @@ import {
 } from './IndexadorLayout.styles';
 
 export const IndexadorLayout = (): React.ReactElement => {
-	const { getSelectedEntryId, selectEntry } = useIndiceSelection();
+	const { selection, getSelectedEntryId, selectEntry } =
+		useIndiceSelection();
+	useIndexadorTextures();
 
 	return (
 		<div className={layoutStyle}>
@@ -37,7 +41,14 @@ export const IndexadorLayout = (): React.ReactElement => {
 			<section
 				className={previewAreaStyle}
 				aria-label="Vista previa"
-			/>
+			>
+				{selection && (
+					<GrhPreview
+						key={`${selection.indice}-${selection.id}`}
+						selection={selection}
+					/>
+				)}
+			</section>
 			<IndexadorFooter />
 		</div>
 	);

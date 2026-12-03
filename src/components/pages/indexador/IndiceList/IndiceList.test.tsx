@@ -1,11 +1,13 @@
 import {
 	ANIMATION_TAG,
+	EMPTY_ENTRY_TAG,
 	GRAFICOS_LIST_TITLE,
 	INDICE_LIST_OVERSCAN,
 	INDICE_ROW_HEIGHT_PX,
 	MAX_VISIBLE_ROWS,
 } from '@Constants/indexador';
 import { INDICE_LABELS } from '@Constants/indices';
+import { armasStripped } from '@Fixtures/indices/armas/valid/armas';
 import type { ParsedIndice } from '@Helpers/indices';
 import { getIndicesActions } from '@Stores/indicesStore';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -46,6 +48,19 @@ const cabezas = {
 	],
 } as ParsedIndice;
 
+const cascosWithEmptyEntry = {
+	name: 'cascos',
+	entries: [
+		{ id: 1, up: 4003, right: 4001, down: 4000, left: 4002 },
+		{ id: 2, up: 0, right: 0, down: 0, left: 0 },
+	],
+} as ParsedIndice;
+
+const armasWithGap = {
+	name: 'armas',
+	entries: armasStripped,
+} as ParsedIndice;
+
 const scrollTo = (viewport: HTMLElement, scrollTop: number): void => {
 	Object.defineProperty(viewport, 'scrollTop', {
 		value: scrollTop,
@@ -56,7 +71,12 @@ const scrollTo = (viewport: HTMLElement, scrollTop: number): void => {
 };
 
 beforeEach(() => {
-	getIndicesActions().setIndices([graficos, cabezas]);
+	getIndicesActions().setIndices([
+		graficos,
+		cabezas,
+		cascosWithEmptyEntry,
+		armasWithGap,
+	]);
 });
 
 describe('IndiceList', () => {
@@ -197,5 +217,35 @@ describe('IndiceList', () => {
 			key: 'ArrowDown',
 		});
 		expect(onSelect).not.toHaveBeenCalled();
+	});
+
+	it('tags entries whose every direction has no graphic', () => {
+		render(
+			<IndiceList
+				name="cascos"
+				selectedId={null}
+				onSelect={vi.fn()}
+			/>,
+		);
+		expect(
+			screen.getByRole('button', { name: `2 - ${EMPTY_ENTRY_TAG}` }),
+		).toBeInTheDocument();
+		expect(
+			screen.getByRole('button', { name: '1' }),
+		).toBeInTheDocument();
+	});
+
+	it('has no row for an id missing from the índice', () => {
+		render(
+			<IndiceList
+				name="armas"
+				selectedId={null}
+				onSelect={vi.fn()}
+			/>,
+		);
+		const labels = screen.getAllByRole('button').map((row) => {
+			return row.textContent;
+		});
+		expect(labels).toEqual(['1', '3', '4', '75']);
 	});
 });
