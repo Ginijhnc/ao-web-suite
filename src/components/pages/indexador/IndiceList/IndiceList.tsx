@@ -105,9 +105,13 @@ export const IndiceList = ({
 			return;
 		}
 		event.preventDefault();
+		event.currentTarget.focus({ preventScroll: true });
 		const current = entries.findIndex((entry) => {
 			return entry.id === selectedId;
 		});
+		if (event.key === 'ArrowUp' && current === 0) {
+			return;
+		}
 		selectAt(
 			event.key === 'ArrowDown'
 				? current + 1
@@ -139,7 +143,6 @@ export const IndiceList = ({
 				onScroll={handleScroll}
 				onKeyDown={handleKeyDown}
 				tabIndex={0}
-				aria-labelledby={labelId}
 			>
 				<div
 					style={{
@@ -147,6 +150,7 @@ export const IndiceList = ({
 					}}
 				>
 					<ul
+						aria-labelledby={labelId}
 						style={{
 							transform: `translateY(${start * INDICE_ROW_HEIGHT_PX}px)`,
 						}}
@@ -161,6 +165,9 @@ export const IndiceList = ({
 										onSelect({
 											indice: name,
 											id: entry.id,
+										});
+										viewportRef.current?.focus({
+											preventScroll: true,
 										});
 									}}
 								/>

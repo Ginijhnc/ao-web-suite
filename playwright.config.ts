@@ -4,6 +4,8 @@ import os from 'os';
 export default defineConfig({
 	testDir: './e2e',
 	tsconfig: './tsconfig.json',
+	snapshotPathTemplate: '{testDir}/../fixtures/{arg}{ext}',
+	updateSnapshots: 'none',
 	timeout: 30000,
 	expect: {
 		timeout: 10000,
