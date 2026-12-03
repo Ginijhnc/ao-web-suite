@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { STORE_NAMES } from '@Constants/storage';
 import { expect, type Page } from '@playwright/test';
-import type { LogEntry } from '@Stores/logStore';
+import type { LogEntry, LogLevel } from '@Stores/logStore';
 import type { StoreName } from '@Types/database';
 
 const getFilePathsFromDirectory = (dir: string): Array<string> => {
@@ -198,58 +198,49 @@ const getLocalStorageItem = async <T>(
 	return JSON.parse(raw) as T;
 };
 
-const assertNoWarnLogs = async (page: Page): Promise<void> => {
-	const stored = await getLocalStorageItem<{
-		state: { entries: ReadonlyArray<LogEntry> };
-	}>(page, STORE_NAMES.LOGS);
-	const entries = stored?.state.entries ?? [];
-	const warnLogs = entries.filter((log) => {
-		return log.level === 'warn';
-	});
-	expect(warnLogs).toHaveLength(0);
-};
-
-// TO DO - Pendiente: refactorizar para no repetir tanto codigo con assertNoWarnLogs
-const assertNoErrorLogs = async (page: Page): Promise<void> => {
-	const stored = await getLocalStorageItem<{
-		state: { entries: ReadonlyArray<LogEntry> };
-	}>(page, STORE_NAMES.LOGS);
-	const entries = stored?.state.entries ?? [];
-	const errorLogs = entries.filter((log) => {
-		return log.level === 'error';
-	});
-	expect(errorLogs).toHaveLength(0);
-};
-
-const assertLastWarnLogEquals = async (
+const getLogsByLevel = async (
 	page: Page,
+	level: LogLevel,
+): Promise<ReadonlyArray<LogEntry>> => {
+	const stored = await getLocalStorageItem<{
+		state: { entries: ReadonlyArray<LogEntry> };
+	}>(page, STORE_NAMES.LOGS);
+	const entries = stored?.state.entries ?? [];
+	return entries.filter((log) => {
+		return log.level === level;
+	});
+};
+
+const getLastLogMessage = async (
+	page: Page,
+	level: LogLevel,
+): Promise<string | undefined> => {
+	const logs = await getLogsByLevel(page, level);
+	expect(logs.length).toBeGreaterThan(0);
+	return logs[logs.length - 1]?.message;
+};
+
+const assertNoLogs = async (
+	page: Page,
+	level: LogLevel,
+): Promise<void> => {
+	expect(await getLogsByLevel(page, level)).toHaveLength(0);
+};
+
+const assertLastLogEquals = async (
+	page: Page,
+	level: LogLevel,
 	message: string,
 ): Promise<void> => {
-	const stored = await getLocalStorageItem<{
-		state: { entries: ReadonlyArray<LogEntry> };
-	}>(page, STORE_NAMES.LOGS);
-	const entries = stored?.state.entries ?? [];
-	const warnLogs = entries.filter((log) => {
-		return log.level === 'warn';
-	});
-	expect(warnLogs.length).toBeGreaterThan(0);
-	expect(warnLogs[warnLogs.length - 1]?.message).toBe(message);
+	expect(await getLastLogMessage(page, level)).toBe(message);
 };
 
-// TO DO - Pendiente: refactorizar para no repetir tanto codigo con assertLastWarnLogEquals
-const assertLastErrorLogContains = async (
+const assertLastLogContains = async (
 	page: Page,
+	level: LogLevel,
 	text: string,
 ): Promise<void> => {
-	const stored = await getLocalStorageItem<{
-		state: { entries: ReadonlyArray<LogEntry> };
-	}>(page, STORE_NAMES.LOGS);
-	const entries = stored?.state.entries ?? [];
-	const errorLogs = entries.filter((log) => {
-		return log.level === 'error';
-	});
-	expect(errorLogs.length).toBeGreaterThan(0);
-	expect(errorLogs[errorLogs.length - 1]?.message).toContain(text);
+	expect(await getLastLogMessage(page, level)).toContain(text);
 };
 
 export const GeneralTestHelpers = {
@@ -259,8 +250,7 @@ export const GeneralTestHelpers = {
 	assertIdbStoreHasEntry,
 	assertIdbStoreIsEmpty,
 	getLocalStorageItem,
-	assertNoWarnLogs,
-	assertLastWarnLogEquals,
-	assertNoErrorLogs,
-	assertLastErrorLogContains,
+	assertNoLogs,
+	assertLastLogEquals,
+	assertLastLogContains,
 };

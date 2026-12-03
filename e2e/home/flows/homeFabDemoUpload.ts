@@ -75,7 +75,7 @@ export const uploadViaFabDemoAndNavigate = async (
 	await OverviewTestHelpers.waitForOverviewElements(page);
 
 	await OverviewTestHelpers.assertAssetStats(page);
-	await GeneralTestHelpers.assertNoWarnLogs(page);
+	await GeneralTestHelpers.assertNoLogs(page, 'warn');
 };
 
 export const uploadViaFabDemoAndNavigateAwayBeforeCompletion = async (
@@ -114,8 +114,9 @@ export const uploadViaFabDemoAndNavigateAwayBeforeCompletion = async (
 
 	await expect(fab).not.toBeVisible();
 
-	await GeneralTestHelpers.assertLastWarnLogEquals(
+	await GeneralTestHelpers.assertLastLogEquals(
 		page,
+		'warn',
 		'Demo FAB upload cancelled: user navigated away before completion.',
 	);
 };

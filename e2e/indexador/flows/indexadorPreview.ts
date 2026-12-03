@@ -242,6 +242,6 @@ export const assertPreviewRendersGrhsAndAnimations = async (
 
 	await page.clock.resume();
 
-	await GeneralTestHelpers.assertNoWarnLogs(page);
-	await GeneralTestHelpers.assertNoErrorLogs(page);
+	await GeneralTestHelpers.assertNoLogs(page, 'warn');
+	await GeneralTestHelpers.assertNoLogs(page, 'error');
 };

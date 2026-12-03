@@ -69,6 +69,7 @@ git push origin fix/dateador-form-validation
 | `settings`  | Settings page for app customization                   |
 | `tutorial`  | Tutorial and app usage documentation                  |
 | `storage`   | Stores and client-side persistence                    |
+| `shared`    | Cross-module code with no more specific scope         |
 | `deps`      | Dependency updates                                    |
 | `ci`        | CI/CD pipelines                                       |
 | `tooling`   | Linting, formatting, workspace config                 |
