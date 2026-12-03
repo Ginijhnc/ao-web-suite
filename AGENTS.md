@@ -53,7 +53,8 @@
 
 ## Language & Localization
 
-- **Spanish for user-facing content**: All UI text, messages, notifications, and error messages in Spanish
+- **Spanish for user-facing content**: All UI text and user-facing messages in Spanish (e.g., toasts, error popups)
+- **English for logs**: Messages passed to `log.error` and `log.warn` are developer diagnostics and should stay in English
 - **English for code**: Variable names, function names, comments, and code identifiers remain in English
 - **In some cases Spanglish is OK**: For very specific cases, you can use established domain-specific Spanglish terms in code (e.g., `mapeadorSlice`, `DateadorHelpers`, `IndexadorPopup`)
 

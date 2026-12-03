@@ -1,7 +1,7 @@
 import type { DB_STORE_NAMES } from '@Constants/database';
 import type { ParsedDat } from '@Helpers/dats';
 import type { ParsedIndice } from '@Helpers/indices';
-import type { ValueOf } from '@Types/utility-types';
+import type { Brand, ValueOf } from '@Types/utility-types';
 
 export type StoreName = ValueOf<typeof DB_STORE_NAMES>;
 
@@ -10,6 +10,9 @@ export type FileMeta = {
 	size: number;
 	type: string;
 };
+
+/** IDB key of a stored graphic ("a0.png"), never a bare basename. */
+export type GraphicFileName = Brand<string, 'GraphicFileName'>;
 
 /** IDB record for an uploaded graphics file and its binary data. */
 export type StoredGraphic = FileMeta & {

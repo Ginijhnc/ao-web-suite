@@ -19,6 +19,7 @@ import type {
 } from '@Types/database';
 import { putFiles } from '@Utils/database';
 import { log } from '@Utils/logger';
+import { clearTextureCache } from '@Utils/textureCache';
 import { Toast } from '@Utils/toast';
 import { validateDatsFiles } from '@Validators/dats';
 import { validateGraphicsFiles } from '@Validators/graphics';
@@ -103,6 +104,7 @@ const uploadGraphics = async (
 	const meta: Array<FileMeta> = files.map((f) => {
 		return { name: f.name, size: f.size, type: f.type };
 	});
+	clearTextureCache();
 	getGraphicsActions().addFiles(meta);
 	Toast.success(GRAPHICS_MESSAGES.UPLOAD_SUCCESS);
 };

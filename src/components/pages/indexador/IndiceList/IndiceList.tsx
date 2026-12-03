@@ -2,6 +2,7 @@ import { useId, useRef, useState } from 'react';
 import { Text } from '@Components/shared/Text';
 import {
 	ANIMATION_TAG,
+	EMPTY_ENTRY_TAG,
 	GRAFICOS_LIST_TITLE,
 	INDICE_LIST_OVERSCAN,
 	INDICE_ROW_HEIGHT_PX,
@@ -9,6 +10,8 @@ import {
 } from '@Constants/indexador';
 import { INDICE_LABELS, INDICES_NAMES } from '@Constants/indices';
 import { cx } from '@emotion/css';
+import { isEmptyEntry } from '@Helpers/grh';
+import type { IndiceEntry } from '@Helpers/indices';
 import { useIndice } from '@Stores/indicesStore';
 import {
 	graficosViewportStyle,
@@ -64,7 +67,7 @@ export const IndiceList = ({
 
 	const isGraficos = name === INDICES_NAMES.GRAFICOS;
 	const title = isGraficos ? GRAFICOS_LIST_TITLE : INDICE_LABELS[name];
-	const entries: ReadonlyArray<{ id: number }> = indice?.entries ?? [];
+	const entries: ReadonlyArray<IndiceEntry> = indice?.entries ?? [];
 	const { start, end } = getVisibleRange(firstRow, entries.length);
 
 	const handleScroll = (event: React.UIEvent<HTMLDivElement>) => {
@@ -112,9 +115,12 @@ export const IndiceList = ({
 		);
 	};
 
-	const getLabel = (entry: { id: number }) => {
+	const getLabel = (entry: IndiceEntry) => {
 		if (isGraficos && 'frames' in entry) {
 			return `${entry.id} - ${ANIMATION_TAG}`;
+		}
+		if (isEmptyEntry(entry)) {
+			return `${entry.id} - ${EMPTY_ENTRY_TAG}`;
 		}
 		return String(entry.id);
 	};

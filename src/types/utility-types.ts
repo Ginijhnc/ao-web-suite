@@ -32,3 +32,12 @@ export type DeepWriteable<T> =
 				-readonly [K in keyof T]: DeepWriteable<T[K]>;
 			}
 		: T;
+
+declare const brand: unique symbol;
+
+/**
+ * For values with the same type that must never be mixed. For example,
+ * a texture basename ("a0") and its IDB key ("a0.png") are both strings,
+ * so without a brand TypeScript accepts one where the other belongs.
+ */
+export type Brand<T, TBrand> = T & { [brand]: TBrand };
