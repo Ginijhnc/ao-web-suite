@@ -1,5 +1,6 @@
 import { FILE_TYPES } from '@Constants/database';
 import type { FileType } from '@Constants/database';
+import { GRAPHICS_MESSAGES } from '@Constants/messages';
 import { ROUTES } from '@Constants/routes';
 import { GENERAL_SELECTORS, HOME_SELECTORS } from '@Constants/selectors';
 import { expect, type Locator, type Page } from '@playwright/test';
@@ -16,6 +17,19 @@ const getUploadButton = (page: Page): Locator => {
 
 const getClearButton = (page: Page): Locator => {
 	return page.getByTestId(HOME_SELECTORS.CLEAR_BUTTON);
+};
+
+const getDemoFab = (page: Page): Locator => {
+	return page.getByRole('button', { name: 'Cargar datos de demo' });
+};
+
+const clickDemoFab = async (page: Page): Promise<void> => {
+	const fab = getDemoFab(page);
+	await expect(fab).toBeVisible();
+	await fab.click();
+	await expect(
+		page.getByText(GRAPHICS_MESSAGES.UPLOAD_SUCCESS),
+	).toBeVisible();
 };
 
 const waitForHomePageElements = async (page: Page): Promise<void> => {
@@ -136,6 +150,8 @@ export const HomeTestHelpers = {
 	selectFileType,
 	getUploadButton,
 	getClearButton,
+	getDemoFab,
+	clickDemoFab,
 	getClearAssetConfirmationDialog,
 	confirmAssetClearDialog,
 	cancelAssetClearDialog,

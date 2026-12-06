@@ -1,10 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import {
-	GRAPHICS_MESSAGES,
-	RESOURCES_MESSAGES,
-} from '@Constants/messages';
+import { RESOURCES_MESSAGES } from '@Constants/messages';
 import { ROUTES, ROUTES_TITLES } from '@Constants/routes';
 import { GENERAL_SELECTORS } from '@Constants/selectors';
 import { expect, type Page } from '@playwright/test';
@@ -56,16 +53,9 @@ export const uploadViaFabDemoAndNavigate = async (
 	await HomeTestHelpers.navigateToHomePage(page);
 	await HomeTestHelpers.waitForHomePageElements(page);
 
-	const fab = page.getByRole('button', { name: 'Cargar datos de demo' });
-	await expect(fab).toBeVisible();
-
-	await fab.click();
-
-	await expect(
-		page.getByText(GRAPHICS_MESSAGES.UPLOAD_SUCCESS),
-	).toBeVisible();
+	await HomeTestHelpers.clickDemoFab(page);
 	await expect(page.getByText('174 imágenes subidas.')).toBeVisible();
-	await expect(fab).not.toBeVisible();
+	await expect(HomeTestHelpers.getDemoFab(page)).not.toBeVisible();
 
 	const siguienteButton = page.getByRole('button', {
 		name: 'Siguiente',
@@ -90,14 +80,7 @@ export const uploadViaFabDemoAndNavigateAwayBeforeCompletion = async (
 	await HomeTestHelpers.navigateToHomePage(page);
 	await HomeTestHelpers.waitForHomePageElements(page);
 
-	const fab = page.getByRole('button', { name: 'Cargar datos de demo' });
-	await expect(fab).toBeVisible();
-
-	await fab.click();
-
-	await expect(
-		page.getByText(GRAPHICS_MESSAGES.UPLOAD_SUCCESS),
-	).toBeVisible();
+	await HomeTestHelpers.clickDemoFab(page);
 
 	await page.waitForTimeout(100);
 
@@ -112,7 +95,7 @@ export const uploadViaFabDemoAndNavigateAwayBeforeCompletion = async (
 		RESOURCES_MESSAGES.DEMO_UPLOAD_CANCELLED,
 	);
 
-	await expect(fab).not.toBeVisible();
+	await expect(HomeTestHelpers.getDemoFab(page)).not.toBeVisible();
 
 	await GeneralTestHelpers.assertLastLogEquals(
 		page,
