@@ -222,10 +222,7 @@ export const showsSpinnerAndDisablesActionsDuringUpload = async (
 	const uploadButton = HomeTestHelpers.getUploadButton(page);
 	const clearButton = HomeTestHelpers.getClearButton(page);
 
-	const fileChooserPromise = page.waitForEvent('filechooser');
-	await uploadButton.click();
-	const chooser = await fileChooserPromise;
-	await chooser.setFiles(files);
+	await HomeTestHelpers.triggerUpload(page, files);
 
 	await expect(uploadButton).toHaveText('Subiendo...');
 	await expect(uploadButton.getByRole('progressbar')).toBeVisible();
@@ -248,10 +245,7 @@ export const uploadContinuesInBackgroundAfterNavigatingAway = async (
 		GeneralTestHelpers.getFilePathsFromDirectory(PUBLIC_GRAPHICS);
 	const uploadButton = HomeTestHelpers.getUploadButton(page);
 
-	const fileChooserPromise = page.waitForEvent('filechooser');
-	await uploadButton.click();
-	const chooser = await fileChooserPromise;
-	await chooser.setFiles(files);
+	await HomeTestHelpers.triggerUpload(page, files);
 
 	/* Confirms the upload is still in flight before navigating away,
 	   so the assertions below actually prove the write survives the
