@@ -21,19 +21,19 @@ const { getGraphicMock } = vi.hoisted(() => {
 	};
 });
 
-vi.mock('@Utils/database', () => {
-	return {
-		getGraphic: getGraphicMock,
-	};
-});
-
 /* isolate: false shares the module cache between test files, so another
-file may have already loaded the cache with the real database. A fresh
-import guarantees this file's mock is the one in use. */
+file may have already loaded the cache with the real database. A hoisted
+vi.mock can also lose a race with the previous file's mock cleanup, so
+the mock is registered after the reset and right before a fresh import. */
 let textureCache: typeof TextureCache;
 
 beforeAll(async () => {
 	vi.resetModules();
+	vi.doMock('@Utils/database', () => {
+		return {
+			getGraphic: getGraphicMock,
+		};
+	});
 	textureCache = await import('./textureCache');
 });
 
