@@ -117,6 +117,9 @@ const theme = createTheme({
 							color: t.palette.text.secondary,
 							opacity: 0.5,
 						},
+						'& .MuiSelect-icon': {
+							color: t.palette.text.secondary,
+						},
 						'& .MuiInputAdornment-root svg': {
 							fill: t.palette.text.secondary,
 							width: '1.3em',
@@ -173,6 +176,15 @@ const theme = createTheme({
 						'&:active': {
 							backgroundColor: 'hsl(25, 15%, 14%)',
 						},
+						'&.Mui-selected': {
+							backgroundColor: 'hsl(25, 15%, 14%)',
+							color: t.palette.text.primary,
+						},
+						'&.Mui-selected:hover, &.Mui-focusVisible, &.Mui-selected.Mui-focusVisible':
+							{
+								backgroundColor: 'hsl(25, 15%, 18%)',
+								color: t.palette.text.primary,
+							},
 					};
 				},
 			},
