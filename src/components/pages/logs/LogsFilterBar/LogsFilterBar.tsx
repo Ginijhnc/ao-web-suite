@@ -1,11 +1,9 @@
 import type { IconName } from '@Components/icons';
-import { CloseIcon, SearchIcon } from '@Components/icons';
 import { Chip } from '@Components/shared/Chip';
-import { InputAdornment, TextField } from '@mui/material';
+import { SearchField } from '@Components/shared/SearchField';
 import {
 	barStyle,
 	chipsGroupStyle,
-	clearButtonStyle,
 	searchFieldStyle,
 } from './LogsFilterBar.styles';
 import type {
@@ -46,38 +44,11 @@ export const LogsFilterBar = ({
 					);
 				})}
 			</div>
-			<TextField
+			<SearchField
 				className={searchFieldStyle}
-				size="small"
-				placeholder="Buscar por mensaje"
+				label="Buscar por mensaje"
 				value={search}
-				onChange={(e) => {
-					onSearchChange(e.target.value);
-				}}
-				slotProps={{
-					htmlInput: { 'aria-label': 'Buscar por mensaje' },
-					input: {
-						startAdornment: (
-							<InputAdornment position="start">
-								<SearchIcon aria-hidden />
-							</InputAdornment>
-						),
-						endAdornment: search.length > 0 && (
-							<InputAdornment position="end">
-								<button
-									type="button"
-									className={clearButtonStyle}
-									aria-label="Limpiar búsqueda"
-									onClick={() => {
-										onSearchChange('');
-									}}
-								>
-									<CloseIcon aria-hidden />
-								</button>
-							</InputAdornment>
-						),
-					},
-				}}
+				onChange={onSearchChange}
 			/>
 		</div>
 	);

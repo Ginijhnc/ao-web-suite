@@ -94,9 +94,12 @@ const theme = createTheme({
 							fontSize: '0.875rem',
 							color: t.palette.text.secondary,
 						},
+						'& .MuiInputLabel-root': {
+							fontSize: '0.875rem',
+						},
 						'& .MuiOutlinedInput-notchedOutline': {
 							borderColor: t.palette.neutral.main,
-							transition: 'border-color 0.2s',
+							transition: 'border-color 0.1s',
 						},
 						'& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline':
 							{
@@ -107,6 +110,9 @@ const theme = createTheme({
 								borderColor: 'hsl(0, 5%, 50%)',
 								borderWidth: '1px',
 							},
+						'& .Mui-error .MuiOutlinedInput-notchedOutline': {
+							borderColor: t.palette.error.main,
+						},
 						'& input::placeholder': {
 							color: t.palette.text.secondary,
 							opacity: 0.5,
