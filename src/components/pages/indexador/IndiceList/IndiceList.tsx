@@ -1,4 +1,11 @@
 import { useId, useRef, useState } from 'react';
+import fireImg from '@Assets/images/sprites/fire.png';
+import flowerImg from '@Assets/images/sprites/flower.png';
+import goblinImg from '@Assets/images/sprites/goblin.png';
+import headImg from '@Assets/images/sprites/head.png';
+import helmetImg from '@Assets/images/sprites/helmet.png';
+import shieldImg from '@Assets/images/sprites/shield.png';
+import swordImg from '@Assets/images/sprites/sword.png';
 import { Text } from '@Components/shared/Text';
 import {
 	ANIMATION_TAG,
@@ -8,19 +15,35 @@ import {
 	INDICE_ROW_HEIGHT_PX,
 	MAX_VISIBLE_ROWS,
 } from '@Constants/indexador';
-import { INDICE_LABELS, INDICES_NAMES } from '@Constants/indices';
+import {
+	INDICE_LABELS,
+	INDICES_NAMES,
+	type IndiceName,
+} from '@Constants/indices';
 import { cx } from '@emotion/css';
 import { isEmptyEntry } from '@Helpers/grh';
 import type { IndiceEntry } from '@Helpers/indices';
 import { useIndice } from '@Stores/indicesStore';
 import {
 	graficosViewportStyle,
+	headerIconStyle,
+	headerStyle,
 	rowButtonStyle,
 	sectionStyle,
 	sideViewportStyle,
 	viewportStyle,
 } from './IndiceList.styles';
 import type { IndiceListProps, IndiceRowProps } from './IndiceList.types';
+
+const INDICE_ICONS = {
+	[INDICES_NAMES.ARMAS]: swordImg,
+	[INDICES_NAMES.CABEZAS]: headImg,
+	[INDICES_NAMES.CASCOS]: helmetImg,
+	[INDICES_NAMES.CUERPOS]: goblinImg,
+	[INDICES_NAMES.ESCUDOS]: shieldImg,
+	[INDICES_NAMES.FXS]: fireImg,
+	[INDICES_NAMES.GRAFICOS]: flowerImg,
+} as const satisfies Record<IndiceName, string>;
 
 /**
  * Computes which rows to mount for the current first visible row,
@@ -131,9 +154,16 @@ export const IndiceList = ({
 
 	return (
 		<section className={sectionStyle}>
-			<Text id={labelId} size="base" weight="regular">
-				{title}
-			</Text>
+			<div className={headerStyle}>
+				<img
+					src={INDICE_ICONS[name]}
+					alt=""
+					className={headerIconStyle}
+				/>
+				<Text id={labelId} size="base" weight="regular">
+					{title}
+				</Text>
+			</div>
 			<div
 				ref={viewportRef}
 				className={cx(
