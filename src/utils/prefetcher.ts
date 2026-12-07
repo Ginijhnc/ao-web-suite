@@ -51,7 +51,37 @@ export const prefetchOverviewPage = createPagePrefetcher(async () => {
 });
 
 export const prefetchIndexadorPage = createPagePrefetcher(async () => {
-	return import('@Pages/IndexadorPage');
+	const [
+		indexadorPageModule,
+		{ default: fireImg },
+		{ default: flowerImg },
+		{ default: goblinImg },
+		{ default: headImg },
+		{ default: helmetImg },
+		{ default: shieldImg },
+		{ default: swordImg },
+	] = await Promise.all([
+		import('@Pages/IndexadorPage'),
+		import('@Assets/images/sprites/fire.png'),
+		import('@Assets/images/sprites/flower.png'),
+		import('@Assets/images/sprites/goblin.png'),
+		import('@Assets/images/sprites/head.png'),
+		import('@Assets/images/sprites/helmet.png'),
+		import('@Assets/images/sprites/shield.png'),
+		import('@Assets/images/sprites/sword.png'),
+	]);
+
+	prefetchImages([
+		fireImg,
+		flowerImg,
+		goblinImg,
+		headImg,
+		helmetImg,
+		shieldImg,
+		swordImg,
+	]);
+
+	return indexadorPageModule;
 });
 
 export const prefetchLogsPage = createPagePrefetcher(async () => {
