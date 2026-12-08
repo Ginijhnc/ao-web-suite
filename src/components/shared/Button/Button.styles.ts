@@ -23,17 +23,29 @@ export const baseButtonStyle = css`
 `;
 
 export const mdSizeStyle = css`
-	font-size: 1rem;
-	padding: 0.5em 1em;
-	min-height: 3em;
-	min-width: 10rem;
+	font-size: 0.9375rem;
+	padding: 0.5em 0.9375em;
+	min-height: 2.875em;
+	min-width: 8.5rem;
+
+	@media (min-width: ${theme.breakpoints.values.sm}em) {
+		font-size: 1rem;
+		padding: 0.5em 1em;
+		min-height: 3em;
+		min-width: 10rem;
+	}
 `;
 
 export const smSizeStyle = css`
-	font-size: 0.875rem;
+	font-size: 0.9rem;
 	padding: 0.375em 0.75em;
 	min-height: 2.5em;
 	min-width: 7rem;
+
+	@media (min-width: ${theme.breakpoints.values.sm}em) {
+		font-size: 0.9375rem;
+		min-width: 7.5rem;
+	}
 `;
 
 export const primaryButtonStyle = css`
