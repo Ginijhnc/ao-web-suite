@@ -15,12 +15,6 @@ export const headerStyle = css`
 	gap: 0.4rem;
 `;
 
-export const headerIconStyle = css`
-	width: 1.25em;
-	height: 1.25em;
-	image-rendering: pixelated;
-`;
-
 export const viewportStyle = css`
 	overflow-x: hidden;
 	overflow-y: auto;

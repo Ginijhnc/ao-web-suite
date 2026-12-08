@@ -1,3 +1,4 @@
+import { createRef } from 'react';
 import {
 	ANIMATION_TAG,
 	EMPTY_ENTRY_TAG,
@@ -10,10 +11,11 @@ import { INDICE_LABELS } from '@Constants/indices';
 import { armasStripped } from '@Fixtures/indices/armas/valid/armas';
 import type { ParsedIndice } from '@Helpers/indices';
 import { getIndicesActions } from '@Stores/indicesStore';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { IndiceList } from './IndiceList';
+import type { IndiceListHandle } from './IndiceList.types';
 
 const GRAFICOS_COUNT = 5000;
 
@@ -331,5 +333,24 @@ describe('IndiceList', () => {
 			return row.textContent;
 		});
 		expect(labels).toEqual(['1', '3', '4', '75']);
+	});
+
+	it('renders a far away entry after jumping to it', () => {
+		const ref = createRef<IndiceListHandle>();
+		render(
+			<IndiceList
+				ref={ref}
+				name="graficos"
+				selectedId={null}
+				onSelect={vi.fn()}
+			/>,
+		);
+		expect(screen.queryByRole('button', { name: '3001' })).toBeNull();
+		act(() => {
+			ref.current?.scrollToId(3001);
+		});
+		expect(
+			screen.getByRole('button', { name: '3001' }),
+		).toBeInTheDocument();
 	});
 });

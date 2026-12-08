@@ -14,7 +14,17 @@ export const SIDE_INDICES_ORDER = [
 	INDICES_NAMES.ARMAS,
 ] as const satisfies ReadonlyArray<IndiceName>;
 
-export const GRAFICOS_LIST_TITLE = `Gráficos (${INDICE_LABELS[INDICES_NAMES.GRAFICOS]})`;
+export const GRAFICOS_LIST_TITLE = 'Gráficos';
+
+export const getIndiceListTitle = (name: IndiceName): string => {
+	return name === INDICES_NAMES.GRAFICOS
+		? GRAFICOS_LIST_TITLE
+		: INDICE_LABELS[name];
+};
+
+export const SEARCH_NOT_FOUND_MESSAGE = 'ID no encontrado';
+
+export const SEARCH_DEBOUNCE_MS = 400;
 
 export const ANIMATION_TAG = '(ANIMACIÓN)';
 

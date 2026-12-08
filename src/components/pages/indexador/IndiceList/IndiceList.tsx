@@ -1,32 +1,21 @@
-import { useId, useRef, useState } from 'react';
-import fireImg from '@Assets/images/sprites/fire.png';
-import flowerImg from '@Assets/images/sprites/flower.png';
-import goblinImg from '@Assets/images/sprites/goblin.png';
-import headImg from '@Assets/images/sprites/head.png';
-import helmetImg from '@Assets/images/sprites/helmet.png';
-import shieldImg from '@Assets/images/sprites/shield.png';
-import swordImg from '@Assets/images/sprites/sword.png';
+import { useId, useImperativeHandle, useRef, useState } from 'react';
 import { Text } from '@Components/shared/Text';
 import {
 	ANIMATION_TAG,
 	EMPTY_ENTRY_TAG,
-	GRAFICOS_LIST_TITLE,
 	INDICE_LIST_OVERSCAN,
 	INDICE_ROW_HEIGHT_PX,
 	MAX_VISIBLE_ROWS,
+	getIndiceListTitle,
 } from '@Constants/indexador';
-import {
-	INDICE_LABELS,
-	INDICES_NAMES,
-	type IndiceName,
-} from '@Constants/indices';
+import { INDICES_NAMES } from '@Constants/indices';
 import { cx } from '@emotion/css';
 import { isEmptyEntry } from '@Helpers/grh';
 import type { IndiceEntry } from '@Helpers/indices';
 import { useIndice } from '@Stores/indicesStore';
+import { IndiceIcon } from '../IndiceIcon';
 import {
 	graficosViewportStyle,
-	headerIconStyle,
 	headerStyle,
 	rowButtonStyle,
 	sectionStyle,
@@ -34,16 +23,6 @@ import {
 	viewportStyle,
 } from './IndiceList.styles';
 import type { IndiceListProps, IndiceRowProps } from './IndiceList.types';
-
-const INDICE_ICONS = {
-	[INDICES_NAMES.ARMAS]: swordImg,
-	[INDICES_NAMES.CABEZAS]: headImg,
-	[INDICES_NAMES.CASCOS]: helmetImg,
-	[INDICES_NAMES.CUERPOS]: goblinImg,
-	[INDICES_NAMES.ESCUDOS]: shieldImg,
-	[INDICES_NAMES.FXS]: fireImg,
-	[INDICES_NAMES.GRAFICOS]: flowerImg,
-} as const satisfies Record<IndiceName, string>;
 
 /**
  * Computes which rows to mount for the current first visible row,
@@ -82,6 +61,7 @@ export const IndiceList = ({
 	name,
 	selectedId,
 	onSelect,
+	ref,
 }: IndiceListProps): React.ReactElement => {
 	const indice = useIndice(name);
 	const viewportRef = useRef<HTMLDivElement | null>(null);
@@ -89,7 +69,7 @@ export const IndiceList = ({
 	const labelId = useId();
 
 	const isGraficos = name === INDICES_NAMES.GRAFICOS;
-	const title = isGraficos ? GRAFICOS_LIST_TITLE : INDICE_LABELS[name];
+	const title = getIndiceListTitle(name);
 	const entries: ReadonlyArray<IndiceEntry> = indice?.entries ?? [];
 	const { start, end } = getVisibleRange(firstRow, entries.length);
 
@@ -123,6 +103,26 @@ export const IndiceList = ({
 		}
 	};
 
+	useImperativeHandle(ref, () => {
+		return {
+			scrollToId: (id: number) => {
+				const index = entries.findIndex((entry) => {
+					return entry.id === id;
+				});
+				const viewport = viewportRef.current;
+				if (index === -1 || !viewport) {
+					return;
+				}
+				const centered =
+					index * INDICE_ROW_HEIGHT_PX -
+					(viewport.clientHeight - INDICE_ROW_HEIGHT_PX) / 2;
+				const top = Math.max(0, centered);
+				viewport.scrollTop = top;
+				setFirstRow(Math.floor(top / INDICE_ROW_HEIGHT_PX));
+			},
+		};
+	});
+
 	const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
 		if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') {
 			return;
@@ -153,13 +153,9 @@ export const IndiceList = ({
 	};
 
 	return (
-		<section className={sectionStyle}>
+		<section className={sectionStyle} aria-labelledby={labelId}>
 			<div className={headerStyle}>
-				<img
-					src={INDICE_ICONS[name]}
-					alt=""
-					className={headerIconStyle}
-				/>
+				<IndiceIcon name={name} />
 				<Text id={labelId} size="base" weight="regular">
 					{title}
 				</Text>
