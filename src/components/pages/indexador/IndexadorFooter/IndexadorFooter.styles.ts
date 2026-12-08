@@ -4,6 +4,7 @@ import theme from '@Theme/theme';
 export const footerStyle = css`
 	grid-area: footer;
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: center;
 	gap: 1.5rem;
 

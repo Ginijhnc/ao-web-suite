@@ -9,7 +9,7 @@ export const layoutStyle = css`
 		'graficos'
 		'preview'
 		'footer';
-	gap: 2rem;
+	gap: 0.75rem;
 	width: 100%;
 	margin: 2rem 0;
 
@@ -18,7 +18,7 @@ export const layoutStyle = css`
 		grid-template-areas:
 			'side graficos preview'
 			'. . footer';
-		gap: 1.25rem;
+		gap: 0.75rem 1.25rem;
 	}
 `;
 
@@ -44,8 +44,10 @@ export const graficosAreaStyle = css`
 	justify-self: center;
 	width: 100%;
 	max-width: 12.5rem;
+	margin-top: 1.25rem;
 
 	@media (min-width: ${theme.breakpoints.values.lg}em) {
+		margin-top: 0;
 		align-self: end;
 		width: 12.5rem;
 	}
@@ -59,8 +61,10 @@ export const previewColumnStyle = css`
 	gap: 0.75rem;
 	width: 100%;
 	max-width: 31.25rem;
+	margin-top: 1.25rem;
 
 	@media (min-width: ${theme.breakpoints.values.lg}em) {
+		margin-top: 0;
 		justify-self: start;
 		align-self: end;
 	}
