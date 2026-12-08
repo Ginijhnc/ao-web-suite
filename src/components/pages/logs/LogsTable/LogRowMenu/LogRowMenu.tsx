@@ -10,11 +10,20 @@ export const LogRowMenu = ({
 	actions,
 	paperRef,
 }: LogRowMenuProps) => {
+	const handleUserScroll = () => {
+		if (paperRef.current) {
+			paperRef.current.style.visibility = 'hidden';
+		}
+		onClose();
+	};
+
 	return (
 		<Menu
 			anchorEl={anchorEl}
 			open={anchorEl !== null}
 			onClose={onClose}
+			onWheel={handleUserScroll}
+			onTouchMove={handleUserScroll}
 			anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
 			transformOrigin={{ vertical: 'top', horizontal: 'right' }}
 			slots={{ transition: Fade }}

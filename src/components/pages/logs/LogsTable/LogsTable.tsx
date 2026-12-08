@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useRef, useState } from 'react';
 import {
 	ChevronLeftIcon,
 	ChevronRightIcon,
@@ -114,27 +114,6 @@ const LogRowActionsCell = ({
 			onClick: deletionOnOpen,
 		},
 	];
-
-	/*
-	 * Syncing with an external scroll event is a genuine side effect.
-	 * The paper is hidden synchronously via DOM to prevent MUI's Popover
-	 * from repositioning it before React can unmount it.
-	 */
-	useEffect(() => {
-		if (menuAnchor === null) return;
-		const onScroll = () => {
-			if (paperRef.current) {
-				paperRef.current.style.visibility = 'hidden';
-			}
-			setMenuAnchor(null);
-		};
-		window.addEventListener('scroll', onScroll, { capture: true });
-		return () => {
-			window.removeEventListener('scroll', onScroll, {
-				capture: true,
-			});
-		};
-	}, [menuAnchor]);
 
 	return (
 		<TableCell className={actionCellStyle}>

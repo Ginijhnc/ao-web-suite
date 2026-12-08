@@ -9,6 +9,12 @@ const getBodyRows = (page: Page): Locator => {
 	return page.getByRole('table').locator('tbody').getByRole('row');
 };
 
+const getRowMenuButton = (page: Page, rowIndex: number): Locator => {
+	return getBodyRows(page).nth(rowIndex).getByRole('button', {
+		name: 'Abrir menú de acciones',
+	});
+};
+
 const getPaginationSummary = (page: Page): Locator => {
 	return page.getByTestId(LOGS_SELECTORS.PAGINATION_SUMMARY);
 };
@@ -25,10 +31,7 @@ const openDetailDialog = async (
 	page: Page,
 	rowIndex: number,
 ): Promise<void> => {
-	const row = getBodyRows(page).nth(rowIndex);
-	const menuButton = row.getByRole('button', {
-		name: 'Abrir menú de acciones',
-	});
+	const menuButton = getRowMenuButton(page, rowIndex);
 	await menuButton.click();
 	const menuItem = page.getByRole('menuitem', { name: 'Ver detalle' });
 	await menuItem.click();
@@ -42,10 +45,7 @@ const openDeleteDialog = async (
 	page: Page,
 	rowIndex: number,
 ): Promise<void> => {
-	const row = getBodyRows(page).nth(rowIndex);
-	const menuButton = row.getByRole('button', {
-		name: 'Abrir menú de acciones',
-	});
+	const menuButton = getRowMenuButton(page, rowIndex);
 	await menuButton.click();
 	const menuItem = page.getByRole('menuitem', { name: 'Eliminar' });
 	await menuItem.click();
@@ -58,6 +58,7 @@ const getDeleteDialog = (page: Page): Locator => {
 export const LogsTestHelpers = {
 	waitForLogsTable,
 	getBodyRows,
+	getRowMenuButton,
 	getPaginationSummary,
 	getSortButton,
 	getSearchInput,
