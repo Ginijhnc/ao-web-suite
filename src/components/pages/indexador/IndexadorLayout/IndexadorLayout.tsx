@@ -1,20 +1,24 @@
 import { SIDE_INDICES_ORDER } from '@Constants/indexador';
 import { INDICES_NAMES } from '@Constants/indices';
+import { useIndexadorSearch } from '@Hooks/useIndexadorSearch';
 import { useIndexadorTextures } from '@Hooks/useIndexadorTextures';
 import { useIndiceSelection } from '@Hooks/useIndiceSelection';
 import { GrhPreview } from '../GrhPreview';
 import { IndexadorFooter } from '../IndexadorFooter';
+import { IndexadorSearchBar } from '../IndexadorSearchBar';
 import { IndiceList } from '../IndiceList';
 import {
 	graficosAreaStyle,
 	layoutStyle,
 	previewAreaStyle,
+	previewColumnStyle,
 	sideListsStyle,
 } from './IndexadorLayout.styles';
 
 export const IndexadorLayout = (): React.ReactElement => {
 	const { selection, getSelectedEntryId, selectEntry } =
 		useIndiceSelection();
+	const search = useIndexadorSearch(selectEntry);
 	useIndexadorTextures();
 
 	return (
@@ -24,6 +28,7 @@ export const IndexadorLayout = (): React.ReactElement => {
 					return (
 						<IndiceList
 							key={name}
+							ref={search.registerList(name)}
 							name={name}
 							selectedId={getSelectedEntryId(name)}
 							onSelect={selectEntry}
@@ -33,22 +38,33 @@ export const IndexadorLayout = (): React.ReactElement => {
 			</div>
 			<div className={graficosAreaStyle}>
 				<IndiceList
+					ref={search.registerList(INDICES_NAMES.GRAFICOS)}
 					name={INDICES_NAMES.GRAFICOS}
 					selectedId={getSelectedEntryId(INDICES_NAMES.GRAFICOS)}
 					onSelect={selectEntry}
 				/>
 			</div>
-			<section
-				className={previewAreaStyle}
-				aria-label="Vista previa"
-			>
-				{selection && (
-					<GrhPreview
-						key={`${selection.indice}-${selection.id}`}
-						selection={selection}
-					/>
-				)}
-			</section>
+			<div className={previewColumnStyle}>
+				<IndexadorSearchBar
+					query={search.query}
+					onQueryChange={search.changeQuery}
+					scope={search.scope}
+					onScopeChange={search.changeScope}
+					notFound={search.notFound}
+					onSubmit={search.submit}
+				/>
+				<section
+					className={previewAreaStyle}
+					aria-label="Vista previa"
+				>
+					{selection && (
+						<GrhPreview
+							key={`${selection.indice}-${selection.id}`}
+							selection={selection}
+						/>
+					)}
+				</section>
+			</div>
 			<IndexadorFooter />
 		</div>
 	);

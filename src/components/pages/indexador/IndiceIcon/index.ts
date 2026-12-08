@@ -1,0 +1,1 @@
+export { IndiceIcon } from './IndiceIcon';

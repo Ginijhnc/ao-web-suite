@@ -28,6 +28,15 @@ export const sideListsStyle = css`
 	grid-template-columns: repeat(2, minmax(0, 7.25rem));
 	justify-content: center;
 	gap: 1.125rem 1.25rem;
+
+	@media (min-width: ${theme.breakpoints.values.sm}em) {
+		grid-template-columns: repeat(3, minmax(0, 7.25rem));
+	}
+
+	@media (min-width: ${theme.breakpoints.values.lg}em) {
+		grid-template-columns: repeat(2, minmax(0, 7.25rem));
+		align-self: end;
+	}
 `;
 
 export const graficosAreaStyle = css`
@@ -37,22 +46,30 @@ export const graficosAreaStyle = css`
 	max-width: 12.5rem;
 
 	@media (min-width: ${theme.breakpoints.values.lg}em) {
+		align-self: end;
 		width: 12.5rem;
 	}
 `;
 
-export const previewAreaStyle = css`
+export const previewColumnStyle = css`
 	grid-area: preview;
 	justify-self: center;
-	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
 	width: 100%;
 	max-width: 31.25rem;
-	max-height: 31.25rem;
-	aspect-ratio: 1;
-	overflow: hidden;
 
 	@media (min-width: ${theme.breakpoints.values.lg}em) {
 		justify-self: start;
 		align-self: end;
 	}
+`;
+
+export const previewAreaStyle = css`
+	position: relative;
+	width: 100%;
+	max-height: 31.25rem;
+	aspect-ratio: 1;
+	overflow: hidden;
 `;
