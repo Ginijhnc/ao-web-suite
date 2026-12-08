@@ -25,6 +25,7 @@ import {
 	assertTableRendersFirstPage,
 	assertWarnFilterShowsOnlyWarns,
 } from './flows/logsPage';
+import { assertRowMenuStaysOpenAtBottom } from './flows/logsRowMenu';
 
 test('logs page: renders table with first page of entries', async ({
 	page,
@@ -135,6 +136,14 @@ test('logs page: confirming delete removes the entry from the table', async ({
 }) => {
 	await assertDeleteConfirmRemovesRow(page);
 });
+
+test(
+	'logs page: row menu stays open at the bottom of the page and closes on wheel scroll',
+	{ tag: '@firefox' },
+	async ({ page }) => {
+		await assertRowMenuStaysOpenAtBottom(page);
+	},
+);
 
 test.describe(() => {
 	/* The SW precaches this chunk, so page.route() would never see

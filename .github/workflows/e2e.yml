@@ -17,9 +17,9 @@ jobs:
               uses: actions/cache@v6
               with:
                   path: ~/.cache/ms-playwright
-                  key: playwright-${{ runner.os }}-${{ hashFiles('**/pnpm-lock.yaml') }}
+                  key: playwright-${{ runner.os }}-chromium-firefox-${{ hashFiles('**/pnpm-lock.yaml') }}
             - name: Install Playwright Browsers
-              run: pnpm exec playwright install --with-deps chromium
+              run: pnpm exec playwright install --with-deps chromium firefox
             - name: E2E Tests
               run: pnpm test:e2e
 

@@ -42,13 +42,14 @@ jobs:
                         per_page: 300,
                       });
 
-                      // Count changes excluding .json files and fixtures folders
+                      // Count changes excluding .json files, fixtures folders and the docs folder
                       let changedLines = 0;
                       for (const file of prFiles) {
                         const isJsonFile = file.filename.endsWith('.json');
                         const isFixtureFile = file.filename.includes('/fixtures/');
+                        const isDocsFile = file.filename.startsWith('docs/');
 
-                        if (!isJsonFile && !isFixtureFile) {
+                        if (!isJsonFile && !isFixtureFile && !isDocsFile) {
                           changedLines += (file.additions ?? 0) + (file.deletions ?? 0);
                         }
                       }
@@ -57,27 +58,27 @@ jobs:
                         {
                           name: "size:S",
                           color: "0f7315",
-                          description: "0-99 changed lines (excluding JSON and fixtures).",
+                          description: "0-99 changed lines of code.",
                         },
                         {
                           name: "size:M",
                           color: "5ebd3e",
-                          description: "100-399 changed lines (excluding JSON and fixtures).",
+                          description: "100-399 changed lines of code.",
                         },
                         {
                           name: "size:L",
                           color: "fbca04",
-                          description: "400-999 changed lines (excluding JSON and fixtures).",
+                          description: "400-999 changed lines of code.",
                         },
                         {
                           name: "size:XL",
                           color: "d15328",
-                          description: "1,000-1,499 changed lines (excluding JSON and fixtures).",
+                          description: "1,000-1,499 changed lines of code.",
                         },
                         {
                           name: "size:XXL",
                           color: "b60205",
-                          description: "1,500+ changed lines (excluding JSON and fixtures).",
+                          description: "1,500+ changed lines of code.",
                         },
                       ];
 
@@ -181,4 +182,4 @@ jobs:
                         });
                       }
 
-                      core.info(`PR #${issueNumber}: ${changedLines} changed lines (excluding JSON files and fixtures) -> ${nextLabelName}`);
+                      core.info(`PR #${issueNumber}: ${changedLines} changed lines of code (excluding JSON files, fixtures and docs) -> ${nextLabelName}`);
