@@ -7,6 +7,8 @@ import {
 	rejectMalformedJson,
 	rejectInvalidShape,
 	rejectInvalidEntry,
+	rejectDuplicateIds,
+	rejectDuplicateFields,
 	rejectEmptyIndice,
 	clearIndices,
 	clearIndicesLeavesGraphicsIntact,
@@ -47,6 +49,18 @@ test('upload indices: rejects when an entry has the wrong field type', async ({
 	page,
 }) => {
 	await rejectInvalidEntry(page);
+});
+
+test('upload indices: rejects file with duplicate IDs', async ({
+	page,
+}) => {
+	await rejectDuplicateIds(page);
+});
+
+test('upload indices: rejects file with duplicate field within an entry', async ({
+	page,
+}) => {
+	await rejectDuplicateFields(page);
 });
 
 test('upload indices: rejects empty file', async ({ page }) => {

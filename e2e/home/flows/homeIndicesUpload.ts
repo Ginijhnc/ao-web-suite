@@ -216,6 +216,28 @@ export const rejectInvalidEntry = async (page: Page): Promise<void> => {
 	);
 };
 
+export const rejectDuplicateIds = async (page: Page): Promise<void> => {
+	const disk = path.join(FIXTURES, 'cabezas/duplicate-ids/cabezas.json');
+	const message = INDICES_MESSAGES.DUPLICATE_IDS('cabezas.json');
+	await uploadIndiceWithError(page, disk, 'cabezas.json', message);
+	await GeneralTestHelpers.assertLastLogEquals(
+		page,
+		'error',
+		`cabezas.json [duplicate-ids]: 2, 3. ${message}`,
+	);
+};
+
+export const rejectDuplicateFields = async (page: Page): Promise<void> => {
+	const disk = path.join(FIXTURES, 'fxs/duplicate-fields/fxs.json');
+	const message = INDICES_MESSAGES.DUPLICATE_FIELDS('fxs.json');
+	await uploadIndiceWithError(page, disk, 'fxs.json', message);
+	await GeneralTestHelpers.assertLastLogEquals(
+		page,
+		'error',
+		`fxs.json [duplicate-fields]: line 8: offY | line 15: id. ${message}`,
+	);
+};
+
 export const rejectEmptyIndice = async (page: Page): Promise<void> => {
 	const disk = path.join(FIXTURES, 'armas/empty/armas.json');
 	await uploadIndiceWithError(

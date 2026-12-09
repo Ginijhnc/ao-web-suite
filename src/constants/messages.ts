@@ -56,6 +56,12 @@ export const INDICES_MESSAGES = {
 	INVALID_EXTENSION: (fileName: string) => {
 		return `"${fileName}" no es un archivo .json.`;
 	},
+	DUPLICATE_IDS: (fileName: string) => {
+		return `"${fileName}" contiene IDs duplicados. Revisá los logs para más información.`;
+	},
+	DUPLICATE_FIELDS: (fileName: string) => {
+		return `"${fileName}" contiene campos duplicados dentro de una misma entrada. Revisá los logs para más información.`;
+	},
 } as const;
 
 export const DATS_MESSAGES = {

@@ -1,0 +1,22 @@
+[
+	{
+		"id": 1,
+		"animacion": 1500,
+		"offX": 0,
+		"offY": 0
+	},
+	{
+		"id": 2,
+		"animacion": 1501,
+		"offX": 0,
+		"offY": -20,
+		"offY": -40
+	},
+	{
+		"id": 3,
+		"animacion": 1502,
+		"offX": 10,
+		"offY": 0,
+		"id": 4
+	}
+]
