@@ -1,0 +1,8 @@
+[
+	{ "id": 1, "up": 60, "down": 50, "left": 70, "right": 80 },
+	{ "id": 2, "up": 61, "down": 51, "left": 71, "right": 81 },
+	{ "id": 2, "up": 64, "down": 54, "left": 74, "right": 84 },
+	{ "id": 3, "up": 62, "down": 52, "left": 72, "right": 82 },
+	{ "id": 3, "up": 65, "down": 55, "left": 75, "right": 85 },
+	{ "id": 3, "up": 66, "down": 56, "left": 76, "right": 86 }
+]

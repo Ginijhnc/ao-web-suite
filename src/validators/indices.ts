@@ -5,7 +5,10 @@ import {
 } from '@Constants/indices';
 import { INDICES_MESSAGES } from '@Constants/messages';
 import { parseIndiceFile } from '@Helpers/indices';
-import type { ParsedIndice } from '@Helpers/indices';
+import type {
+	IndiceParseFailureReason,
+	ParsedIndice,
+} from '@Helpers/indices';
 import type { ValidationResult } from '@Types/database';
 import { getAllKeys } from '@Utils/database';
 import {
@@ -64,6 +67,22 @@ export const checkRecognizedNames = (
 	};
 };
 
+const buildParseErrorMessage = (
+	fileName: string,
+	reason: IndiceParseFailureReason,
+): string => {
+	if (reason === 'invalid-json') {
+		return INDICES_MESSAGES.INVALID_JSON(fileName);
+	}
+	if (reason === 'duplicate-ids') {
+		return INDICES_MESSAGES.DUPLICATE_IDS(fileName);
+	}
+	if (reason === 'duplicate-fields') {
+		return INDICES_MESSAGES.DUPLICATE_FIELDS(fileName);
+	}
+	return INDICES_MESSAGES.SCHEMA_MISMATCH(fileName);
+};
+
 type OneFileResult =
 	| { valid: true; indice: ParsedIndice }
 	| { valid: false; message: string };
@@ -97,16 +116,11 @@ export const validateOneFile = async (
 		return { valid: true, indice: parsed.parsed };
 	}
 
-	log.error(`${file.name}: ${parsed.detail}`);
-	const message =
-		parsed.reason === 'invalid-json'
-			? INDICES_MESSAGES.INVALID_JSON(file.name)
-			: INDICES_MESSAGES.SCHEMA_MISMATCH(file.name);
-
-	return {
-		valid: false,
-		message,
-	};
+	const message = buildParseErrorMessage(file.name, parsed.reason);
+	log.error(
+		`${file.name} [${parsed.reason}]: ${parsed.detail}. ${message}`,
+	);
+	return { valid: false, message };
 };
 
 /**

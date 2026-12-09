@@ -38,13 +38,257 @@ export type ParsedIndice = ValueOf<{
 	[K in IndiceName]: { name: K; entries: IndiceEntriesByName[K] };
 }>;
 
+export type IndiceParseFailureReason =
+	| 'invalid-json'
+	| 'schema-mismatch'
+	| 'duplicate-ids'
+	| 'duplicate-fields';
+
 export type IndiceParseResult =
 	| { success: true; parsed: ParsedIndice }
-	| {
-			success: false;
-			reason: 'invalid-json' | 'schema-mismatch';
-			detail: string;
-	  };
+	| { success: false; reason: IndiceParseFailureReason; detail: string };
+
+export type DuplicateFieldError = {
+	line: number;
+	keys: ReadonlyArray<string>;
+};
+
+export type EscapedFieldError = {
+	line: number;
+	key: string;
+};
+
+export type FieldNameScan = {
+	duplicateFields: ReadonlyArray<DuplicateFieldError>;
+	escapedFields: ReadonlyArray<EscapedFieldError>;
+};
+
+type ObjectFrame = {
+	kind: 'object';
+	line: number;
+	expectingKey: boolean;
+	seen: Set<string>;
+	duplicates: Array<string>;
+};
+
+type ScanFrame = ObjectFrame | { kind: 'array' };
+
+type ScanState = {
+	line: number;
+	stack: Array<ScanFrame>;
+	duplicateFields: Array<DuplicateFieldError>;
+	escapedFields: Array<EscapedFieldError>;
+};
+
+/**
+ * Returns the innermost object or array the scan is currently inside,
+ * or undefined at the top level.
+ */
+const getTopFrame = (state: ScanState): ScanFrame | undefined => {
+	return state.stack[state.stack.length - 1];
+};
+
+/**
+ * Returns the index of the closing quote of the JSON string that
+ * opens at `start`. Skips escaped characters so `\"` never ends it.
+ */
+const findStringEnd = (text: string, start: number): number => {
+	let i = start + 1;
+	while (i < text.length && text[i] !== '"') {
+		i += text[i] === '\\' ? 2 : 1;
+	}
+	return i;
+};
+
+/**
+ * Adds a key to the object being scanned and records it once in
+ * `duplicates` when it was already seen in that same object.
+ */
+const recordKey = (frame: ObjectFrame, key: string): void => {
+	if (!frame.seen.has(key)) {
+		frame.seen.add(key);
+		return;
+	}
+	if (!frame.duplicates.includes(key)) {
+		frame.duplicates.push(key);
+	}
+};
+
+/**
+ * Reads the JSON string that opens at `start` and records it as a key
+ * when the enclosing object expects one. A key containing a backslash
+ * is also recorded as escaped, since its spelling in the file differs
+ * from the name it decodes to. Returns the index right after the
+ * closing quote.
+ */
+const scanString = (
+	rawText: string,
+	start: number,
+	state: ScanState,
+): number => {
+	const end = findStringEnd(rawText, start);
+	const top = getTopFrame(state);
+	if (top?.kind !== 'object' || !top.expectingKey) {
+		return end + 1;
+	}
+	const rawKey = rawText.slice(start + 1, end);
+	if (rawKey.includes('\\')) {
+		state.escapedFields.push({ line: state.line, key: rawKey });
+	}
+	const key: unknown = JSON.parse(rawText.slice(start, end + 1));
+	recordKey(top, String(key));
+	return end + 1;
+};
+
+/**
+ * Leaves the innermost object or array. When it was an object with
+ * repeated keys, reports them with the line where the object opened.
+ */
+const closeFrame = (state: ScanState): void => {
+	const closed = state.stack.pop();
+	if (closed?.kind !== 'object' || closed.duplicates.length === 0) {
+		return;
+	}
+	state.duplicateFields.push({
+		line: closed.line,
+		keys: closed.duplicates,
+	});
+};
+
+/**
+ * Marks whether the next string in the innermost object is a key.
+ * Does nothing inside an array, where strings are always values.
+ */
+const setExpectingKey = (
+	state: ScanState,
+	expectingKey: boolean,
+): void => {
+	const top = getTopFrame(state);
+	if (top?.kind !== 'object') {
+		return;
+	}
+	top.expectingKey = expectingKey;
+};
+
+/**
+ * Maps each structural JSON character to how it changes the scan
+ * state. Characters not listed here (whitespace, digits, literals)
+ * never affect which strings are keys.
+ */
+const SCAN_HANDLERS: Partial<Record<string, (state: ScanState) => void>> =
+	{
+		'\n': (state) => {
+			state.line += 1;
+		},
+		'{': (state) => {
+			state.stack.push({
+				kind: 'object',
+				line: state.line,
+				expectingKey: true,
+				seen: new Set(),
+				duplicates: [],
+			});
+		},
+		'[': (state) => {
+			state.stack.push({ kind: 'array' });
+		},
+		'}': closeFrame,
+		']': closeFrame,
+		':': (state) => {
+			setExpectingKey(state, false);
+		},
+		',': (state) => {
+			setExpectingKey(state, true);
+		},
+	};
+
+/**
+ * Scans the raw text for field names that JSON.parse would hide:
+ * keys repeated inside the same object (JSON.parse keeps only the
+ * last value) and keys written with escapes (JSON.parse decodes them,
+ * so the schema never sees their spelling). Expects text that
+ * JSON.parse already accepted. Duplicates are compared after decoding
+ * so an escaped spelling counts as the same key.
+ */
+export const scanFieldNames = (rawText: string): FieldNameScan => {
+	const state: ScanState = {
+		line: 1,
+		stack: [],
+		duplicateFields: [],
+		escapedFields: [],
+	};
+	let i = 0;
+
+	while (i < rawText.length) {
+		const char = rawText.charAt(i);
+		if (char === '"') {
+			i = scanString(rawText, i, state);
+			continue;
+		}
+		SCAN_HANDLERS[char]?.(state);
+		i += 1;
+	}
+
+	return {
+		duplicateFields: state.duplicateFields.sort((a, b) => {
+			return a.line - b.line;
+		}),
+		escapedFields: state.escapedFields,
+	};
+};
+
+/**
+ * Returns every id that appears more than once, each listed once in
+ * the order its first repeat was found.
+ */
+export const findDuplicateIds = (
+	entries: ReadonlyArray<{ id: number }>,
+): ReadonlyArray<number> => {
+	const seen = new Set<number>();
+	const duplicates = new Set<number>();
+
+	for (const { id } of entries) {
+		if (seen.has(id)) {
+			duplicates.add(id);
+			continue;
+		}
+		seen.add(id);
+	}
+
+	return [...duplicates];
+};
+
+type IndiceParseFailure = Extract<IndiceParseResult, { success: false }>;
+
+/**
+ * Runs the raw-text field name checks and returns the first failure,
+ * or null when every key is written literally and appears once per
+ * entry. Escaped keys are reported first, since a duplicate they
+ * cause is only visible after decoding.
+ */
+const checkFieldNames = (rawText: string): IndiceParseFailure | null => {
+	const { duplicateFields, escapedFields } = scanFieldNames(rawText);
+
+	if (escapedFields.length > 0) {
+		const detail = escapedFields
+			.map((field) => {
+				return `line ${field.line}: ${field.key}`;
+			})
+			.join(' | ');
+		return { success: false, reason: 'schema-mismatch', detail };
+	}
+
+	if (duplicateFields.length > 0) {
+		const detail = duplicateFields
+			.map((error) => {
+				return `line ${error.line}: ${error.keys.join(', ')}`;
+			})
+			.join(' | ');
+		return { success: false, reason: 'duplicate-fields', detail };
+	}
+
+	return null;
+};
 
 /**
  * Parses an índice file's raw text: JSON-parses it, strips zero
@@ -76,6 +320,11 @@ export const parseIndiceFile = (
 		};
 	}
 
+	const fieldNameFailure = checkFieldNames(rawText);
+	if (fieldNameFailure) {
+		return fieldNameFailure;
+	}
+
 	const result = INDICE_SCHEMAS[name].safeParse(
 		stripZeroSentinels(json),
 	);
@@ -85,6 +334,15 @@ export const parseIndiceFile = (
 			success: false,
 			reason: 'schema-mismatch',
 			detail: JSON.stringify(result.error.issues, null, 2),
+		};
+	}
+
+	const duplicateIds = findDuplicateIds(result.data);
+	if (duplicateIds.length > 0) {
+		return {
+			success: false,
+			reason: 'duplicate-ids',
+			detail: duplicateIds.join(', '),
 		};
 	}
 

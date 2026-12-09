@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 const grhIdSchema = z.number().int().brand<'GrhId'>();
 
-const directionalEntrySchema = z.object({
+const directionalEntrySchema = z.strictObject({
 	id: z.number().int(),
 	up: grhIdSchema,
 	down: grhIdSchema,
@@ -16,14 +16,14 @@ const cuerposEntrySchema = directionalEntrySchema.extend({
 	offHeadY: z.number().int(),
 });
 
-const fxsEntrySchema = z.object({
+const fxsEntrySchema = z.strictObject({
 	id: z.number().int(),
 	animacion: grhIdSchema,
 	offX: z.number().int(),
 	offY: z.number().int(),
 });
 
-const graficosStaticEntrySchema = z.object({
+const graficosStaticEntrySchema = z.strictObject({
 	id: grhIdSchema,
 	grafico: z.union([z.string(), z.number()]),
 	offX: z.number().int(),
@@ -33,7 +33,7 @@ const graficosStaticEntrySchema = z.object({
 	css: z.number().int().optional(),
 });
 
-const graficosAnimationEntrySchema = z.object({
+const graficosAnimationEntrySchema = z.strictObject({
 	id: grhIdSchema,
 	frames: z.array(grhIdSchema).min(1),
 	velocidad: z.number(),
