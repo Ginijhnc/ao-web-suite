@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigation } from 'react-router';
 
-export type ProgressBarState = {
+type ProgressBarState = {
 	visible: boolean;
 	width: number;
 	opacity: number;

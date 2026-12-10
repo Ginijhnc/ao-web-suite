@@ -44,7 +44,7 @@ export type IndiceParseFailureReason =
 	| 'duplicate-ids'
 	| 'duplicate-fields';
 
-export type IndiceParseResult =
+type IndiceParseResult =
 	| { success: true; parsed: ParsedIndice }
 	| { success: false; reason: IndiceParseFailureReason; detail: string };
 
@@ -53,12 +53,12 @@ export type DuplicateFieldError = {
 	keys: ReadonlyArray<string>;
 };
 
-export type EscapedFieldError = {
+type EscapedFieldError = {
 	line: number;
 	key: string;
 };
 
-export type FieldNameScan = {
+type FieldNameScan = {
 	duplicateFields: ReadonlyArray<DuplicateFieldError>;
 	escapedFields: ReadonlyArray<EscapedFieldError>;
 };

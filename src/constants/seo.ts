@@ -4,12 +4,6 @@ import { env } from '../env';
 
 const defaultOgImage = `${env.SITE_URL}/og_default.png`;
 
-export const DEFAULT_SITE_META = {
-	siteUrl: env.SITE_URL,
-	siteName: APP_NAME,
-	ogImage: defaultOgImage,
-} as const;
-
 export const PAGES_META = {
 	RECURSOS: {
 		title: `${ROUTES_TITLES.RECURSOS} · ${APP_NAME}`,

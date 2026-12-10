@@ -108,7 +108,7 @@ const UploaderActions = ({
 	);
 };
 
-export const UploadReplaceDialog = ({
+const UploadReplaceDialog = ({
 	pendingUpload,
 	onConfirm,
 	onCancel,

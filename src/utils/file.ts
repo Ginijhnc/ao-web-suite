@@ -1,4 +1,5 @@
 import { FILE_LIST_TRUNCATE_AT } from '@Constants/database';
+import type { AcceptedExtensions } from '@Types/fileUploader';
 
 /**
  * Joins up to `truncateAt` names with ", " and appends a "y N más"
@@ -57,7 +58,7 @@ export const readFileAsText = (file: File): Promise<string> => {
  */
 export const hasValidExtension = (
 	fileName: string,
-	acceptedExtensions: string,
+	acceptedExtensions: AcceptedExtensions,
 ): boolean => {
 	const extensions = acceptedExtensions.split(',').map((ext) => {
 		return ext.trim().toLowerCase();

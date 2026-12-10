@@ -386,7 +386,7 @@ export type DatParseFailureReason =
 	| 'duplicate-ids'
 	| 'duplicate-fields';
 
-export type DatParseResult =
+type DatParseResult =
 	| { success: true; parsed: ParsedDat }
 	| { success: false; reason: DatParseFailureReason; detail: string };
 
