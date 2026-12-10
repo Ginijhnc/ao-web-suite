@@ -2,13 +2,13 @@ import { MAX_PRELOADED_TEXTURES } from '@Constants/indexador';
 import { INDICES_NAMES } from '@Constants/indices';
 import { getMostUsedGraphicFileNames } from '@Helpers/grh';
 import type { ParsedIndice } from '@Helpers/indices';
+import { useMountEffect } from '@Hooks/useMountEffect';
 import { useGraphicsFiles } from '@Stores/graphicsStore';
 import { useIndices } from '@Stores/indicesStore';
 import type { FileMeta } from '@Types/database';
 import { log } from '@Utils/logger';
 import { runOnIdle } from '@Utils/prefetcher';
 import { clearTextureCache, preloadTexture } from '@Utils/textureCache';
-import { useMountEffect } from './useMountEffect';
 
 /**
  * Loads the atlases that most Grhs point at, so most first clicks draw

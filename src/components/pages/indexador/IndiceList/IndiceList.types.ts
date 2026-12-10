@@ -1,5 +1,5 @@
+import type { IndiceSelection } from '@Components/pages/indexador/_hooks/useIndiceSelection';
 import type { IndiceName } from '@Constants/indices';
-import type { IndiceSelection } from '@Hooks/useIndiceSelection';
 
 export type IndiceListHandle = {
 	scrollToId: (id: number) => void;

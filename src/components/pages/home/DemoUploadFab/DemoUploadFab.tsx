@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
 import { UploadIcon } from '@Components/icons/UploadIcon';
+import { useDemoUpload } from '@Components/pages/home/_hooks/useDemoUpload';
 import { Spinner } from '@Components/shared/Spinner';
 import { Tooltip } from '@Components/shared/Tooltip';
-import { useDemoUpload } from '@Hooks/useDemoUpload';
 import { useHydrated } from '@Hooks/useHydrateStores';
 import { useDats } from '@Stores/datsStore';
 import { useGraphicsFiles } from '@Stores/graphicsStore';

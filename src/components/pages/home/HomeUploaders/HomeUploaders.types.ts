@@ -1,5 +1,5 @@
+import type { PendingUpload } from '@Components/pages/home/_hooks/useFileUploader';
 import type { FileType } from '@Constants/database';
-import type { PendingUpload } from '@Hooks/useFileUploader';
 
 export type FileTypeSelectorProps = {
 	selected: FileType;
