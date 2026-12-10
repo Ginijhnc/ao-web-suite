@@ -9,8 +9,11 @@ export const RESOURCES_MESSAGES = {
 	CLEAR_CONFIRM: (fileType: FileType) => {
 		return `Se eliminarán todos los ${fileType.toLowerCase()} cargados. Esta acción no se puede deshacer.`;
 	},
-	UPLOAD_REPLACE_CONFIRM: (list: string, count: number) => {
-		return `Estás por reemplazar ${count} archivo${count > 1 ? 's' : ''} que ya existe${count > 1 ? 'n' : ''}: ${list}. ¿Continuar?`;
+	UPLOAD_REPLACE_CONFIRM_SINGLE: (name: string) => {
+		return `Estás por reemplazar 1 archivo que ya existe: ${name}. ¿Continuar?`;
+	},
+	UPLOAD_REPLACE_CONFIRM_MULTIPLE: (list: string, count: number) => {
+		return `Estás por reemplazar ${count} archivos que ya existen: ${list}. ¿Continuar?`;
 	},
 	DEMO_UPLOAD_ERROR: 'Error al cargar los datos de demo.',
 	DEMO_UPLOAD_CANCELLED:
@@ -27,6 +30,20 @@ export const GRAPHICS_MESSAGES = {
 	},
 	CONFLICT_EXISTING: (list: string) => {
 		return `Se encontraron imágenes con el mismo nombre pero diferente formato ya almacenadas: ${list}.`;
+	},
+	DUPLICATE_BATCH: (list: string) => {
+		return `Se encontraron imágenes con el mismo nombre pero distinta capitalización en tu selección: ${list}. Revisá los logs para más información.`;
+	},
+	REPLACE_CASE_CONFIRM_SINGLE: (name: string, newName: string) => {
+		return `Estás por reemplazar 1 archivo que ya existe: ${name}. Tiene distinta capitalización y se guardará como ${newName}. ¿Continuar?`;
+	},
+	REPLACE_CASE_CONFIRM_MULTIPLE: (
+		list: string,
+		count: number,
+		newNames: string,
+		renamedCount: number,
+	) => {
+		return `Estás por reemplazar ${count} archivos que ya existen: ${list}. ${renamedCount} de ellos tiene${renamedCount > 1 ? 'n' : ''} distinta capitalización y se guardará${renamedCount > 1 ? 'n' : ''} con el nombre nuevo: ${newNames}. ¿Continuar?`;
 	},
 	INVALID_EXTENSION: (fileName: string, accepted: string) => {
 		return `"${fileName}" tiene una extensión no permitida. Extensiones aceptadas: ${accepted}.`;

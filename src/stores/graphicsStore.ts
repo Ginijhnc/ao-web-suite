@@ -26,12 +26,12 @@ const useGraphicsStore = create<GraphicsState>()((set, get) => {
 			addFiles: (files) => {
 				const filesByName = new Map(
 					get().files.map((file) => {
-						return [file.name, file];
+						return [file.name.toLowerCase(), file];
 					}),
 				);
 
 				for (const file of files) {
-					filesByName.set(file.name, file);
+					filesByName.set(file.name.toLowerCase(), file);
 				}
 
 				set({ files: Array.from(filesByName.values()) });

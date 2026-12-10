@@ -136,7 +136,7 @@ export const replaceIndice = async (page: Page): Promise<void> => {
 		);
 	await expect(confirmationDialog).toBeVisible();
 	await expect(confirmationDialog).toContainText(
-		RESOURCES_MESSAGES.UPLOAD_REPLACE_CONFIRM('armas.json', 1),
+		RESOURCES_MESSAGES.UPLOAD_REPLACE_CONFIRM_SINGLE('armas.json'),
 	);
 	await HomeTestHelpers.confirmUploadReplaceDialog(
 		page,

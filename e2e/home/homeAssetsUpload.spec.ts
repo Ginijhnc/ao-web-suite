@@ -7,6 +7,8 @@ import {
 	dismissClearGraphicsDialog,
 	uploadSameFileForReplacement,
 	rejectReplacementWithDifferentExtension,
+	replaceWithDifferentCaseKeepsOnlyNewFile,
+	rejectBatchWithNamesDifferingOnlyInCase,
 	showsSpinnerAndDisablesActionsDuringUpload,
 	uploadContinuesInBackgroundAfterNavigatingAway,
 } from './flows/homeAssetsUpload';
@@ -47,6 +49,18 @@ test('replace graphics: allows uploading the same file (same name and extension)
 	page,
 }) => {
 	await uploadSameFileForReplacement(page);
+});
+
+test('replace graphics: a name differing only in case replaces the stored file', async ({
+	page,
+}) => {
+	await replaceWithDifferentCaseKeepsOnlyNewFile(page);
+});
+
+test('upload graphics: rejects batch with names that differ only in case', async ({
+	page,
+}) => {
+	await rejectBatchWithNamesDifferingOnlyInCase(page);
 });
 
 test('replace graphics: rejects if same basename with different extension already exists in IDB', async ({

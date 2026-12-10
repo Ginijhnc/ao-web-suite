@@ -5,17 +5,21 @@ import type { ParsedDat } from '@Helpers/dats';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ValidationResult } from '@Types/database';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { getReplacedNames, useFileUploader } from './useFileUploader';
+import {
+	getCaseRenames,
+	getReplacedNames,
+	useFileUploader,
+} from './useFileUploader';
 
 const {
-	putFilesMock,
+	writeFilesMock,
 	clearStoreMock,
 	upsertDatsMock,
 	clearDatsMock,
 	validateDatsFilesMock,
 } = vi.hoisted(() => {
 	return {
-		putFilesMock: vi.fn(),
+		writeFilesMock: vi.fn(),
 		clearStoreMock: vi.fn(),
 		upsertDatsMock: vi.fn(),
 		clearDatsMock: vi.fn(),
@@ -25,7 +29,7 @@ const {
 
 vi.mock('@Utils/database', () => {
 	return {
-		putFiles: putFilesMock,
+		writeFiles: writeFilesMock,
 		clearStore: clearStoreMock,
 	};
 });
@@ -89,7 +93,7 @@ describe('useFileUploader', () => {
 	};
 
 	it('does not update the dats store when the persist write fails', async () => {
-		putFilesMock.mockRejectedValueOnce(new Error('quota exceeded'));
+		writeFilesMock.mockRejectedValueOnce(new Error('quota exceeded'));
 		const onError = vi.fn();
 		const { result } = renderHook(
 			() => {
@@ -154,7 +158,7 @@ describe('useFileUploader', () => {
 
 	it('does not reopen the file picker on a second click while a persist is in flight', async () => {
 		let resolvePersist!: () => void;
-		putFilesMock.mockReturnValueOnce(
+		writeFilesMock.mockReturnValueOnce(
 			new Promise<void>((resolve) => {
 				resolvePersist = resolve;
 			}),
@@ -173,7 +177,7 @@ describe('useFileUploader', () => {
 		const clickSpy = vi.spyOn(input, 'click');
 
 		await waitFor(() => {
-			expect(putFilesMock).toHaveBeenCalledTimes(1);
+			expect(writeFilesMock).toHaveBeenCalledTimes(1);
 		});
 
 		act(() => {
@@ -185,7 +189,7 @@ describe('useFileUploader', () => {
 		await waitFor(() => {
 			expect(upsertDatsMock).toHaveBeenCalledTimes(1);
 		});
-		expect(putFilesMock).toHaveBeenCalledTimes(1);
+		expect(writeFilesMock).toHaveBeenCalledTimes(1);
 	});
 });
 
@@ -242,5 +246,35 @@ describe('getReplacedNames', () => {
 		expect(
 			getReplacedNames(files, ['cabezas.json', 'cascos.json']),
 		).toEqual(['cabezas.json', 'cascos.json']);
+	});
+});
+
+describe('getCaseRenames', () => {
+	it('pairs a stored key with an upload that differs only in casing', () => {
+		const files = [{ name: 'A0.png' } as File];
+		expect(getCaseRenames(files, ['a0.png'])).toEqual([
+			{ from: 'a0.png', to: 'A0.png' },
+		]);
+	});
+
+	it('returns an empty array when the upload matches the stored key exactly', () => {
+		const files = [{ name: 'a0.png' } as File];
+		expect(getCaseRenames(files, ['a0.png'])).toEqual([]);
+	});
+
+	it('returns an empty array when nothing collides', () => {
+		const files = [{ name: 'a1.png' } as File];
+		expect(getCaseRenames(files, ['a0.png'])).toEqual([]);
+	});
+
+	it('only reports the uploads whose casing changed', () => {
+		const files = [
+			{ name: 'A0.png' } as File,
+			{ name: '4006.png' } as File,
+			{ name: '3082.png' } as File,
+		];
+		expect(getCaseRenames(files, ['a0.png', '4006.png'])).toEqual([
+			{ from: 'a0.png', to: 'A0.png' },
+		]);
 	});
 });

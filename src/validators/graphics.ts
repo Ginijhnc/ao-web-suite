@@ -74,22 +74,46 @@ const getBasename = (fileName: string): string => {
 
 /**
  * Detects same-basename-different-extension conflicts within the upload
- * batch itself (e.g. 4006.png and 4006.bmp selected together).
+ * batch itself (e.g. 4006.png and 4006.bmp selected together), and
+ * names that differ only in casing (e.g. a0.png and A0.png).
  */
 const checkBatchConflicts = (
 	files: ReadonlyArray<File>,
 ): ValidationResult => {
 	const batchByBasename = new Map<string, string>();
+	const duplicates = new Set<string>();
 	const conflicts: Array<string> = [];
 
 	for (const file of files) {
 		const basename = getBasename(file.name).toLowerCase();
 		const existing = batchByBasename.get(basename);
-		if (existing && existing !== file.name.toLowerCase()) {
-			conflicts.push(file.name);
-		} else {
-			batchByBasename.set(basename, file.name.toLowerCase());
+		if (!existing) {
+			batchByBasename.set(basename, file.name);
+			continue;
 		}
+		if (existing === file.name) {
+			continue;
+		}
+		/* a0.png and A0.png can share a folder on Linux, and on Windows or
+		   macOS if the folder is configured as case-sensitive */
+		if (existing.toLowerCase() === file.name.toLowerCase()) {
+			duplicates.add(existing);
+			duplicates.add(file.name);
+			continue;
+		}
+		conflicts.push(file.name);
+	}
+
+	if (duplicates.size > 0) {
+		log.warn(
+			`Graphics upload: names differ only in casing within the selection: ${Array.from(duplicates).join(', ')}`,
+		);
+		return {
+			valid: false,
+			message: GRAPHICS_MESSAGES.DUPLICATE_BATCH(
+				truncateNameList(Array.from(duplicates)),
+			),
+		};
 	}
 
 	const [firstConflict] = conflicts;

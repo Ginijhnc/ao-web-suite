@@ -1,9 +1,3 @@
-/*
- * Future improvements:
- * - Offload file reading and IDB writes to a Web Worker to avoid blocking the main thread
- *   during large uploads.
- */
-
 import { DB_NAME, DB_STORE_NAMES, DB_VERSION } from '@Constants/database';
 import type {
 	DbRecord,
@@ -73,19 +67,40 @@ const getDb = (): Promise<IDBDatabase> => {
 /**
  * Writes multiple files to a store in a single transaction. Any per-file
  * error aborts the entire transaction and rejects the returned promise.
+ * `keysToDelete` are removed in the same transaction, so a failed write
+ * never drops a record without saving its replacement.
  */
-export const putFiles = async (
+export const writeFiles = async (
 	storeName: StoreName,
 	files: ReadonlyArray<DbRecord>,
+	keysToDelete: ReadonlyArray<string> = [],
 ): Promise<void> => {
 	const db = await getDb();
 	return new Promise<void>((resolve, reject) => {
 		const tx = db.transaction(storeName, 'readwrite');
 		const store = tx.objectStore(storeName);
 
+		for (const key of keysToDelete) {
+			const request = store.delete(key);
+			request.onerror = () => {
+				if (request.error?.name === 'AbortError') {
+					return;
+				}
+				tx.abort();
+				reject(
+					new Error(
+						`Error al eliminar ${key}: ${request.error?.message}`,
+					),
+				);
+			};
+		}
+
 		for (const file of files) {
 			const request = store.put(file);
 			request.onerror = () => {
+				if (request.error?.name === 'AbortError') {
+					return;
+				}
 				tx.abort();
 				reject(
 					new Error(

@@ -17,7 +17,7 @@ import type {
 	IndiceRecord,
 	StoredGraphic,
 } from '@Types/database';
-import { putFiles } from '@Utils/database';
+import { writeFiles } from '@Utils/database';
 import { log } from '@Utils/logger';
 import { clearTextureCache } from '@Utils/textureCache';
 import { Toast } from '@Utils/toast';
@@ -76,7 +76,7 @@ const persistBatchSequentially = (
 	}
 	return Promise.all(batch.map(readAsStoredGraphic))
 		.then((records) => {
-			return putFiles(DB_STORE_NAMES.GRAPHICS, records);
+			return writeFiles(DB_STORE_NAMES.GRAPHICS, records);
 		})
 		.then(() => {
 			return persistBatchSequentially(batches, index + 1);
@@ -128,7 +128,7 @@ const uploadIndices = async (
 			};
 		},
 	);
-	await putFiles(DB_STORE_NAMES.INDICES, records);
+	await writeFiles(DB_STORE_NAMES.INDICES, records);
 	getIndicesActions().upsertIndices(result.parsedIndices ?? []);
 	Toast.success(INDICES_MESSAGES.UPLOAD_SUCCESS);
 };
@@ -144,7 +144,7 @@ const uploadDats = async (files: ReadonlyArray<File>): Promise<void> => {
 	const records = (result.parsedDats ?? []).map((dat): DatRecord => {
 		return { name: `${dat.name}.dat`, data: dat.data, uploadedAt };
 	});
-	await putFiles(DB_STORE_NAMES.DATS, records);
+	await writeFiles(DB_STORE_NAMES.DATS, records);
 	getDatsActions().upsertDats(result.parsedDats ?? []);
 	Toast.success(DATS_MESSAGES.UPLOAD_SUCCESS);
 };
