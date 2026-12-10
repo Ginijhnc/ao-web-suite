@@ -1,6 +1,6 @@
 import { ChevronLeftIcon, CloseIcon, MenuIcon } from '@Components/icons';
 import { Text } from '@Components/shared/Text';
-import { Tooltip, loadMuiTooltip } from '@Components/shared/Tooltip';
+import { Tooltip } from '@Components/shared/Tooltip';
 import { cx } from '@emotion/css';
 import { useAppNavigate } from '@Hooks/useAppNavigate';
 import { useAssetsReady } from '@Hooks/useAssetsReady';
@@ -62,16 +62,11 @@ const SidebarDesktopCollapseButton = ({
 	isCollapsed,
 	onToggleCollapse,
 }: SidebarDesktopCollapseButtonProps): React.ReactElement => {
-	const handlePointerEnter = (): void => {
-		void loadMuiTooltip();
-	};
-
 	return (
 		<button
 			type="button"
 			className={collapseButtonStyle}
 			onClick={onToggleCollapse}
-			onPointerEnter={isCollapsed ? undefined : handlePointerEnter}
 			aria-label={isCollapsed ? 'Expandir menú' : 'Contraer menú'}
 		>
 			<div className={linkIconStyle}>
