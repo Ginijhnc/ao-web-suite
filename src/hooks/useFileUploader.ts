@@ -29,7 +29,7 @@ import type {
 	ValidationResult,
 } from '@Types/database';
 import type { FileTypeConfig } from '@Types/fileUploader';
-import { clearStore, putFiles } from '@Utils/database';
+import { clearStore, writeFiles } from '@Utils/database';
 import { truncateNameList } from '@Utils/file';
 import { log } from '@Utils/logger';
 import { clearTextureCache } from '@Utils/textureCache';
@@ -42,11 +42,16 @@ type UseFileUploaderOptions = {
 	onError: (message: string) => void;
 };
 
+export type CaseRename = {
+	from: string;
+	to: string;
+};
+
 export type PendingUpload = {
 	fileType: FileType;
 	fileArray: ReadonlyArray<File>;
 	existingKeys: ReadonlyArray<string>;
-	replacedNames: ReadonlyArray<string>;
+	confirmMessage: string;
 	parsed: {
 		parsedIndices?: ReadonlyArray<ParsedIndice>;
 		parsedDats?: ReadonlyArray<ParsedDat>;
@@ -168,9 +173,15 @@ const readFileAsStoredGraphic = (file: File): Promise<StoredGraphic> => {
 const processGraphicsBatch = async (
 	batch: ReadonlyArray<File>,
 	storeName: StoreName,
+	existingKeys: ReadonlyArray<string>,
 ): Promise<void> => {
 	const records = await Promise.all(batch.map(readFileAsStoredGraphic));
-	await putFiles(storeName, records);
+	/* old keys to delete, e.g. a0.png when A0.png is uploaded. IDB keys
+	   are case-sensitive, so the put alone would keep both files */
+	const staleKeys = getCaseRenames(batch, existingKeys).map((rename) => {
+		return rename.from;
+	});
+	await writeFiles(storeName, records, staleKeys);
 };
 
 /**
@@ -181,30 +192,40 @@ const processGraphicsBatch = async (
 const runBatchesSequentially = (
 	batches: ReadonlyArray<ReadonlyArray<File>>,
 	config: FileTypeConfig,
+	existingKeys: ReadonlyArray<string>,
 	index: number,
 ): Promise<void> => {
 	const batch = batches[index];
 	if (!batch) {
 		return Promise.resolve();
 	}
-	return processGraphicsBatch(batch, config.store).then(() => {
-		return runBatchesSequentially(batches, config, index + 1);
-	});
+	return processGraphicsBatch(batch, config.store, existingKeys).then(
+		() => {
+			return runBatchesSequentially(
+				batches,
+				config,
+				existingKeys,
+				index + 1,
+			);
+		},
+	);
 };
 
 /**
  * Splits the file array into DB_BATCH_SIZE slices and runs them
  * sequentially to avoid overwhelming IDB with parallel transactions.
  */
-const processGraphics = (
+const processGraphics = async (
 	fileArray: ReadonlyArray<File>,
 	config: FileTypeConfig,
+	existingKeys: ReadonlyArray<string>,
 ): Promise<void> => {
 	const batches: Array<ReadonlyArray<File>> = [];
 	for (let i = 0; i < fileArray.length; i += DB_BATCH_SIZE) {
 		batches.push(fileArray.slice(i, i + DB_BATCH_SIZE));
 	}
-	return runBatchesSequentially(batches, config, 0);
+	await runBatchesSequentially(batches, config, existingKeys, 0);
+	warnCaseRenames(getCaseRenames(fileArray, existingKeys));
 };
 
 /**
@@ -249,6 +270,29 @@ export const getReplacedNames = (
 };
 
 /**
+ * Returns the stored keys that an upload matches only when casing is
+ * ignored, paired with the new name. IDB keys are case-sensitive, so
+ * the stored key has to be deleted or it survives the replacement.
+ */
+export const getCaseRenames = (
+	files: ReadonlyArray<File>,
+	existingKeys: ReadonlyArray<string>,
+): ReadonlyArray<CaseRename> => {
+	const existingByLowerCase = new Map(
+		existingKeys.map((k) => {
+			return [k.toLowerCase(), k];
+		}),
+	);
+	return files.flatMap((f) => {
+		const existingKey = existingByLowerCase.get(f.name.toLowerCase());
+		if (existingKey === undefined || existingKey === f.name) {
+			return [];
+		}
+		return [{ from: existingKey, to: f.name }];
+	});
+};
+
+/**
  * Returns a truncated, comma-joined list of file names that overwrite
  * an existing IDB record, or null when no replacements occurred. Used
  * by persistAndNotify to pick between the success and replaced toasts.
@@ -263,6 +307,72 @@ const formatReplacedList = (
 		return null;
 	}
 	return truncateNameList(replaced, truncateAt);
+};
+
+/**
+ * Logs every graphic whose stored name changed casing. The replace
+ * dialog truncates its list, so the log is the only full record.
+ */
+const warnCaseRenames = (renames: ReadonlyArray<CaseRename>): void => {
+	if (renames.length === 0) {
+		return;
+	}
+	const pairs = renames
+		.map((rename) => {
+			return `${rename.from} -> ${rename.to}`;
+		})
+		.join(', ');
+	log.warn(
+		`Graphics upload: replaced names that differ only in casing: ${pairs}`,
+	);
+};
+
+/**
+ * Builds the replace dialog text. Graphics get their own message when a
+ * stored name changes casing, since indices and dats store lowercased
+ * keys.
+ */
+const buildReplaceMessage = (
+	fileType: FileType,
+	files: ReadonlyArray<File>,
+	existingKeys: ReadonlyArray<string>,
+	replacedNames: ReadonlyArray<string>,
+): string => {
+	const list = truncateNameList(replacedNames);
+	const caseRenames =
+		fileType === FILE_TYPES.GRAPHICS
+			? getCaseRenames(files, existingKeys)
+			: [];
+	const newNames = truncateNameList(
+		caseRenames.map(({ to }) => {
+			return to;
+		}),
+	);
+	// one file replaced, and it keeps its casing
+	if (caseRenames.length === 0 && replacedNames.length === 1) {
+		return RESOURCES_MESSAGES.UPLOAD_REPLACE_CONFIRM_SINGLE(list);
+	}
+	// several files replaced, and all of them keep their casing
+	if (caseRenames.length === 0) {
+		return RESOURCES_MESSAGES.UPLOAD_REPLACE_CONFIRM_MULTIPLE(
+			list,
+			replacedNames.length,
+		);
+	}
+	// one file replaced, and its casing changes
+	if (replacedNames.length === 1) {
+		return GRAPHICS_MESSAGES.REPLACE_CASE_CONFIRM_SINGLE(
+			list,
+			newNames,
+		);
+	}
+	// several files replaced, and at least one of them changes casing
+	return GRAPHICS_MESSAGES.REPLACE_CASE_CONFIRM_MULTIPLE(
+		list,
+		replacedNames.length,
+		newNames,
+		caseRenames.length,
+	);
 };
 
 /**
@@ -296,7 +406,12 @@ const runUpload = async (
 			fileType,
 			fileArray,
 			existingKeys: result.existingKeys ?? [],
-			replacedNames,
+			confirmMessage: buildReplaceMessage(
+				fileType,
+				fileArray,
+				result.existingKeys ?? [],
+				replacedNames,
+			),
 			parsed,
 		});
 		return;
@@ -332,9 +447,9 @@ const persistAndNotify = async (
 		// is it a dat/indice file?
 		if (config.buildRecordsFromValidation) {
 			const records = config.buildRecordsFromValidation(parsed);
-			await putFiles(config.store, records);
+			await writeFiles(config.store, records);
 		} else {
-			await processGraphics(files, config);
+			await processGraphics(files, config, existingKeys);
 		}
 	} catch (error) {
 		const message =

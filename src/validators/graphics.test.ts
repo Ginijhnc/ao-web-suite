@@ -1,6 +1,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { GRAPHICS_ACCEPTED_EXTENSIONS } from '@Constants/graphics';
+import { GRAPHICS_MESSAGES } from '@Constants/messages';
 import { hasValidExtension } from '@Utils/file';
 import { describe, it, expect } from 'vitest';
 import {
@@ -107,6 +108,28 @@ describe('checkDuplicateExtensions', () => {
 		const existingKeys = ['4006.png'];
 		const result = checkDuplicateExtensions(files, existingKeys);
 		expect(result.valid).toBe(false);
+	});
+
+	it('rejects when batch contains names that differ only in casing', () => {
+		const files = [new File([], 'a0.png'), new File([], 'A0.png')];
+		expect(checkDuplicateExtensions(files, [])).toEqual({
+			valid: false,
+			message: GRAPHICS_MESSAGES.DUPLICATE_BATCH('a0.png, A0.png'),
+		});
+	});
+
+	it('does not flag the same name selected twice with identical casing', () => {
+		const files = [new File([], 'a0.png'), new File([], 'a0.png')];
+		expect(checkDuplicateExtensions(files, [])).toEqual({
+			valid: true,
+		});
+	});
+
+	it('allows replacing a stored key with a name that differs only in casing', () => {
+		const files = [new File([], 'A0.png')];
+		expect(checkDuplicateExtensions(files, ['a0.png'])).toEqual({
+			valid: true,
+		});
 	});
 
 	it('rejects when batch has both a replacement and a conflicting extension', () => {

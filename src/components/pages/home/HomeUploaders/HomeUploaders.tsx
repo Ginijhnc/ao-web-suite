@@ -21,7 +21,6 @@ import { useFileUploader } from '@Hooks/useFileUploader';
 import { useDats } from '@Stores/datsStore';
 import { useGraphicsFiles } from '@Stores/graphicsStore';
 import { useIndices } from '@Stores/indicesStore';
-import { truncateNameList } from '@Utils/file';
 import {
 	prefetchIndexadorPage,
 	prefetchOverviewPage,
@@ -122,10 +121,7 @@ export const UploadReplaceDialog = ({
 		<ConfirmationDialog
 			open
 			title={`Reemplazar ${pendingUpload.fileType.toLowerCase()}`}
-			message={RESOURCES_MESSAGES.UPLOAD_REPLACE_CONFIRM(
-				truncateNameList(pendingUpload.replacedNames),
-				pendingUpload.replacedNames.length,
-			)}
+			message={pendingUpload.confirmMessage}
 			confirmLabel="Reemplazar"
 			onConfirm={onConfirm}
 			onCancel={onCancel}

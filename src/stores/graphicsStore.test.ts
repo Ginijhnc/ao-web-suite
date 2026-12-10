@@ -82,6 +82,21 @@ describe('addFiles', () => {
 		expect(result.current).toEqual([makeGraphic('3082.png', 200)]);
 		expect(result.current).toHaveLength(1);
 	});
+
+	it('replaces metadata for a filename that differs only in casing', () => {
+		const { result } = renderHook(() => {
+			return useGraphicsFiles();
+		});
+
+		act(() => {
+			getGraphicsActions().setFiles([makeGraphic('a0.png', 100)]);
+		});
+		act(() => {
+			getGraphicsActions().addFiles([makeGraphic('A0.png', 200)]);
+		});
+
+		expect(result.current).toEqual([makeGraphic('A0.png', 200)]);
+	});
 });
 
 describe('clear', () => {

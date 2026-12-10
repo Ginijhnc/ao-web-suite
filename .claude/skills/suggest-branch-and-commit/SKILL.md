@@ -37,6 +37,7 @@ Read the local uncommitted changes' diffs and suggest a branch name and commit m
 - Wrap commit body lines at **72 characters**
 - If the commit message contains double quotes (`"`), wrap the whole `git commit -m` argument in single quotes so the inner double quotes are preserved literally. Otherwise the message can be safely wrapped in double quotes.
 - Always output the ready-to-run `git checkout -b`, `git commit -m` and `git push origin` commands in that order. Never run `git commit` or `git add` unless the user explicitly asks you to.
+- When the user corrects the branch name or commit message, output all three commands again in full, even the ones that did not change. Never say a command is "the same as before".
 
 **Example output format** (all three commands must always be present):
 

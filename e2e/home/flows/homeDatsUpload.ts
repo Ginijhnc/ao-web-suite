@@ -144,7 +144,7 @@ export const replaceDatRequiresConfirmation = async (
 		);
 	await expect(confirmationDialog).toBeVisible();
 	await expect(confirmationDialog).toContainText(
-		RESOURCES_MESSAGES.UPLOAD_REPLACE_CONFIRM('hechizos.dat', 1),
+		RESOURCES_MESSAGES.UPLOAD_REPLACE_CONFIRM_SINGLE('hechizos.dat'),
 	);
 
 	await HomeTestHelpers.confirmUploadReplaceDialog(

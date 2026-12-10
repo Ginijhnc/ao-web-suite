@@ -1,3 +1,4 @@
+import fs from 'fs';
 import path, { join } from 'path';
 import { fileURLToPath } from 'url';
 import { DB_NAME, DB_STORE_NAMES, FILE_TYPES } from '@Constants/database';
@@ -182,7 +183,7 @@ export const uploadSameFileForReplacement = async (
 		);
 	await expect(confirmationDialog).toBeVisible();
 	await expect(confirmationDialog).toContainText(
-		RESOURCES_MESSAGES.UPLOAD_REPLACE_CONFIRM('valid.png', 1),
+		RESOURCES_MESSAGES.UPLOAD_REPLACE_CONFIRM_SINGLE('valid.png'),
 	);
 
 	await HomeTestHelpers.confirmUploadReplaceDialog(
@@ -193,6 +194,80 @@ export const uploadSameFileForReplacement = async (
 		GRAPHICS_MESSAGES.UPLOAD_REPLACED('valid.png'),
 	);
 	await expect(page.getByText('1 imagen subida.')).toBeVisible();
+};
+
+export const replaceWithDifferentCaseKeepsOnlyNewFile = async (
+	page: Page,
+): Promise<void> => {
+	const buffer = fs.readFileSync(
+		path.join(FIXTURES, 'uploads/3082.png'),
+	);
+	const lowerCaseFile = {
+		name: 'a0.png',
+		mimeType: 'image/png',
+		buffer,
+	};
+	const upperCaseFile = {
+		name: 'A0.png',
+		mimeType: 'image/png',
+		buffer,
+	};
+
+	await HomeTestHelpers.triggerUpload(page, [lowerCaseFile]);
+	await expect(page.getByTestId(GENERAL_SELECTORS.TOAST)).toContainText(
+		GRAPHICS_MESSAGES.UPLOAD_SUCCESS,
+	);
+
+	await HomeTestHelpers.triggerUpload(page, [upperCaseFile]);
+	const confirmationDialog =
+		HomeTestHelpers.getUploadReplaceConfirmationDialog(
+			page,
+			FILE_TYPES.GRAPHICS,
+		);
+	await expect(confirmationDialog).toContainText(
+		'Estás por reemplazar 1 archivo que ya existe: a0.png. Tiene distinta capitalización y se guardará como A0.png. ¿Continuar?',
+	);
+	await HomeTestHelpers.confirmUploadReplaceDialog(
+		page,
+		FILE_TYPES.GRAPHICS,
+	);
+	await expect(page.getByTestId(GENERAL_SELECTORS.TOAST)).toContainText(
+		GRAPHICS_MESSAGES.UPLOAD_REPLACED('a0.png'),
+	);
+
+	await GeneralTestHelpers.assertIdbStoreHasKeys(
+		page,
+		DB_NAME,
+		DB_STORE_NAMES.GRAPHICS,
+		['A0.png'],
+	);
+
+	await page.reload();
+	await HomeTestHelpers.waitForHomePageElements(page);
+	await expect(page.getByText('1 imagen subida.')).toBeVisible();
+};
+
+export const rejectBatchWithNamesDifferingOnlyInCase = async (
+	page: Page,
+): Promise<void> => {
+	const buffer = fs.readFileSync(
+		path.join(FIXTURES, 'uploads/3082.png'),
+	);
+	const files = [
+		{ name: 'a0.png', mimeType: 'image/png', buffer },
+		{ name: 'A0.png', mimeType: 'image/png', buffer },
+	];
+
+	await HomeTestHelpers.triggerUpload(page, files);
+	await HomeTestHelpers.expectUploadErrorDialog(
+		page,
+		'Se encontraron imágenes con el mismo nombre pero distinta capitalización en tu selección: a0.png, A0.png. Revisá los logs para más información.',
+	);
+	await GeneralTestHelpers.assertIdbStoreIsEmpty(
+		page,
+		DB_NAME,
+		DB_STORE_NAMES.GRAPHICS,
+	);
 };
 
 export const rejectReplacementWithDifferentExtension = async (
