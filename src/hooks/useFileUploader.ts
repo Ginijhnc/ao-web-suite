@@ -42,7 +42,7 @@ type UseFileUploaderOptions = {
 	onError: (message: string) => void;
 };
 
-export type CaseRename = {
+type CaseRename = {
 	from: string;
 	to: string;
 };

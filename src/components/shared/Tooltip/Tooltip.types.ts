@@ -1,4 +1,4 @@
-export type TooltipPlacement = 'right' | 'top' | 'bottom' | 'left';
+type TooltipPlacement = 'right' | 'top' | 'bottom' | 'left';
 
 export type TooltipProps = {
 	title: string;

@@ -2,7 +2,7 @@ import type { RefObject } from 'react';
 
 import type { IconName } from '@Components/icons';
 
-export type LogRowMenuAction = {
+type LogRowMenuAction = {
 	label: string;
 	icon: IconName;
 	onClick: () => void;

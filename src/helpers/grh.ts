@@ -22,7 +22,7 @@ export type ResolvedGrh = {
 	frameDurationMs: number | null;
 };
 
-export type PreviewIssue =
+type PreviewIssue =
 	| { reason: 'grh-not-found'; grhId: GrhId }
 	| { reason: 'invalid-velocity'; grhId: GrhId; velocidad: number }
 	| { reason: 'invalid-frame'; grhId: GrhId; frameId: GrhId }
@@ -62,7 +62,7 @@ export const getEntriesById = <T extends { id: number }>(
  * Narrows a graficos entry to an animation. Animations list frame ids
  * instead of a texture region, so every renderer branches on this.
  */
-export const isAnimationEntry = (
+const isAnimationEntry = (
 	entry: GraficosEntry,
 ): entry is GraficosAnimationEntry => {
 	return 'frames' in entry;

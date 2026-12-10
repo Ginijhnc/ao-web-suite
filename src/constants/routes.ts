@@ -24,7 +24,7 @@ export const ROUTES_TITLES: Record<RouteKey, string> = {
 	CONFIGURACION: 'Configuración',
 };
 
-export type RouteKey = keyof typeof ROUTES;
+type RouteKey = keyof typeof ROUTES;
 
 export type RouteValue = ValueOf<typeof ROUTES>;
 

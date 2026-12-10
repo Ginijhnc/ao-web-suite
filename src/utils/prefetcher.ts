@@ -6,7 +6,7 @@
  * to the guard, and the browser's module cache makes repeat imports
  * free regardless.
  */
-export const createPagePrefetcher = (
+const createPagePrefetcher = (
 	importPage: () => Promise<unknown>,
 ): (() => void) => {
 	let prefetched = false;
