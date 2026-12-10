@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { IconName } from '@Components/icons';
+import { useFileUploader } from '@Components/pages/home/_hooks/useFileUploader';
 import { Button } from '@Components/shared/Button';
 import { Chip } from '@Components/shared/Chip';
 import { ConfirmationDialog } from '@Components/shared/ConfirmationDialog';
@@ -17,7 +18,6 @@ import { ROUTES } from '@Constants/routes';
 import { HOME_SELECTORS } from '@Constants/selectors';
 import { useAppNavigate } from '@Hooks/useAppNavigate';
 import { useDisclosure } from '@Hooks/useDisclosure';
-import { useFileUploader } from '@Hooks/useFileUploader';
 import { useDats } from '@Stores/datsStore';
 import { useGraphicsFiles } from '@Stores/graphicsStore';
 import { useIndices } from '@Stores/indicesStore';

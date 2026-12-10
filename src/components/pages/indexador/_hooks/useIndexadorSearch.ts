@@ -2,9 +2,9 @@ import { useRef, useState } from 'react';
 import type { IndiceListHandle } from '@Components/pages/indexador/IndiceList';
 import { SEARCH_DEBOUNCE_MS } from '@Constants/indexador';
 import { INDICES_NAMES, type IndiceName } from '@Constants/indices';
-import type { IndiceSelection } from '@Hooks/useIndiceSelection';
 import { useMountEffect } from '@Hooks/useMountEffect';
 import { useIndices } from '@Stores/indicesStore';
+import type { IndiceSelection } from './useIndiceSelection';
 
 export const useIndexadorSearch = (
 	onMatch: (selection: IndiceSelection) => void,

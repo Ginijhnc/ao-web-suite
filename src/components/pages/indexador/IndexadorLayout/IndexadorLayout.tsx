@@ -1,8 +1,8 @@
+import { useIndexadorSearch } from '@Components/pages/indexador/_hooks/useIndexadorSearch';
+import { useIndexadorTextures } from '@Components/pages/indexador/_hooks/useIndexadorTextures';
+import { useIndiceSelection } from '@Components/pages/indexador/_hooks/useIndiceSelection';
 import { SIDE_INDICES_ORDER } from '@Constants/indexador';
 import { INDICES_NAMES } from '@Constants/indices';
-import { useIndexadorSearch } from '@Hooks/useIndexadorSearch';
-import { useIndexadorTextures } from '@Hooks/useIndexadorTextures';
-import { useIndiceSelection } from '@Hooks/useIndiceSelection';
 import { GrhPreview } from '../GrhPreview';
 import { IndexadorFooter } from '../IndexadorFooter';
 import { IndexadorSearchBar } from '../IndexadorSearchBar';

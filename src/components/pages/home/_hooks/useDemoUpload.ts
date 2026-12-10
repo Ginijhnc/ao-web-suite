@@ -8,6 +8,7 @@ import {
 	INDICES_MESSAGES,
 	RESOURCES_MESSAGES,
 } from '@Constants/messages';
+import { useMountEffect } from '@Hooks/useMountEffect';
 import { getDatsActions } from '@Stores/datsStore';
 import { getGraphicsActions } from '@Stores/graphicsStore';
 import { getIndicesActions } from '@Stores/indicesStore';
@@ -24,7 +25,6 @@ import { Toast } from '@Utils/toast';
 import { validateDatsFiles } from '@Validators/dats';
 import { validateGraphicsFiles } from '@Validators/graphics';
 import { validateIndicesFiles } from '@Validators/indices';
-import { useMountEffect } from './useMountEffect';
 
 const INDICES_TO_UPLOAD: ReadonlyArray<string> = Object.values(
 	INDICES_NAMES,
