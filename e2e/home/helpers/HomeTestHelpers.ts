@@ -20,7 +20,7 @@ const getClearButton = (page: Page): Locator => {
 };
 
 const getDemoFab = (page: Page): Locator => {
-	return page.getByRole('button', { name: 'Cargar datos de demo' });
+	return page.getByRole('button', { name: 'Probar demo' });
 };
 
 const clickDemoFab = async (page: Page): Promise<void> => {

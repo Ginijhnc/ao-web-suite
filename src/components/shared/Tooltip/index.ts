@@ -1,1 +1,1 @@
-export { Tooltip, loadMuiTooltip } from './Tooltip';
+export { Tooltip } from './Tooltip';

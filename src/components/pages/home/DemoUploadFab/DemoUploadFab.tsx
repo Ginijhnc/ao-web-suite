@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { UploadIcon } from '@Components/icons/UploadIcon';
 import { useDemoUpload } from '@Components/pages/home/_hooks/useDemoUpload';
 import { Spinner } from '@Components/shared/Spinner';
@@ -8,7 +8,7 @@ import { useDats } from '@Stores/datsStore';
 import { useGraphicsFiles } from '@Stores/graphicsStore';
 import { useIndices } from '@Stores/indicesStore';
 import theme from '@Theme/theme';
-import { fabStyle } from './DemoUploadFab.styles';
+import { fabLabelStyle, fabStyle } from './DemoUploadFab.styles';
 
 export const DemoUploadFab = (): React.ReactElement | null => {
 	const isHydrated = useHydrated();
@@ -16,6 +16,7 @@ export const DemoUploadFab = (): React.ReactElement | null => {
 	const dats = useDats();
 	const indices = useIndices();
 	const { isLoading, start } = useDemoUpload();
+	const [isLabelCollapsed, setIsLabelCollapsed] = useState(false);
 
 	const hasData =
 		graphicsFiles.length > 0 || dats.size > 0 || indices.size > 0;
@@ -28,19 +29,26 @@ export const DemoUploadFab = (): React.ReactElement | null => {
 		};
 	}, [isFabVisible]);
 
-	if (!isHydrated || hasData) return null;
+	if (!isFabVisible) return null;
 
 	const handleClick = (): void => {
 		void start();
 	};
 
+	const handleLabelCollapse = (): void => {
+		setIsLabelCollapsed(true);
+	};
+
 	return (
-		<Tooltip title="Cargar datos de demo" placement="left">
+		<Tooltip
+			title={isLabelCollapsed ? 'Probar demo' : ''}
+			placement="left"
+		>
 			<button
 				className={fabStyle}
 				onClick={handleClick}
 				disabled={isLoading}
-				aria-label="Cargar datos de demo"
+				aria-label="Probar demo"
 				type="button"
 			>
 				{isLoading ? (
@@ -49,7 +57,16 @@ export const DemoUploadFab = (): React.ReactElement | null => {
 						color={theme.palette.text.secondary}
 					/>
 				) : (
-					<UploadIcon />
+					<>
+						<UploadIcon />
+						<span
+							className={fabLabelStyle}
+							hidden={isLabelCollapsed}
+							onAnimationEnd={handleLabelCollapse}
+						>
+							Probar demo
+						</span>
+					</>
 				)}
 			</button>
 		</Tooltip>
