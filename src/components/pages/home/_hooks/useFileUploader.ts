@@ -15,8 +15,6 @@ import {
 	RESOURCES_MESSAGES,
 } from '@Constants/messages';
 import { useUploadStatus } from '@Contexts/UploadStatusContext';
-import type { ParsedDat } from '@Helpers/dats';
-import type { ParsedIndice } from '@Helpers/indices';
 import { getDatsActions } from '@Stores/datsStore';
 import { getGraphicsActions } from '@Stores/graphicsStore';
 import { getIndicesActions } from '@Stores/indicesStore';
@@ -24,6 +22,7 @@ import type {
 	DatRecord,
 	FileMeta,
 	IndiceRecord,
+	ParsedUploads,
 	StoreName,
 	StoredGraphic,
 	ValidationResult,
@@ -52,10 +51,7 @@ export type PendingUpload = {
 	fileArray: ReadonlyArray<File>;
 	existingKeys: ReadonlyArray<string>;
 	confirmMessage: string;
-	parsed: {
-		parsedIndices?: ReadonlyArray<ParsedIndice>;
-		parsedDats?: ReadonlyArray<ParsedDat>;
-	};
+	parsed: ParsedUploads;
 };
 
 const graphicsConfig: FileTypeConfig = {
@@ -392,7 +388,7 @@ const runUpload = async (
 		return;
 	}
 
-	const parsed = {
+	const parsed: ParsedUploads = {
 		parsedIndices: result.parsedIndices,
 		parsedDats: result.parsedDats,
 	};
@@ -436,10 +432,7 @@ const persistAndNotify = async (
 	fileType: FileType,
 	files: ReadonlyArray<File>,
 	existingKeys: ReadonlyArray<string>,
-	parsed: {
-		parsedIndices?: ReadonlyArray<ParsedIndice>;
-		parsedDats?: ReadonlyArray<ParsedDat>;
-	},
+	parsed: ParsedUploads,
 	onError: (message: string) => void,
 ): Promise<void> => {
 	const config = FILE_TYPE_CONFIG[fileType];
