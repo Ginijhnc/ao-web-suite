@@ -9,8 +9,13 @@ env:
 
 jobs:
     e2e:
-        name: Playwright
+        name: Playwright (shard ${{ matrix.shard }}/3)
         runs-on: ubuntu-latest
+        timeout-minutes: 10
+        strategy:
+            fail-fast: false
+            matrix:
+                shard: [1, 2, 3]
 
         steps:
             - uses: actions/checkout@v7
@@ -57,28 +62,49 @@ jobs:
                   node-version: ${{ env.NODE_VERSION }}
                   cache-version: v1
 
-            - name: Cache Playwright browsers
+            - name: Install Playwright system deps
               if: steps.scope.outputs.mode != 'skip'
-              uses: actions/cache@v6
-              with:
-                  path: ~/.cache/ms-playwright
-                  key: playwright-${{ runner.os }}-chromium-firefox-${{ hashFiles('**/pnpm-lock.yaml') }}
+              timeout-minutes: 7
+              run: |
+                  echo 'Acquire::Retries "3";' | sudo tee /etc/apt/apt.conf.d/99-retries
+                  echo 'Acquire::http::Timeout "30";' | sudo tee -a /etc/apt/apt.conf.d/99-retries
+                  for attempt in 1 2 3
+                  do
+                    timeout -k 30 2m pnpm exec playwright install-deps chromium firefox && exit 0
+                    echo "Attempt $attempt failed, clearing apt locks and retrying in 15s"
+                    sudo pkill -9 -f apt-get || true
+                    sudo rm -f /var/lib/apt/lists/lock /var/lib/dpkg/lock* /var/cache/apt/archives/lock
+                    sudo dpkg --configure -a || true
+                    sleep 15
+                  done
+                  echo "Installing Playwright system deps failed after 3 attempts"
+                  exit 1
 
-            - name: Install Playwright Browsers
+            - name: Install Playwright browsers
               if: steps.scope.outputs.mode != 'skip'
-              run: pnpm exec playwright install --with-deps chromium firefox
+              timeout-minutes: 7
+              run: |
+                  for attempt in 1 2 3
+                  do
+                    timeout -k 30 2m pnpm exec playwright install chromium firefox && exit 0
+                    echo "Attempt $attempt failed, retrying in 15s"
+                    sleep 15
+                  done
+                  echo "Installing Playwright browsers failed after 3 attempts"
+                  exit 1
 
             - name: E2E Tests (full)
               if: steps.scope.outputs.mode == 'full'
-              run: pnpm test:e2e
+              run: pnpm test:e2e --shard=${{ matrix.shard }}/3
 
             - name: E2E Tests (changed specs only)
               if: steps.scope.outputs.mode == 'subset'
-              run: pnpm test:e2e --only-changed=HEAD^1 --pass-with-no-tests
+              run: pnpm test:e2e --only-changed=HEAD^1 --shard=${{ matrix.shard }}/3 --pass-with-no-tests
 
-            - name: Upload Playwright results
+            - name: Upload blob report
               if: failure()
               uses: actions/upload-artifact@v7
               with:
-                  name: playwright-results
-                  path: test-results/
+                  name: blob-report-${{ matrix.shard }}
+                  path: blob-report
+                  retention-days: 1
