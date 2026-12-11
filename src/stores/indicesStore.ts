@@ -9,7 +9,7 @@ type IndicesActions = {
 };
 
 type IndicesState = {
-	// consumers read only; mutations go through actions
+	// consumers read only, mutations go through actions
 	indices: ReadonlyMap<IndiceName, ParsedIndice>;
 	actions: IndicesActions;
 };

@@ -22,7 +22,7 @@ type LogActions = {
 };
 
 type LogState = {
-	// consumers read only; mutations go through actions
+	// consumers read only, mutations go through actions
 	entries: ReadonlyArray<LogEntry>;
 	actions: LogActions;
 };

@@ -14,6 +14,7 @@ import noDirectEnvAccess from './scripts/eslint/rules/no-direct-env-access.js';
 import noDefaultExportComponent from './scripts/eslint/rules/no-default-export-component.js';
 import commentConventions from './scripts/eslint/rules/comment-conventions.js';
 import preferCxClassnames from './scripts/eslint/rules/prefer-cx-classnames.js';
+import noAiIsms from './scripts/eslint/rules/no-ai-isms.js';
 
 export default [
 	js.configs.recommended,
@@ -97,6 +98,11 @@ export default [
 			'local-styles': {
 				rules: {
 					'prefer-cx-classnames': preferCxClassnames,
+				},
+			},
+			'local-prose': {
+				rules: {
+					'no-ai-isms': noAiIsms,
 				},
 			},
 		},
@@ -339,6 +345,7 @@ export default [
 			'local-env/no-direct-env-access': 'error',
 			'local-comments/comment-conventions': 'error',
 			'local-styles/prefer-cx-classnames': 'error',
+			'local-prose/no-ai-isms': 'error',
 
 			/* ==================== Import Organization ==================== */
 			'import/order': [

@@ -63,7 +63,7 @@ export type ParsedUploads = {
 export type ValidationResult =
 	| ({
 			valid: true;
-			/** File names already in IDB; avoids a second query on persist. */
+			/** File names already in IDB. Avoids a second query on persist. */
 			existingKeys?: ReadonlyArray<string>;
 	  } & ParsedUploads)
 	| { valid: false; message: string };

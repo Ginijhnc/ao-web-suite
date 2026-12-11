@@ -90,8 +90,8 @@ type OneFileResult =
 /**
  * Reads one file as text, rejects if empty (zero bytes or
  * whitespace-only), then runs JSON.parse + zero-strip + schema check
- * via parseIndiceFile. The full schema detail goes to log.error; the
- * toast stays short.
+ * via parseIndiceFile. The full schema detail goes to log.error and
+ * the toast stays short.
  */
 export const validateOneFile = async (
 	file: File,

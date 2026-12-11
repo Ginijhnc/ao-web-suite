@@ -20,7 +20,7 @@ export const truncateNameList = (
 
 /**
  * Reads a File as an ArrayBuffer and decodes it as text. Tries UTF-8
- * first (fatal mode rejects invalid byte sequences); if that fails,
+ * first (fatal mode rejects invalid byte sequences). If that fails, it
  * falls back to Windows-1252, which is what the legacy VB6 tooling
  * used for accented characters. This handles both modern UTF-8 .dat
  * files and original game client files transparently.
