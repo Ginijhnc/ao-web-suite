@@ -17,7 +17,7 @@ export default defineConfig({
 	workers: process.env.CI
 		? 2
 		: Math.max(1, Math.floor(os.cpus().length / 4)),
-	// In CI, list prints per-test durations and blob lets shard reports be merged
+	// CI: "list" logs test durations, "blob" lets shard reports be combined
 	reporter: process.env.CI ? [['list'], ['blob']] : 'html',
 	use: {
 		viewport: { width: 1920, height: 1080 },
