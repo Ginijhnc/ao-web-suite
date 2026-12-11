@@ -25,13 +25,13 @@ export type FileTypeConfig = {
 	/** IDB store the validated files are written to. */
 	store: StoreName;
 	/**
-	 * Async validator. Receives the picked files; returns
+	 * Async validator. Receives the picked files and returns
 	 * `valid: true` or a user-facing message.
 	 */
 	validate: ValidationFn;
 	/**
 	 * Hook that runs after a successful persist. Used by graphics to
-	 * push metadata into Zustand; receives the parsed payloads so
+	 * push metadata into Zustand. Receives the parsed payloads so
 	 * indices and dats can populate their stores.
 	 */
 	postProcess: (
@@ -53,7 +53,7 @@ export type FileTypeConfig = {
 		/** Shown when no existing record was overwritten. */
 		uploadSuccess: string;
 		/**
-		 * Shown when at least one record was overwritten; receives
+		 * Shown when at least one record was overwritten. Receives
 		 * a formatted name list.
 		 */
 		uploadReplaced: (names: string) => string;

@@ -32,7 +32,7 @@ const ToolCard = ({
 	const isPending = route === null;
 
 	const handleClick = (): void => {
-		/* onClick is already gated; this guard exists only to satisfy TypeScript. */
+		/* onClick is already gated. This guard exists only to satisfy TypeScript. */
 		if (route !== null) {
 			navigate(route);
 		}

@@ -20,7 +20,7 @@ export const DAT_HEADER_KEYS = {
 
 /**
  * Section-name prefix for each file. Entries inside a .dat are tagged
- * [NPCn], [OBJn], [HECHIZOn]; the parser extracts the trailing integer
+ * [NPCn], [OBJn], [HECHIZOn]. The parser extracts the trailing integer
  * after stripping this prefix.
  */
 export const DAT_SECTION_PREFIXES = {

@@ -12,7 +12,7 @@ type DatsActions = {
 };
 
 type DatsState = {
-	// consumers read only; mutations go through actions
+	// consumers read only, mutations go through actions
 	dats: ReadonlyMap<DatName, DatData>;
 	actions: DatsActions;
 };
