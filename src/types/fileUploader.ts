@@ -1,11 +1,10 @@
 import type { DATS_ACCEPTED_EXTENSIONS } from '@Constants/dats';
 import type { GRAPHICS_ACCEPTED_EXTENSIONS } from '@Constants/graphics';
 import type { INDICES_ACCEPTED_EXTENSIONS } from '@Constants/indices';
-import type { ParsedDat } from '@Helpers/dats';
-import type { ParsedIndice } from '@Helpers/indices';
 import type {
 	DatRecord,
 	IndiceRecord,
+	ParsedUploads,
 	StoreName,
 	ValidationFn,
 } from '@Types/database';
@@ -37,10 +36,7 @@ export type FileTypeConfig = {
 	 */
 	postProcess: (
 		files: ReadonlyArray<File>,
-		parsed: {
-			parsedIndices?: ReadonlyArray<ParsedIndice>;
-			parsedDats?: ReadonlyArray<ParsedDat>;
-		},
+		parsed: ParsedUploads,
 	) => void;
 	/**
 	 * Hook that runs after the user clicks "Borrar". Used to reset
@@ -68,8 +64,7 @@ export type FileTypeConfig = {
 	 * of the default raw-ArrayBuffer path (graphics). Indices and dats
 	 * supply this to store parsed entries rather than re-reading the file.
 	 */
-	buildRecordsFromValidation?: (input: {
-		parsedIndices?: ReadonlyArray<ParsedIndice>;
-		parsedDats?: ReadonlyArray<ParsedDat>;
-	}) => ReadonlyArray<IndiceRecord | DatRecord>;
+	buildRecordsFromValidation?: (
+		input: ParsedUploads,
+	) => ReadonlyArray<IndiceRecord | DatRecord>;
 };

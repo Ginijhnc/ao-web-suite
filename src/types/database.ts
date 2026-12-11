@@ -50,16 +50,22 @@ export type GetResult<T> =
 export type DeleteResult =
 	{ success: true } | { success: false; error: Error };
 
+/**
+ * Files already parsed and validated, carried through the upload
+ * pipeline so persistence never parses them a second time. Each file
+ * type fills only the field it owns.
+ */
+export type ParsedUploads = {
+	parsedIndices?: ReadonlyArray<ParsedIndice>;
+	parsedDats?: ReadonlyArray<ParsedDat>;
+};
+
 export type ValidationResult =
-	| {
+	| ({
 			valid: true;
 			/** File names already in IDB; avoids a second query on persist. */
 			existingKeys?: ReadonlyArray<string>;
-			/** Already-validated records; forwarded to skip re-parsing. */
-			parsedIndices?: ReadonlyArray<ParsedIndice>;
-			/** Already-validated dats; forwarded to skip re-parsing. */
-			parsedDats?: ReadonlyArray<ParsedDat>;
-	  }
+	  } & ParsedUploads)
 	| { valid: false; message: string };
 
 export type ValidationFn = (
