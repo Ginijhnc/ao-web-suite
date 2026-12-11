@@ -29,6 +29,9 @@ const uploadDat = async (
 		mimeType: 'application/octet-stream',
 		buffer: fs.readFileSync(diskPath),
 	});
+	await expect(
+		page.getByText(presentedName).locator('..').getByLabel('subido'),
+	).toBeVisible();
 	await expect(page.getByTestId(GENERAL_SELECTORS.TOAST)).toContainText(
 		expectedToast,
 	);
