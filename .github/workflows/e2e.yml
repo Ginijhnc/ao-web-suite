@@ -1,27 +1,80 @@
-name: CI
+name: E2E
+
 on:
     pull_request:
+    workflow_dispatch:
+
 env:
     NODE_VERSION: '24.21.0'
+
 jobs:
     e2e:
-        name: E2E tests
+        name: Playwright
         runs-on: ubuntu-latest
+
         steps:
             - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 2
+
+            - name: Classify e2e scope
+              id: scope
+              env:
+                  EVENT_NAME: ${{ github.event_name }}
+              run: |
+                  skip_patterns='^(docs|plans|scripts/eslint|\.claude|\.husky)/
+                  ^(README|AGENTS|CLAUDE)\.md$
+                  ^LICENSE$
+                  ^vercel\.json$
+                  ^\.gitignore$
+                  ^\.lintstagedrc\.json$
+                  ^\.prettierrc\.json$
+                  ^\.prettierignore$
+                  ^eslint\.config\.js$
+                  ^vitest\.(config|setup)\.ts$
+                  ^\.github/workflows/(ci|audit|pr-size-label)\.yml$
+                  ^src/.*\.test\.tsx?$'
+
+                  mode=full
+                  if [ "$EVENT_NAME" = "pull_request" ]
+                  then
+                    changed=$(git diff --name-only HEAD^1 HEAD)
+                    relevant=$(echo "$changed" | grep -vE "$skip_patterns" || true)
+                    if [ -z "$relevant" ]
+                    then
+                      mode=skip
+                    elif [ -z "$(echo "$relevant" | grep -v '^e2e/')" ]
+                    then
+                      mode=subset
+                    fi
+                  fi
+                  echo "mode=$mode" >> "$GITHUB_OUTPUT"
+                  echo "E2E scope: $mode" >> "$GITHUB_STEP_SUMMARY"
+
             - uses: ./.github/actions/setup-deps
+              if: steps.scope.outputs.mode != 'skip'
               with:
                   node-version: ${{ env.NODE_VERSION }}
                   cache-version: v1
+
             - name: Cache Playwright browsers
+              if: steps.scope.outputs.mode != 'skip'
               uses: actions/cache@v6
               with:
                   path: ~/.cache/ms-playwright
                   key: playwright-${{ runner.os }}-chromium-firefox-${{ hashFiles('**/pnpm-lock.yaml') }}
+
             - name: Install Playwright Browsers
+              if: steps.scope.outputs.mode != 'skip'
               run: pnpm exec playwright install --with-deps chromium firefox
-            - name: E2E Tests
+
+            - name: E2E Tests (full)
+              if: steps.scope.outputs.mode == 'full'
               run: pnpm test:e2e
+
+            - name: E2E Tests (changed specs only)
+              if: steps.scope.outputs.mode == 'subset'
+              run: pnpm test:e2e --only-changed=HEAD^1 --pass-with-no-tests
 
             - name: Upload Playwright results
               if: failure()

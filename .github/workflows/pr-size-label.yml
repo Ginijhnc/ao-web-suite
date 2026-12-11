@@ -1,4 +1,4 @@
-name: CI
+name: PR Size
 
 on:
     pull_request:
@@ -18,7 +18,7 @@ permissions:
 
 jobs:
     label:
-        name: Label PR size
+        name: Apply label
         runs-on: ubuntu-latest
         permissions:
             contents: read
