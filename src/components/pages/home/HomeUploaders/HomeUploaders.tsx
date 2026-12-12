@@ -36,10 +36,10 @@ import {
 	uploadersSectionStyle,
 } from './HomeUploaders.styles';
 
-import {
-	type FileTypeSelectorProps,
-	type UploaderActionsProps,
-	type UploadReplaceDialogProps,
+import type {
+	FileTypeSelectorProps,
+	UploaderActionsProps,
+	UploadReplaceDialogProps,
 } from './HomeUploaders.types';
 
 const FILE_TYPE_ICONS: Record<FileType, IconName> = {

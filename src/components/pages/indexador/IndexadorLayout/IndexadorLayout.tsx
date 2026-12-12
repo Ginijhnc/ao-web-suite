@@ -47,11 +47,11 @@ export const IndexadorLayout = (): React.ReactElement => {
 			<div className={previewColumnStyle}>
 				<IndexadorSearchBar
 					query={search.query}
-					onQueryChange={search.changeQuery}
+					onQueryChange={search.handleQueryChange}
 					scope={search.scope}
-					onScopeChange={search.changeScope}
+					onScopeChange={search.handleScopeChange}
 					notFound={search.notFound}
-					onSubmit={search.submit}
+					onSubmit={search.handleSubmit}
 				/>
 				<section
 					className={previewAreaStyle}

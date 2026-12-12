@@ -11,6 +11,7 @@ import type {
 	FileMeta,
 	IndiceRecord,
 	StoredGraphic,
+	StoreName,
 } from '@Types/database';
 import { getAll } from '@Utils/database';
 import { onStoreMessage } from '@Utils/storeChannel';
@@ -76,7 +77,9 @@ const hydrateDats = async (): Promise<void> => {
 
 type StoreMessage = Parameters<Parameters<typeof onStoreMessage>[0]>[0];
 
-const handleGraphicsMessage = (msg: StoreMessage): void => {
+type StoreSyncMessage = Extract<StoreMessage, { store: StoreName }>;
+
+const handleGraphicsMessage = (msg: StoreSyncMessage): void => {
 	clearTextureCache();
 	switch (msg.type) {
 		case 'CLEARED':
@@ -88,7 +91,7 @@ const handleGraphicsMessage = (msg: StoreMessage): void => {
 	}
 };
 
-const handleIndicesMessage = (msg: StoreMessage): void => {
+const handleIndicesMessage = (msg: StoreSyncMessage): void => {
 	switch (msg.type) {
 		case 'CLEARED':
 			getIndicesActions().clear();
@@ -99,7 +102,7 @@ const handleIndicesMessage = (msg: StoreMessage): void => {
 	}
 };
 
-const handleDatsMessage = (msg: StoreMessage): void => {
+const handleDatsMessage = (msg: StoreSyncMessage): void => {
 	switch (msg.type) {
 		case 'CLEARED':
 			getDatsActions().clear();

@@ -52,7 +52,7 @@ describe('useIndexadorSearch', () => {
 	it('jumps to the typed id only once the user stops typing', () => {
 		const { result, onMatch, graficosList } = renderSearch();
 		act(() => {
-			result.current.changeQuery('12');
+			result.current.handleQueryChange('12');
 		});
 		act(() => {
 			vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS - 1);
@@ -71,13 +71,13 @@ describe('useIndexadorSearch', () => {
 	it('only jumps to the last id typed, not to every id along the way', () => {
 		const { result, onMatch } = renderSearch();
 		act(() => {
-			result.current.changeQuery('1');
+			result.current.handleQueryChange('1');
 		});
 		act(() => {
-			result.current.changeQuery('12');
+			result.current.handleQueryChange('12');
 		});
 		act(() => {
-			result.current.changeQuery('123');
+			result.current.handleQueryChange('123');
 		});
 		act(() => {
 			vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
@@ -92,10 +92,10 @@ describe('useIndexadorSearch', () => {
 	it('jumps right away on submit without waiting for the debounce', () => {
 		const { result, onMatch } = renderSearch();
 		act(() => {
-			result.current.changeQuery('12');
+			result.current.handleQueryChange('12');
 		});
 		act(() => {
-			result.current.submit();
+			result.current.handleSubmit();
 		});
 		expect(onMatch).toHaveBeenCalledWith({
 			indice: 'graficos',
@@ -110,7 +110,7 @@ describe('useIndexadorSearch', () => {
 	it('flags an id missing from the targeted índice and clears the flag on the next keystroke', () => {
 		const { result, onMatch } = renderSearch();
 		act(() => {
-			result.current.changeQuery('99');
+			result.current.handleQueryChange('99');
 		});
 		act(() => {
 			vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
@@ -118,7 +118,7 @@ describe('useIndexadorSearch', () => {
 		expect(result.current.notFound).toBe(true);
 		expect(onMatch).not.toHaveBeenCalled();
 		act(() => {
-			result.current.changeQuery('9');
+			result.current.handleQueryChange('9');
 		});
 		expect(result.current.notFound).toBe(false);
 	});
@@ -126,14 +126,14 @@ describe('useIndexadorSearch', () => {
 	it('keeps the query when the scope changes and jumps in the new índice', () => {
 		const { result, onMatch, cascosList } = renderSearch();
 		act(() => {
-			result.current.changeQuery('5');
+			result.current.handleQueryChange('5');
 		});
 		act(() => {
 			vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
 		});
 		expect(result.current.notFound).toBe(true);
 		act(() => {
-			result.current.changeScope('cascos');
+			result.current.handleScopeChange('cascos');
 		});
 		expect(result.current.query).toBe('5');
 		expect(result.current.notFound).toBe(false);
@@ -144,10 +144,10 @@ describe('useIndexadorSearch', () => {
 	it('drops a pending jump when the search is cleared', () => {
 		const { result, onMatch } = renderSearch();
 		act(() => {
-			result.current.changeQuery('12');
+			result.current.handleQueryChange('12');
 		});
 		act(() => {
-			result.current.changeQuery('');
+			result.current.handleQueryChange('');
 		});
 		act(() => {
 			vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);
@@ -159,7 +159,7 @@ describe('useIndexadorSearch', () => {
 	it('drops a pending jump when the page unmounts', () => {
 		const { result, onMatch, unmount } = renderSearch();
 		act(() => {
-			result.current.changeQuery('12');
+			result.current.handleQueryChange('12');
 		});
 		unmount();
 		vi.advanceTimersByTime(SEARCH_DEBOUNCE_MS);

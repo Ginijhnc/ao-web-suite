@@ -46,7 +46,7 @@ export const useIndexadorSearch = (
 		listsRef.current.get(nextScope)?.scrollToId(id);
 	};
 
-	const changeQuery = (next: string): void => {
+	const handleQueryChange = (next: string): void => {
 		setQuery(next);
 		setNotFound(false);
 		cancelPendingJump();
@@ -58,12 +58,12 @@ export const useIndexadorSearch = (
 		}, SEARCH_DEBOUNCE_MS);
 	};
 
-	const changeScope = (next: IndiceName): void => {
+	const handleScopeChange = (next: IndiceName): void => {
 		setScope(next);
 		jumpTo(query, next);
 	};
 
-	const submit = (): void => {
+	const handleSubmit = (): void => {
 		jumpTo(query, scope);
 	};
 
@@ -83,9 +83,9 @@ export const useIndexadorSearch = (
 		query,
 		scope,
 		notFound,
-		changeQuery,
-		changeScope,
-		submit,
+		handleQueryChange,
+		handleScopeChange,
+		handleSubmit,
 		registerList,
 	};
 };

@@ -1,7 +1,8 @@
-import type { DatName } from '@Constants/dats';
-import type { DATS_ACCEPTED_EXTENSIONS } from '@Constants/dats';
-import type { IndiceName } from '@Constants/indices';
-import type { INDICES_ACCEPTED_EXTENSIONS } from '@Constants/indices';
+import type { DATS_ACCEPTED_EXTENSIONS, DatName } from '@Constants/dats';
+import type {
+	INDICES_ACCEPTED_EXTENSIONS,
+	IndiceName,
+} from '@Constants/indices';
 
 type ChecklistVariant = {
 	variant: 'checklist';

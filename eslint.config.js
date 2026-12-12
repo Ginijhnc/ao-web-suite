@@ -159,11 +159,13 @@ export default [
 			'react/react-in-jsx-scope': 'off',
 			'react/self-closing-comp': 'error',
 			'react/button-has-type': 'error',
+			'react/jsx-handler-names': 'error',
 
 			/* ==================== Bug Prevention ==================== */
 			'@typescript-eslint/no-for-in-array': 'error',
 			'@typescript-eslint/no-misused-promises': 'error',
 			'@typescript-eslint/no-floating-promises': 'error',
+			'@typescript-eslint/switch-exhaustiveness-check': 'error',
 			'@typescript-eslint/await-thenable': 'error',
 			'@typescript-eslint/no-unnecessary-condition': 'error',
 			'@typescript-eslint/no-base-to-string': 'error',
@@ -284,6 +286,7 @@ export default [
 					fixStyle: 'separate-type-imports',
 				},
 			],
+			'@typescript-eslint/no-import-type-side-effects': 'error',
 			'@typescript-eslint/consistent-type-exports': [
 				'error',
 				{ fixMixedExportsWithInlineTypeSpecifier: false },
@@ -376,6 +379,10 @@ export default [
 						caseInsensitive: true,
 					},
 				},
+			],
+			'no-duplicate-imports': [
+				'error',
+				{ allowSeparateTypeImports: true },
 			],
 		},
 	},
