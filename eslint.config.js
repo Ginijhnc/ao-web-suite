@@ -15,6 +15,7 @@ import noDefaultExportComponent from './scripts/eslint/rules/no-default-export-c
 import commentConventions from './scripts/eslint/rules/comment-conventions.js';
 import preferCxClassnames from './scripts/eslint/rules/prefer-cx-classnames.js';
 import noAiIsms from './scripts/eslint/rules/no-ai-isms.js';
+import noCrossPageHookImport from './scripts/eslint/rules/no-cross-page-hook-import.js';
 
 export default [
 	js.configs.recommended,
@@ -77,6 +78,7 @@ export default [
 				rules: {
 					'require-use-disclosure-destructuring':
 						requireUseDisclosureDestructuring,
+					'no-cross-page-hook-import': noCrossPageHookImport,
 				},
 			},
 			'local-env': {
@@ -345,6 +347,7 @@ export default [
 			'local-colors/no-hardcoded-theme-colors': 'error',
 			'local-shared/no-deep-shared-import': 'error',
 			'local-hooks/require-use-disclosure-destructuring': 'error',
+			'local-hooks/no-cross-page-hook-import': 'error',
 			'local-env/no-direct-env-access': 'error',
 			'local-comments/comment-conventions': 'error',
 			'local-styles/prefer-cx-classnames': 'error',
