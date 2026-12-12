@@ -1,5 +1,5 @@
 import { LOGS_SELECTORS } from '@Constants/selectors';
-import { type Locator, type Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 const waitForLogsTable = async (page: Page): Promise<void> => {
 	await page.getByRole('table').waitFor({ state: 'visible' });
