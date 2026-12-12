@@ -1,0 +1,48 @@
+{
+	"permissions": {
+		"allow": [
+			"Bash(pnpm type-check:*)",
+			"Bash(pnpm lint:*)",
+			"Bash(pnpm build:*)",
+			"Bash(pnpm format:*)",
+			"Bash(pnpm test:*)",
+			"Bash(pnpm exec eslint:*)",
+			"Bash(pnpm exec prettier:*)",
+			"Bash(pnpm audit:*)",
+			"Bash(pnpm view:*)",
+			"Bash(pnpm list:*)",
+			"Bash(pnpm outdated:*)",
+			"Bash(pnpm dlx prettier:*)",
+			"Bash(git fetch:*)",
+			"Bash(git status:*)",
+			"Bash(git log:*)",
+			"Bash(git show:*)",
+			"Bash(git diff-tree:*)",
+			"Bash(gh pr view:*)",
+			"Bash(gh pr diff:*)",
+			"Bash(grep:*)",
+			"Bash(head:*)",
+			"Bash(tail:*)",
+			"Bash(tree:*)",
+			"Bash(done)",
+			"Bash(cat:*)",
+			"Bash(ls:*)",
+			"Bash(find:*)",
+			"Bash(wc:*)",
+			"Bash(echo:*)",
+			"Bash(more:*)",
+			"Bash(dir:*)"
+		],
+		"deny": [
+			"Bash(curl:*)",
+			"Read(./.env)",
+			"Read(./.env.*)",
+			"Read(./secrets/**)"
+		],
+		"ask": [
+			"Bash(pnpm install)",
+			"Bash(git stash*)",
+			"Bash(git commit*)"
+		]
+	}
+}
