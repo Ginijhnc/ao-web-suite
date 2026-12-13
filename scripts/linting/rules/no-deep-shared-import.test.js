@@ -1,4 +1,4 @@
-import { RuleTester } from 'eslint';
+import { RuleTester } from 'oxlint/plugins-dev';
 import rule from './no-deep-shared-import.js';
 
 const tester = new RuleTester({

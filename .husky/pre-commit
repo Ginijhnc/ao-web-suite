@@ -1,4 +1,4 @@
-echo "Running lint-staged (ESLint + Prettier)..."
+echo "Running lint-staged (oxlint + oxfmt)..."
 pnpm lint-staged || exit 1
 
 echo "Running type check..."

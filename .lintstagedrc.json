@@ -1,4 +1,7 @@
 {
-	"*.{ts,tsx,js,jsx}": ["eslint", "prettier --check"],
-	"*.{json,md,css}": ["prettier --check"]
+	"*.{ts,tsx,js,jsx}": [
+		"oxlint --no-error-on-unmatched-pattern",
+		"oxfmt --check --no-error-on-unmatched-pattern"
+	],
+	"*.{json,md,css}": ["oxfmt --check --no-error-on-unmatched-pattern"]
 }

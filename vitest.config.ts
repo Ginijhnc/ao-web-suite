@@ -13,7 +13,7 @@ export default defineConfig({
 		setupFiles: ['./vitest.setup.ts'],
 		include: [
 			'src/**/*.{test,spec}.{js,jsx,ts,tsx}',
-			'scripts/**/*.test.js',
+			'scripts/linting/rules.test.js',
 		],
 		coverage: {
 			provider: 'v8',

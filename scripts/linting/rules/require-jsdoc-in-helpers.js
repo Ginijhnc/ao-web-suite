@@ -11,7 +11,6 @@
 // Applied only to files matching **/*[Hh]elpers*.{ts,tsx} and **/helpers/**
 // via the file glob in eslint.config.js.
 
-/** @type {import('eslint').Rule.RuleModule} */
 const requireJsdocInHelpers = {
 	meta: {
 		type: 'suggestion',

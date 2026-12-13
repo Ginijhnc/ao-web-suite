@@ -1,7 +1,6 @@
 const CLASS_NAME_VARIABLE_PATTERN = /classname$/i;
 const WHITESPACE_PATTERN = /\s/;
 
-/** @type {import('eslint').Rule.RuleModule} */
 const preferCxClassnames = {
 	meta: {
 		type: 'problem',

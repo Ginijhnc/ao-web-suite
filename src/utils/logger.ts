@@ -38,14 +38,14 @@ const serialize = (args: ReadonlyArray<unknown>): string => {
 };
 
 const error = (...rest: Array<unknown>): void => {
-	// eslint-disable-next-line no-restricted-syntax
+	// oxlint-disable-next-line local/no-restricted-syntax
 	console.error(...rest);
 	getLogActions().addEntry('error', serialize(rest));
 	prefetchLogsPage();
 };
 
 const warn = (...rest: Array<unknown>): void => {
-	// eslint-disable-next-line no-restricted-syntax
+	// oxlint-disable-next-line local/no-restricted-syntax
 	console.warn(...rest);
 	getLogActions().addEntry('warn', serialize(rest));
 	prefetchLogsPage();

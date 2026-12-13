@@ -1,4 +1,4 @@
-import { RuleTester } from 'eslint';
+import { RuleTester } from 'oxlint/plugins-dev';
 import { default as rule } from './no-direct-env-access.js';
 
 const tester = new RuleTester({

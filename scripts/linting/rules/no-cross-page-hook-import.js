@@ -20,7 +20,6 @@ const resolveSource = (source, filename) => {
 	return null;
 };
 
-/** @type {import('eslint').Rule.RuleModule} */
 const noCrossPageHookImport = {
 	meta: {
 		type: 'problem',

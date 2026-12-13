@@ -1,4 +1,3 @@
-/** @type {import('eslint').Rule.RuleModule} */
 const requireProcessCwdFixtures = {
 	meta: {
 		type: 'suggestion',

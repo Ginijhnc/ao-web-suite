@@ -78,7 +78,8 @@ const buildParseErrorMessage = (
 };
 
 type OneFileResult =
-	{ valid: true; dat: ParsedDat } | { valid: false; message: string };
+	| { valid: true; dat: ParsedDat }
+	| { valid: false; message: string };
 
 export const validateOneFile = async (
 	file: File,

@@ -1,5 +1,4 @@
 import type { RefObject } from 'react';
-
 import type { IconName } from '@Components/icons';
 
 type LogRowMenuAction = {

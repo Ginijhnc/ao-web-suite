@@ -31,7 +31,6 @@ coverage
 # Build files
 .cache
 .turbo
-.eslintcache
 
 # Test coverage
 .nyc_output
