@@ -7,9 +7,6 @@ on:
             - main
             - develop
 
-env:
-    NODE_VERSION: '24.21.0'
-
 jobs:
     quality:
         name: Lint, Prettier, Typecheck, Build, Unit tests
@@ -20,7 +17,6 @@ jobs:
 
             - uses: ./.github/actions/setup-deps
               with:
-                  node-version: ${{ env.NODE_VERSION }}
                   cache-version: v1
 
             - name: Lint

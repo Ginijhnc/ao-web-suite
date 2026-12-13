@@ -2,9 +2,6 @@ name: Setup Dependencies
 description: Setup Node.js and install dependencies with caching
 
 inputs:
-    node-version:
-        description: Node.js version
-        required: true
     cache-version:
         description: Cache version
         required: true
@@ -21,7 +18,7 @@ runs:
         - name: Setup Node.js
           uses: actions/setup-node@v7
           with:
-              node-version: ${{ inputs.node-version }}
+              node-version-file: .nvmrc
 
         - name: Get pnpm store path
           id: pnpm-store
@@ -33,10 +30,10 @@ runs:
           uses: actions/cache@v6
           with:
               path: ${{ steps.pnpm-store.outputs.path }}
-              key: pnpm-${{ inputs.node-version }}-${{ hashFiles('**/pnpm-lock.yaml') }}-${{ inputs.cache-version }}
+              key: pnpm-${{ hashFiles('.nvmrc') }}-${{ hashFiles('**/pnpm-lock.yaml') }}-${{ inputs.cache-version }}
               restore-keys: |
-                  pnpm-${{ inputs.node-version }}-${{ hashFiles('**/pnpm-lock.yaml') }}-
-                  pnpm-${{ inputs.node-version }}-
+                  pnpm-${{ hashFiles('.nvmrc') }}-${{ hashFiles('**/pnpm-lock.yaml') }}-
+                  pnpm-${{ hashFiles('.nvmrc') }}-
 
         - name: Install dependencies
           shell: bash
