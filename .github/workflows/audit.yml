@@ -10,9 +10,6 @@ on:
             - main
             - develop
 
-env:
-    NODE_VERSION: '24.21.0'
-
 jobs:
     audit:
         name: Dependency vulnerability audit
@@ -23,7 +20,6 @@ jobs:
 
             - uses: ./.github/actions/setup-deps
               with:
-                  node-version: ${{ env.NODE_VERSION }}
                   cache-version: v1
 
             - name: pnpm audit
