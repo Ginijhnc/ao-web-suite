@@ -204,6 +204,64 @@ describe('preloadTexture', () => {
 	});
 });
 
+describe('getDecodedSpriteTextures', () => {
+	const getDecoded = (
+		key: string,
+		names: ReadonlyArray<string>,
+	): ReadonlyMap<GraphicFileName, ImageBitmap> | null => {
+		return textureCache.getDecodedSpriteTextures(
+			key,
+			names.map(asFileName),
+		);
+	};
+
+	it('gives a sprite on a preloaded atlas its texture without waiting or reading IDB again', async () => {
+		await textureCache.preloadTexture(asFileName('a0.png'));
+		const textures = getDecoded('grh-1204', ['a0.png']);
+		expect(textures?.get(asFileName('a0.png'))).toBeDefined();
+		expect(readsOf('a0.png')).toBe(1);
+	});
+
+	it('returns nothing while the texture is still decoding', () => {
+		void textureCache.preloadTexture(asFileName('a0.png'));
+		expect(getDecoded('grh-1204', ['a0.png'])).toBeNull();
+	});
+
+	it('returns nothing when only one of the atlases of a sprite is decoded', async () => {
+		await textureCache.preloadTexture(asFileName('a0.png'));
+		expect(getDecoded('grh-1', ['a0.png', 'a1.png'])).toBeNull();
+	});
+
+	it('returns the same textures on every render, so the animation is not restarted', async () => {
+		await textureCache.preloadTexture(asFileName('a0.png'));
+		expect(getDecoded('grh-1204', ['a0.png'])).toBe(
+			getDecoded('grh-1204', ['a0.png']),
+		);
+	});
+
+	it('returns the textures of a sprite that finished loading', async () => {
+		const loaded = await load('grh-1204', ['a0.png']);
+		expect(getDecoded('grh-1204', ['a0.png'])).toBe(loaded);
+	});
+
+	it('returns nothing after the cache is cleared', async () => {
+		await load('grh-1204', ['a0.png']);
+		textureCache.clearTextureCache();
+		expect(getDecoded('grh-1204', ['a0.png'])).toBeNull();
+	});
+
+	it('treats a decoded hit as recent use', async () => {
+		await loadInSequence(['a.png', 'b.png', 'c.png', 'd.png']);
+		getDecoded('grh-a-touch', ['a.png']);
+		await load('grh-e.png', ['e.png']);
+
+		await load('grh-a-again', ['a.png']);
+		await load('grh-b-again', ['b.png']);
+		expect(readsOf('a.png')).toBe(1);
+		expect(readsOf('b.png')).toBe(2);
+	});
+});
+
 describe('clearTextureCache', () => {
 	it('makes the next request read IDB again', async () => {
 		await load('grh-1', ['a0.png']);

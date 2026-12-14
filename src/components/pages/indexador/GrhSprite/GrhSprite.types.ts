@@ -14,5 +14,9 @@ export type GrhCanvasProps = {
 	grh: ResolvedGrh;
 	/** One file name per frame, aligned by index with `grh.frames`. */
 	frameFileNames: ReadonlyArray<GraphicFileName>;
-	request: Promise<ReadonlyMap<GraphicFileName, ImageBitmap>>;
+	textures: ReadonlyMap<GraphicFileName, ImageBitmap>;
+};
+
+export type SuspendedGrhCanvasProps = Omit<GrhCanvasProps, 'textures'> & {
+	request: Promise<GrhCanvasProps['textures']>;
 };
