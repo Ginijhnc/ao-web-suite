@@ -178,7 +178,7 @@ export const IndiceList = ({
 					<ul
 						aria-labelledby={labelId}
 						style={{
-							transform: `translateY(${start * INDICE_ROW_HEIGHT_PX}px)`,
+							paddingTop: start * INDICE_ROW_HEIGHT_PX,
 						}}
 					>
 						{entries.slice(start, end).map((entry) => {
