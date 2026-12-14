@@ -1,4 +1,4 @@
-import { RuleTester } from 'eslint';
+import { RuleTester } from 'oxlint/plugins-dev';
 import rule from './require-process-cwd-fixtures.js';
 
 const tester = new RuleTester({

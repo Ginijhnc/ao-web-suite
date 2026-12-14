@@ -1,4 +1,4 @@
-import { RuleTester } from 'eslint';
+import { RuleTester } from 'oxlint/plugins-dev';
 import rule from './comment-conventions.js';
 
 const tester = new RuleTester({
@@ -21,6 +21,10 @@ tester.run('comment-conventions', rule, {
 		// eslint directive followed by a regular comment
 		{
 			code: '// eslint-disable-next-line no-console\n// note\nconsole.log(1)',
+		},
+		// oxlint directive followed by a regular comment
+		{
+			code: '// oxlint-disable-next-line no-console\n// note\nconsole.log(1)',
 		},
 		// Consecutive triple-slash references are directives
 		{

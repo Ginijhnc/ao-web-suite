@@ -1,0 +1,14 @@
+import './rules/comment-conventions.test.js';
+import './rules/naming-convention.test.js';
+import './rules/no-ai-isms.test.js';
+import './rules/no-cross-page-hook-import.test.js';
+import './rules/no-deep-shared-import.test.js';
+import './rules/no-default-export-component.test.js';
+import './rules/no-direct-env-access.test.js';
+import './rules/no-hardcoded-theme-colors.test.js';
+import './rules/no-restricted-syntax.test.js';
+import './rules/prefer-cx-classnames.test.js';
+import './rules/require-jsdoc-in-helpers.test.js';
+import './rules/require-process-cwd-fixtures.test.js';
+import './rules/require-use-disclosure-destructuring.test.js';
+import './rules/spaced-comment.test.js';

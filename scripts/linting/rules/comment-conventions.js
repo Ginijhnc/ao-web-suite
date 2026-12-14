@@ -1,8 +1,7 @@
 const JSDOC_MAX_WIDTH = 75;
 const URL_PATTERN = /https?:\/\//;
-const DIRECTIVE_PATTERN = /^\s*(eslint|@ts-|global\b|\/)/;
+const DIRECTIVE_PATTERN = /^\s*(eslint|oxlint|@ts-|global\b|\/)/;
 
-/** @type {import('eslint').Rule.RuleModule} */
 const commentConventions = {
 	meta: {
 		type: 'suggestion',

@@ -9,7 +9,7 @@ on:
 
 jobs:
     quality:
-        name: Lint, Prettier, Typecheck, Build, Unit tests
+        name: Lint, Format, Typecheck, Build, Unit tests
         runs-on: ubuntu-latest
 
         steps:
@@ -22,8 +22,8 @@ jobs:
             - name: Lint
               run: pnpm lint
 
-            - name: Prettier
-              run: pnpm exec prettier --check .
+            - name: Format
+              run: pnpm format:check
 
             - name: Typecheck
               run: pnpm type-check

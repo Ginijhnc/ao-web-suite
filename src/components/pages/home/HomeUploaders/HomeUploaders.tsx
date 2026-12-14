@@ -35,7 +35,6 @@ import {
 	uploadersContainerStyle,
 	uploadersSectionStyle,
 } from './HomeUploaders.styles';
-
 import type {
 	FileTypeSelectorProps,
 	UploaderActionsProps,

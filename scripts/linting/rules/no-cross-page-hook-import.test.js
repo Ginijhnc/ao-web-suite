@@ -1,5 +1,4 @@
-import tsParser from '@typescript-eslint/parser';
-import { RuleTester } from 'eslint';
+import { RuleTester } from 'oxlint/plugins-dev';
 import rule from './no-cross-page-hook-import.js';
 
 const tester = new RuleTester({
@@ -45,7 +44,7 @@ tester.run('no-cross-page-hook-import', rule, {
 		{
 			code: `import type { PendingUpload } from '@Components/pages/home/_hooks/useFileUploader'`,
 			filename: homeUploaders,
-			languageOptions: { parser: tsParser },
+			languageOptions: { parserOptions: { lang: 'ts' } },
 		},
 		// Windows paths are normalized before matching
 		{
@@ -86,7 +85,7 @@ tester.run('no-cross-page-hook-import', rule, {
 		{
 			code: `import type { IndiceSelection } from '@Components/pages/indexador/_hooks/useIndiceSelection'`,
 			filename: homeUploaders,
-			languageOptions: { parser: tsParser },
+			languageOptions: { parserOptions: { lang: 'ts' } },
 			errors: crossPageError('useIndiceSelection', 'indexador'),
 		},
 		// Explicit file extension is stripped from the hook name

@@ -29,7 +29,7 @@
 
 ## Type Safety
 
-- Avoid `any` type in source code. You are also strictly prohibited from using `// eslint-disable-next-line @typescript-eslint/no-explicit-any`. If you encounter a situation where `any` seems necessary, ask the developer for guidance on the proper approach
+- Avoid `any` type in source code. You are also strictly prohibited from using `// oxlint-disable-next-line typescript/no-explicit-any`. If you encounter a situation where `any` seems necessary, ask the developer for guidance on the proper approach
 - Prefer `type` over `interface`
 - Define schemas once, reuse for both validation and type inference
 - Prefer `.safeParse()` over `.parse()` to return result objects instead of throwing
@@ -72,9 +72,9 @@
 
 ```bash
 pnpm lint                      # Lint check on all files
-pnpm exec eslint <file>        # Lint check on a specific file
-pnpm format:check              # Check Prettier formatting
-pnpm format:write              # Auto-fix Prettier formatting
+pnpm exec oxlint <file>        # Lint check on a specific file
+pnpm format:check              # Check oxfmt formatting
+pnpm format:write              # Auto-fix oxfmt formatting
 pnpm type-check                # Type-check without emitting files
 pnpm test                      # Run unit tests once
 pnpm test -- -t "test name"    # Run unit tests matching a pattern

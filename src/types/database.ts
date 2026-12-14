@@ -45,10 +45,12 @@ export type MagicByteCheck = {
 };
 
 export type GetResult<T> =
-	{ success: true; value: T } | { success: false; error: Error };
+	| { success: true; value: T }
+	| { success: false; error: Error };
 
 export type DeleteResult =
-	{ success: true } | { success: false; error: Error };
+	| { success: true }
+	| { success: false; error: Error };
 
 /**
  * Files already parsed and validated, carried through the upload

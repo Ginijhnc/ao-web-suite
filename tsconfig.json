@@ -42,6 +42,12 @@
 			"@Fixtures/*": ["./fixtures/*"]
 		}
 	},
-	"include": ["src", "vitest.setup.ts", "tests/**/*", "e2e/**/*"],
+	"include": [
+		"src",
+		"vitest.setup.ts",
+		"tests/**/*",
+		"e2e/**/*",
+		"fixtures/**/*"
+	],
 	"references": [{ "path": "./tsconfig.node.json" }]
 }

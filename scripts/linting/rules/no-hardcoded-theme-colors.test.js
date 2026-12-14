@@ -1,7 +1,7 @@
-import { RuleTester } from 'eslint';
 import { readFileSync, writeFileSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import { RuleTester } from 'oxlint/plugins-dev';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const themePath = resolve(__dirname, '../../../src/theme/theme.ts');

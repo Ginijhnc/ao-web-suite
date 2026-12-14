@@ -1,4 +1,6 @@
-const DIRECTIVE_PATTERN = /^\s*(eslint|@ts-|global\b|\/)/;
+import { parseSync } from 'oxc-parser';
+
+const DIRECTIVE_PATTERN = /^\s*(eslint|oxlint|@ts-|global\b|\/)/;
 const CSS_TAGS = new Set(['css', 'keyframes', 'injectGlobal']);
 const MODULE_SOURCE_PARENTS = new Set([
 	'ImportDeclaration',
@@ -10,15 +12,7 @@ const INLINE_CODE_PATTERN = /`[^`\n]*`/g;
 const HTML_ENTITY_PATTERN = /&#?\w+;/g;
 const TRAILING_TEMPLATE_DELIMITER = /(`|\$\{)$/;
 const JSDOC_LINE_PREFIX = /^\s*\*?/;
-const PARSE_OPTIONS = {
-	ecmaVersion: 'latest',
-	sourceType: 'module',
-	ecmaFeatures: { jsx: true },
-	range: true,
-	loc: true,
-	tokens: true,
-	comment: true,
-};
+const SNIPPET_FILENAME = 'snippet.tsx';
 
 const PATTERNS = [
 	/—/g,
@@ -33,7 +27,6 @@ const maskMatches = (text, pattern) => {
 	});
 };
 
-/** @type {import('eslint').Rule.RuleModule} */
 const noAiIsms = {
 	meta: {
 		type: 'suggestion',
@@ -75,11 +68,10 @@ const noAiIsms = {
 		};
 
 		const parseSnippet = (text) => {
-			const parser = context.languageOptions.parser;
-			if (typeof parser.parseForESLint === 'function') {
-				return parser.parseForESLint(text, PARSE_OPTIONS).ast;
-			}
-			return parser.parse(text, PARSE_OPTIONS);
+			return parseSync(SNIPPET_FILENAME, text, {
+				lang: 'tsx',
+				sourceType: 'module',
+			});
 		};
 
 		const isBareIdentifier = (statement) => {
@@ -92,12 +84,9 @@ const noAiIsms = {
 		const isCommentedOutCode = (line) => {
 			const text = line.replace(JSDOC_LINE_PREFIX, '').trim();
 			if (text === '') return false;
-			try {
-				const program = parseSnippet(text);
-				return !program.body.every(isBareIdentifier);
-			} catch {
-				return false;
-			}
+			const { program, errors } = parseSnippet(text);
+			if (errors.length > 0) return false;
+			return !program.body.every(isBareIdentifier);
 		};
 
 		const checkComment = (comment) => {

@@ -12,7 +12,6 @@ const PALETTE_BLOCK_PATTERN = /palette\s*:\s*\{([\s\S]*?)\},\s*components/;
 const paletteBlock = themeSource.match(PALETTE_BLOCK_PATTERN)?.[1] ?? '';
 const themePaletteColors = new Set(paletteBlock.match(HSL_PATTERN) ?? []);
 
-/** @type {import('eslint').Rule.RuleModule} */
 const noHardcodedThemeColors = {
 	meta: {
 		type: 'suggestion',

@@ -1,0 +1,47 @@
+{
+	"$schema": "./node_modules/oxfmt/configuration_schema.json",
+	"useTabs": true,
+	"tabWidth": 4,
+	"semi": true,
+	"singleQuote": true,
+	"trailingComma": "all",
+	"arrowParens": "always",
+	"printWidth": 75,
+	"bracketSpacing": true,
+	"bracketSameLine": false,
+	"endOfLine": "lf",
+	"sortPackageJson": false,
+	"sortImports": {
+		"ignoreCase": true,
+		"newlinesBetween": false,
+		"customGroups": [
+			{ "groupName": "react", "elementNamePattern": ["react"] }
+		],
+		"groups": [
+			["builtin"],
+			"react",
+			["external", "internal", "unknown"],
+			["parent"],
+			["sibling"],
+			["index"]
+		]
+	},
+	"ignorePatterns": [
+		"node_modules",
+		"dist",
+		"dist-test",
+		"coverage",
+		"build",
+		".cache",
+		".vscode",
+		".idea",
+		"*.log",
+		".DS_Store",
+		"*.yml",
+		"fixtures/indices/armas/malformed/armas.json",
+		"pnpm-lock.yaml",
+		"public/",
+		"playwright-report/",
+		".unlighthouse/"
+	]
+}

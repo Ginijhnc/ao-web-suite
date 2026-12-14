@@ -9,6 +9,6 @@ import { useEffect, type EffectCallback } from 'react';
  * the mount-once pattern.
  */
 export const useMountEffect = (effect: EffectCallback): void => {
-	// eslint-disable-next-line react-hooks/exhaustive-deps
+	// oxlint-disable-next-line react/exhaustive-deps
 	useEffect(effect, []);
 };

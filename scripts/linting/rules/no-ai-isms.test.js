@@ -1,4 +1,4 @@
-import { RuleTester } from 'eslint';
+import { RuleTester } from 'oxlint/plugins-dev';
 import rule from './no-ai-isms.js';
 
 const tester = new RuleTester({
@@ -61,7 +61,7 @@ tester.run('no-ai-isms', rule, {
 					messageId: 'aiIsm',
 					data: { found: '—' },
 					line: 1,
-					column: 9,
+					column: 8,
 				},
 			],
 		},
@@ -73,7 +73,7 @@ tester.run('no-ai-isms', rule, {
 					messageId: 'aiIsm',
 					data: { found: '—' },
 					line: 1,
-					column: 18,
+					column: 17,
 				},
 			],
 		},
@@ -106,7 +106,7 @@ tester.run('no-ai-isms', rule, {
 					messageId: 'aiIsm',
 					data: { found: ';' },
 					line: 1,
-					column: 23,
+					column: 22,
 				},
 			],
 		},
@@ -139,7 +139,7 @@ tester.run('no-ai-isms', rule, {
 					messageId: 'aiIsm',
 					data: { found: ';' },
 					line: 1,
-					column: 24,
+					column: 23,
 				},
 			],
 		},
@@ -151,7 +151,7 @@ tester.run('no-ai-isms', rule, {
 					messageId: 'aiIsm',
 					data: { found: ';' },
 					line: 1,
-					column: 20,
+					column: 19,
 				},
 			],
 		},
@@ -177,7 +177,7 @@ tester.run('no-ai-isms', rule, {
 					messageId: 'aiIsm',
 					data: { found: ';' },
 					line: 2,
-					column: 17,
+					column: 16,
 				},
 			],
 		},
@@ -185,9 +185,9 @@ tester.run('no-ai-isms', rule, {
 		{
 			code: '// a — b; c -- d\nconst x = 1;',
 			errors: [
-				{ messageId: 'aiIsm', data: { found: '—' }, column: 6 },
-				{ messageId: 'aiIsm', data: { found: ';' }, column: 9 },
-				{ messageId: 'aiIsm', data: { found: '--' }, column: 12 },
+				{ messageId: 'aiIsm', data: { found: '—' }, column: 5 },
+				{ messageId: 'aiIsm', data: { found: ';' }, column: 8 },
+				{ messageId: 'aiIsm', data: { found: '--' }, column: 11 },
 			],
 		},
 	],

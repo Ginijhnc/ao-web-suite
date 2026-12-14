@@ -1,4 +1,4 @@
-import { RuleTester } from 'eslint';
+import { RuleTester } from 'oxlint/plugins-dev';
 import rule from './require-use-disclosure-destructuring.js';
 
 const tester = new RuleTester({

@@ -24,15 +24,14 @@ jobs:
               env:
                   EVENT_NAME: ${{ github.event_name }}
               run: |
-                  skip_patterns='^(docs|plans|scripts/eslint|\.claude|\.husky)/
+                  skip_patterns='^(docs|plans|scripts/linting|\.claude|\.husky)/
                   ^(README|AGENTS|CLAUDE)\.md$
                   ^LICENSE$
                   ^vercel\.json$
                   ^\.gitignore$
                   ^\.lintstagedrc\.json$
-                  ^\.prettierrc\.json$
-                  ^\.prettierignore$
-                  ^eslint\.config\.js$
+                  ^\.oxfmtrc\.json$
+                  ^\.oxlintrc\.json$
                   ^vitest\.(config|setup)\.ts$
                   ^\.github/workflows/(ci|audit|pr-size-label)\.yml$
                   ^src/.*\.test\.tsx?$'
