@@ -26,6 +26,7 @@ export type PreloadState =
 	| 'ready';
 
 export type ClickRow = CsvRow & {
+	round: number;
 	scenario: ScenarioName;
 	target: string;
 	reset: number;
@@ -36,11 +37,13 @@ export type ClickRow = CsvRow & {
 };
 
 export type PreloadRow = CsvRow & {
+	round: number;
 	scenario: ScenarioName;
 	reset: number;
 	atlas: string;
 };
 
 export type ProcessMemoryRow = CsvRow & {
+	round: number;
 	point: string;
 };

@@ -3,19 +3,25 @@ import path from 'node:path';
 import { test } from '@playwright/test';
 import { runCalibration } from '../shared/calibration';
 import { closeSession, createLogger } from '../shared/chromeSession';
-import {
-	collectBrowserSpecs,
-	collectHostSpecs,
-	readGitState,
-} from '../shared/specs';
+import type { Logger, SessionEvents } from '../shared/chromeSession';
+import { median, round } from '../shared/node/stats.ts';
+import { collectBrowserSpecs, collectHostSpecs } from '../shared/specs';
 import { writeResults } from './analysis/report';
 import { resolveTargets } from './analysis/targets';
-import { RESULTS_DIR, RUN_TIMEOUT_MS } from './config';
+import type { ResolvedTargets } from './analysis/targets';
+import type {
+	ClickRow,
+	PreloadRow,
+	ProcessMemoryRow,
+} from './benchmark.types';
+import { RESULTS_DIR, ROUNDS, RUN_TIMEOUT_MS } from './config';
 import { resetIndexador, waitForPreload } from './flows/indexadorActions';
 import {
+	range,
 	recordProcessMemory,
 	runClickDuringPreload,
 	runFirstClickAfterPreload,
+	runInSequence,
 	runRepeatClick,
 } from './flows/scenarios';
 import type { BenchState } from './flows/scenarios';
@@ -31,67 +37,101 @@ const formatStamp = (date: Date): string => {
 	return `${day}-${time}`;
 };
 
-type RunInfo = {
-	calibrationMs: number;
-	browserSpecs: ReadonlyArray<string>;
+type RunData = {
+	log: Logger;
+	resolved: ResolvedTargets;
+	clickRows: Array<ClickRow>;
+	preloadRows: Array<PreloadRow>;
+	memoryRows: Array<ProcessMemoryRow>;
+	calibrationsMs: Array<number>;
+	browserSpecs: Array<string>;
+	events: SessionEvents;
 };
 
-const warmUp = async (state: BenchState): Promise<RunInfo> => {
-	const { page, cdp, monitor } = state.session;
+const warmUp = async (state: BenchState): Promise<number> => {
+	const { page, monitor } = state.session;
 	const mark = await resetIndexador(page);
 	await waitForPreload(page, mark, state.preloadedAtlasCount);
 	await monitor.refreshProcesses();
 	const calibrationMs = await runCalibration(page);
-	const browserSpecs = await collectBrowserSpecs(page, cdp);
 	await recordProcessMemory(state, 'start');
-	state.log(`calibration ${calibrationMs} ms`);
-	return { calibrationMs, browserSpecs };
+	state.log(`round ${state.round} calibration ${calibrationMs} ms`);
+	return calibrationMs;
+};
+
+const addEvents = (total: SessionEvents, events: SessionEvents): void => {
+	total.pageErrors += events.pageErrors;
+	total.consoleErrors += events.consoleErrors;
+	total.consoleWarnings += events.consoleWarnings;
+};
+
+const runRound = async (data: RunData, roundNumber: number): Promise<void> => {
+	const { log, resolved } = data;
+	log(`round ${roundNumber} of ${ROUNDS}`);
+	const session = await openSeededSession(log, resolved.graphicsFileCount);
+	const state: BenchState = {
+		round: roundNumber,
+		session,
+		targets: resolved.targets,
+		preloadedAtlasCount: resolved.preloadedAtlases.length,
+		clickRows: data.clickRows,
+		preloadRows: data.preloadRows,
+		memoryRows: data.memoryRows,
+		log,
+	};
+	try {
+		data.calibrationsMs.push(await warmUp(state));
+		if (data.browserSpecs.length === 0) {
+			data.browserSpecs.push(
+				...(await collectBrowserSpecs(session.page, session.cdp)),
+			);
+		}
+		await runFirstClickAfterPreload(state);
+		await runClickDuringPreload(state);
+		await runRepeatClick(state);
+	} finally {
+		addEvents(data.events, session.events);
+		await closeSession(session);
+	}
 };
 
 const runBenchmark = async (): Promise<void> => {
 	const startedAt = new Date();
-	const git = readGitState();
-	const { targets, preloadedAtlases, graphicsFileCount } =
-		resolveTargets();
+	const resolved = resolveTargets();
 	const outDir = path.join(RESULTS_DIR, formatStamp(startedAt));
 	fs.mkdirSync(outDir, { recursive: true });
-	const log = createLogger(path.join(outDir, 'session.log'));
-	const hostSpecsPromise = collectHostSpecs();
-	const session = await openSeededSession(log, graphicsFileCount);
-	const state: BenchState = {
-		session,
-		targets,
-		preloadedAtlasCount: preloadedAtlases.length,
+	const data: RunData = {
+		log: createLogger(path.join(outDir, 'session.log')),
+		resolved,
 		clickRows: [],
 		preloadRows: [],
 		memoryRows: [],
-		log,
+		calibrationsMs: [],
+		browserSpecs: [],
+		events: { pageErrors: 0, consoleErrors: 0, consoleWarnings: 0 },
 	};
-	let info: RunInfo = { calibrationMs: Number.NaN, browserSpecs: [] };
+	const hostSpecsPromise = collectHostSpecs();
 	let complete = false;
 	try {
-		info = await warmUp(state);
-		await runFirstClickAfterPreload(state);
-		await runClickDuringPreload(state);
-		await runRepeatClick(state);
+		await runInSequence(range(ROUNDS), async (index) => {
+			await runRound(data, index + 1);
+		});
 		complete = true;
 	} finally {
 		writeResults({
-			...state,
-			...info,
+			...data,
 			outDir,
-			git,
 			startedAt,
 			durationSeconds: Math.round(
 				(Date.now() - startedAt.getTime()) / 1000,
 			),
 			complete,
+			calibrationMs: round(median(data.calibrationsMs)),
 			hostSpecs: await hostSpecsPromise,
-			preloadedAtlases,
-			events: session.events,
+			targets: resolved.targets,
+			preloadedAtlases: resolved.preloadedAtlases,
 		});
-		await closeSession(session);
-		log(`done, results in ${outDir}`);
+		data.log(`done, results in ${outDir}`);
 	}
 };
 

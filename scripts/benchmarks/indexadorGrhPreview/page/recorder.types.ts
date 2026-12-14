@@ -32,6 +32,7 @@ export type EventTiming = {
 export type PreviewEventKind =
 	| 'preview-mounted'
 	| 'spinner-on'
+	| 'spinner-visible'
 	| 'spinner-off';
 
 export type PreviewEvent = {

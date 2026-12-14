@@ -100,6 +100,11 @@ export const launchSession = async (
 	const page = context.pages()[0] ?? (await context.newPage());
 	const events = watchPage(page, log);
 	const cdp = await context.newCDPSession(page);
+	await cdp.send('Network.clearBrowserCache');
+	await cdp.send('Storage.clearDataForOrigin', {
+		origin: new URL(options.baseUrl).origin,
+		storageTypes: 'service_workers,cache_storage',
+	});
 	await cdp.send('Performance.enable');
 	const monitor = await monitorPromise;
 	return { context, page, cdp, monitor, events };

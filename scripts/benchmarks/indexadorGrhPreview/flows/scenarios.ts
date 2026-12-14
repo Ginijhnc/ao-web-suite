@@ -1,10 +1,3 @@
-import {
-	measureClick,
-	measureClickAtMount,
-	resetIndexador,
-	selectWithoutMeasuring,
-	waitForPreload,
-} from './indexadorActions';
 import type { BenchSession, Logger } from '../../shared/chromeSession';
 import { buildPreloadRows } from '../analysis/clickRow';
 import type {
@@ -14,8 +7,16 @@ import type {
 	ProcessMemoryRow,
 } from '../benchmark.types';
 import { REPEAT_CLICKS_PER_TARGET, RESETS } from '../config';
+import {
+	measureClick,
+	measureClickAtMount,
+	resetIndexador,
+	selectWithoutMeasuring,
+	waitForPreload,
+} from './indexadorActions';
 
 export type BenchState = {
+	round: number;
 	session: BenchSession;
 	targets: ReadonlyArray<BenchTarget>;
 	preloadedAtlasCount: number;
@@ -25,13 +26,13 @@ export type BenchState = {
 	log: Logger;
 };
 
-const range = (length: number): Array<number> => {
+export const range = (length: number): Array<number> => {
 	return Array.from({ length }, (_, index) => {
 		return index;
 	});
 };
 
-const runInSequence = async <T>(
+export const runInSequence = async <T>(
 	items: ReadonlyArray<T>,
 	step: (item: T) => Promise<void>,
 ): Promise<void> => {
@@ -46,17 +47,23 @@ export const recordProcessMemory = async (
 	point: string,
 ): Promise<void> => {
 	const memory = await state.session.monitor.readMemory();
-	state.memoryRows.push({ point, ...memory });
+	state.memoryRows.push({ round: state.round, point, ...memory });
 	state.log(
-		`${point}: renderer ${memory.rendererPrivateMb} MB private, GPU process ${memory.gpuPrivateMb} MB private, ${memory.rendererGpuMemoryMb + memory.gpuGpuMemoryMb} MB GPU memory`,
+		`round ${state.round} ${point}: renderer ${memory.rendererPrivateMb} MB private, GPU process ${memory.gpuPrivateMb} MB private, ${memory.rendererGpuMemoryMb + memory.gpuGpuMemoryMb} MB GPU memory`,
 	);
 };
 
 const addClick = (state: BenchState, row: ClickRow): void => {
 	state.clickRows.push(row);
-	const spinner = row['spinnerShown'] === 1 ? 'shown' : 'not shown';
+	const describeSpinner = (): string => {
+		if (row['spinnerVisible'] === 1) {
+			return 'visible';
+		}
+		return row['spinnerMounted'] === 1 ? 'mounted, not visible' : 'none';
+	};
+	const spinner = describeSpinner();
 	state.log(
-		`${row.scenario} ${row.target}: ${row.totalClickToPixelsMs} ms, textures ${row.preloadStateAtClick} at click, spinner ${spinner}`,
+		`round ${row.round} ${row.scenario} ${row.target}: ${row.totalClickToPixelsMs} ms, textures ${row.preloadStateAtClick} at click, spinner ${spinner}`,
 	);
 };
 
@@ -65,6 +72,7 @@ export const runFirstClickAfterPreload = async (
 ): Promise<void> => {
 	const scenario = 'first-click-after-preload';
 	const { page } = state.session;
+	const { round } = state;
 	await runInSequence(range(RESETS), async (reset) => {
 		const mark = await resetIndexador(page);
 		const snapshot = await waitForPreload(
@@ -73,12 +81,13 @@ export const runFirstClickAfterPreload = async (
 			state.preloadedAtlasCount,
 		);
 		state.preloadRows.push(
-			...buildPreloadRows(snapshot, mark, scenario, reset),
+			...buildPreloadRows(snapshot, mark, { round, scenario, reset }),
 		);
 		await runInSequence(state.targets, async (target) => {
 			addClick(
 				state,
 				await measureClick(state.session, {
+					round,
 					scenario,
 					target,
 					reset,
@@ -96,12 +105,14 @@ export const runClickDuringPreload = async (
 ): Promise<void> => {
 	const scenario = 'click-during-preload';
 	const { page } = state.session;
+	const { round } = state;
 	await runInSequence(range(RESETS), async (reset) => {
 		const target = state.targets[reset % state.targets.length];
 		if (!target) {
 			throw new Error('No targets to click');
 		}
 		const { row, mark } = await measureClickAtMount(state.session, {
+			round,
 			scenario,
 			target,
 			reset,
@@ -115,7 +126,7 @@ export const runClickDuringPreload = async (
 			state.preloadedAtlasCount,
 		);
 		state.preloadRows.push(
-			...buildPreloadRows(snapshot, mark, scenario, reset),
+			...buildPreloadRows(snapshot, mark, { round, scenario, reset }),
 		);
 	});
 	await recordProcessMemory(state, scenario);
@@ -124,6 +135,7 @@ export const runClickDuringPreload = async (
 export const runRepeatClick = async (state: BenchState): Promise<void> => {
 	const scenario = 'repeat-click';
 	const { page } = state.session;
+	const { round } = state;
 	await runInSequence(state.targets, async (target) => {
 		await selectWithoutMeasuring(page, target.listTitle, target);
 		await runInSequence(
@@ -137,6 +149,7 @@ export const runRepeatClick = async (state: BenchState): Promise<void> => {
 				addClick(
 					state,
 					await measureClick(state.session, {
+						round,
 						scenario,
 						target,
 						reset: 0,

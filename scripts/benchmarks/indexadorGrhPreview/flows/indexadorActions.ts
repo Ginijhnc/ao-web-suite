@@ -180,6 +180,7 @@ export const selectWithoutMeasuring = async (
 };
 
 export type MeasuredClick = {
+	round: number;
 	scenario: ScenarioName;
 	target: BenchTarget;
 	reset: number;

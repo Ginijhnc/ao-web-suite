@@ -21,7 +21,7 @@ export default defineConfig({
 		command: 'pnpm build && pnpm preview',
 		url: BASE_URL,
 		cwd: repoRoot,
-		reuseExistingServer: true,
+		reuseExistingServer: false,
 		timeout: 300_000,
 	},
 });

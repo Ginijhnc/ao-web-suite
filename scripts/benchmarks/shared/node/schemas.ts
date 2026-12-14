@@ -9,6 +9,7 @@ export const summaryRowSchema = z.object({
 	target: z.string(),
 	metric: z.string(),
 	kind: metricKindSchema,
+	round: z.string(),
 	n: z.coerce.number(),
 	median: z.coerce.number(),
 	p90: z.coerce.number(),
@@ -20,11 +21,13 @@ export const summaryRowSchema = z.object({
 
 export type SummaryRow = z.infer<typeof summaryRowSchema>;
 
+export const ALL_ROUNDS = 'all';
+
 export const runMetaSchema = z.object({
 	benchmark: z.string().optional(),
 	headlineMetric: z.string().optional(),
 	date: z.string(),
-	dirty: z.boolean(),
+	rounds: z.number(),
 	calibrationMs: z.number().nullable(),
 	durationSeconds: z.number(),
 	pageErrors: z.number(),

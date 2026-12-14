@@ -11,6 +11,7 @@ import type {
 
 export const installRecorder = (): void => {
 	const PREVIEW_SELECTOR = 'section[aria-label="Vista previa"]';
+	const SPINNER_SELECTOR = '[role="progressbar"]';
 	const GRAPHICS_STORE = 'graphics';
 	const textureLoads: Array<TextureLoad> = [];
 	const firstDraws: Array<CanvasFirstDraw> = [];
@@ -19,6 +20,7 @@ export const installRecorder = (): void => {
 	const eventTimings: Array<EventTiming> = [];
 	const previewEvents: Array<PreviewEvent> = [];
 	const drawnCanvases = new WeakSet<HTMLCanvasElement>();
+	const visibleSpinners = new WeakSet<Element>();
 	const pendingFrames = new Set<number>();
 	const originalRaf = window.requestAnimationFrame.bind(window);
 	const originalCaf = window.cancelAnimationFrame.bind(window);
@@ -30,7 +32,7 @@ export const installRecorder = (): void => {
 	let hiddenTotal = 0;
 	let hiddenSince: number | null = null;
 	let previewPresent = false;
-	let spinnerVisible = false;
+	let spinnerMounted = false;
 
 	const onVisibilityChange = (): void => {
 		const now = performance.now();
@@ -251,6 +253,22 @@ export const installRecorder = (): void => {
 		},
 	});
 
+	const recordIfVisible = (spinner: Element): void => {
+		originalRaf(() => {
+			if (visibleSpinners.has(spinner) || !spinner.isConnected) {
+				return;
+			}
+			if (Number(getComputedStyle(spinner).opacity) <= 0) {
+				return;
+			}
+			visibleSpinners.add(spinner);
+			previewEvents.push({
+				kind: 'spinner-visible',
+				at: performance.now(),
+			});
+		});
+	};
+
 	const checkPreview = (): void => {
 		const now = performance.now();
 		const preview = document.querySelector(PREVIEW_SELECTOR);
@@ -258,17 +276,34 @@ export const installRecorder = (): void => {
 			previewEvents.push({ kind: 'preview-mounted', at: now });
 		}
 		previewPresent = preview !== null;
-		const spinner = preview
-			? preview.querySelector('[role="progressbar"]') !== null
-			: false;
-		if (spinner !== spinnerVisible) {
+		const spinners = preview
+			? Array.from(preview.querySelectorAll(SPINNER_SELECTOR))
+			: [];
+		const mounted = spinners.length > 0;
+		if (mounted !== spinnerMounted) {
 			previewEvents.push({
-				kind: spinner ? 'spinner-on' : 'spinner-off',
+				kind: mounted ? 'spinner-on' : 'spinner-off',
 				at: now,
 			});
 		}
-		spinnerVisible = spinner;
+		spinnerMounted = mounted;
+		spinners.forEach(recordIfVisible);
 	};
+
+	document.addEventListener(
+		'animationstart',
+		(event) => {
+			const { target } = event;
+			if (
+				target instanceof Element &&
+				target.matches(SPINNER_SELECTOR) &&
+				target.closest(PREVIEW_SELECTOR)
+			) {
+				recordIfVisible(target);
+			}
+		},
+		{ capture: true },
+	);
 
 	const findList = (title: string): Element | undefined => {
 		return Array.from(

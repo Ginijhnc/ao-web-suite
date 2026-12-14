@@ -42,14 +42,15 @@ jobs:
                         per_page: 300,
                       });
 
-                      // Count changes excluding .json files, fixtures folders and the docs folder
+                      // Count changes excluding .json files, fixtures folders, the docs folder and benchmark results
                       let changedLines = 0;
                       for (const file of prFiles) {
                         const isJsonFile = file.filename.endsWith('.json');
                         const isFixtureFile = file.filename.includes('/fixtures/');
                         const isDocsFile = file.filename.startsWith('docs/');
+                        const isBenchmarkResultFile = /^scripts\/benchmarks\/[^/]+\/results\//.test(file.filename);
 
-                        if (!isJsonFile && !isFixtureFile && !isDocsFile) {
+                        if (!isJsonFile && !isFixtureFile && !isDocsFile && !isBenchmarkResultFile) {
                           changedLines += (file.additions ?? 0) + (file.deletions ?? 0);
                         }
                       }
@@ -182,4 +183,4 @@ jobs:
                         });
                       }
 
-                      core.info(`PR #${issueNumber}: ${changedLines} changed lines of code (excluding JSON files, fixtures and docs) -> ${nextLabelName}`);
+                      core.info(`PR #${issueNumber}: ${changedLines} changed lines of code (excluding JSON files, fixtures, docs and benchmark results) -> ${nextLabelName}`);

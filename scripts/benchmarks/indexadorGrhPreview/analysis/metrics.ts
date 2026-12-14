@@ -5,6 +5,7 @@ export const NOISY_METRICS = [
 	'commitMs',
 	'waitedOnDecodeMs',
 	'texturesReadyMs',
+	'spinnerMountedMs',
 	'spinnerVisibleMs',
 	'revealWaitMs',
 	'firstDrawCostMs',
@@ -31,7 +32,8 @@ export const NOISY_METRICS = [
 ] as const;
 
 export const EXACT_METRICS = [
-	'spinnerShown',
+	'spinnerMounted',
+	'spinnerVisible',
 	'reactCommits',
 	'idbReads',
 	'idbBytes',

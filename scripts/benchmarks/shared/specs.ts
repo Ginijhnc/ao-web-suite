@@ -1,4 +1,4 @@
-import { execFile, execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import type { CDPSession, Page } from '@playwright/test';
 
@@ -53,18 +53,4 @@ export const collectBrowserSpecs = async (
 		`viewport: ${pageInfo.viewport}, device pixel ratio ${pageInfo.devicePixelRatio}`,
 		`logical cores seen by the page: ${pageInfo.cores}`,
 	];
-};
-
-export type GitState = {
-	dirty: boolean;
-};
-
-const runGit = (args: ReadonlyArray<string>): string => {
-	return execFileSync('git', args, { encoding: 'utf8' }).trim();
-};
-
-export const readGitState = (): GitState => {
-	return {
-		dirty: runGit(['status', '--porcelain']) !== '',
-	};
 };

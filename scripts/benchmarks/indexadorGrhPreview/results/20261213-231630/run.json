@@ -1,0 +1,11 @@
+{
+  "benchmark": "Indexador Grh preview",
+  "headlineMetric": "totalClickToPixelsMs",
+  "date": "2026-12-14T02:16:30.916Z",
+  "rounds": 3,
+  "calibrationMs": 55.4,
+  "durationSeconds": 164,
+  "pageErrors": 0,
+  "consoleErrors": 0,
+  "consoleWarnings": 6
+}

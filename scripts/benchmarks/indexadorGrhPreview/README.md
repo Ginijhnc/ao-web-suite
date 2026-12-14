@@ -5,18 +5,25 @@ click on a Grh, and records why: where the time goes, what the click
 read and decoded, and what it cost in CPU and memory.
 
 Runs on Windows with the installed Google Chrome, headed. Takes about
-1 minute when the preview server is already running. The first run
-also uploads the assets, which adds a few seconds.
+3 to 3.5 minutes, including the build. The first run also uploads the
+assets, which adds a few seconds.
+
+Every run measures the scenarios 3 times, in 3 **rounds**. Each round
+opens a fresh Chrome on the same profile, so the rounds are as
+independent as separate runs. All 3 rounds land in one results folder,
+and the spread between them is what tells a real change from noise.
 
 ## Running it
 
 ```bash
-pnpm build && pnpm preview        # in another terminal, leave it running
 pnpm bench:indexador:grh-preview
 ```
 
-If nothing answers on `http://localhost:4173`, the benchmark builds and
-starts the preview itself, which adds 30 to 60 seconds.
+Every run builds the app and starts its own preview on
+`http://localhost:4173`, so it always measures the code on disk. If
+something is already running on that port (a `pnpm preview` you
+started, or one left over from a previous run), the benchmark refuses
+to start. Stop it and run again.
 
 Keep the Chrome window visible while it runs. Chrome stops painting
 hidden windows, so clicks measured while it was minimized are marked
@@ -24,22 +31,19 @@ invalid and left out of the summary.
 
 ### Baseline
 
-1. Commit or stash your changes, so the run is not marked as dirty.
-2. Run the benchmark 3 times. The 3 folders together are the baseline.
-
-Three runs show how far apart two runs of the same code land on this
-PC. `compare.ts` uses that spread to tell a real change from noise.
+Run the benchmark once on the code you want to compare against. Its
+folder is the baseline.
 
 ### Comparing
 
 ```bash
-node scripts/benchmarks/shared/node/compare.ts <baseline run>... <candidate run>
+node scripts/benchmarks/shared/node/compare.ts <baseline run> <candidate run>
 ```
 
-Every folder but the last is a baseline run. For timings, a change
-counts only when it is larger than the noise: the spread of the
-baseline medians or twice their typical MAD, whichever is larger.
-Counts (spinner shown, IDB reads, decodes, React commits...) are the
+For timings, a change counts only when it is larger than the noise:
+the biggest spread between round medians in either run, or twice the
+typical MAD, whichever is larger. Counts (spinner mounted, IDB reads,
+decodes, React commits...) are the
 same on any PC, so any change in them is reported. If the calibration
 scores differ by more than 10%, the PC was not in the same state and
 the timings are not comparable.
@@ -49,7 +53,7 @@ the timings are not comparable.
 | Path | Runs in | Contents |
 |---|---|---|
 | `grhPreview.bench.ts` | Playwright | entry point: runs the scenarios and writes the results |
-| `config.ts` | Playwright | paths, viewport, resets, repeats and timeouts |
+| `config.ts` | Playwright | paths, viewport, rounds, resets, repeats and timeouts |
 | `page/` | the browser | the recorder. Playwright serializes it into the page, so it cannot import anything. |
 | `flows/` | Playwright | seeding the profile, page actions and the scenarios |
 | `analysis/` | Playwright | targets, one row per click, metric lists and the report |
@@ -108,7 +112,8 @@ preview goes through:
 | `CanvasRenderingContext2D.prototype.drawImage` | the first draw of each canvas and its cost, total draw calls                |
 | `requestAnimationFrame`                        | callbacks still pending, to catch animation loops that outlive their canvas |
 | `__REACT_DEVTOOLS_GLOBAL_HOOK__`               | React commits                                                               |
-| `MutationObserver` on the document             | when the spinner shows and hides, when the page mounts, the in-page click   |
+| `MutationObserver` on the document             | when the spinner is added and removed, when the page mounts, the in-page click |
+| `animationstart` and computed opacity          | when the spinner actually becomes visible, since it fades in after a delay  |
 | Long Animation Frames                          | long frames and the script behind the worst one                             |
 | Event Timing                                   | the click's duration, when it is over 16 ms                                 |
 
@@ -127,13 +132,13 @@ Each run writes to `results/<date>-<time>/`.
 
 | File                 | Contents                                                                                      |
 | -------------------- | --------------------------------------------------------------------------------------------- |
-| `summary.md`         | the tables to read first                                                                      |
-| `summary.csv`        | median, p90, min, max, MAD and mean per scenario, target and metric. `compare.ts` reads this. |
-| `clicks.csv`         | one row per click with every metric                                                           |
-| `preload.csv`        | one row per atlas and reset                                                                   |
-| `process-memory.csv` | renderer and GPU process memory after each scenario                                           |
+| `summary.md`         | the tables to read first, all rounds together, with the round medians next to the render time |
+| `summary.csv`        | median, p90, min, max, MAD and mean per scenario, target and metric, for all rounds together (`round` is `all`) and for each round. `compare.ts` reads this. |
+| `clicks.csv`         | one row per click with every metric and its round                                             |
+| `preload.csv`        | one row per atlas, reset and round                                                            |
+| `process-memory.csv` | renderer and GPU process memory at the start of each round and after each scenario            |
 | `specs.txt`          | the PC, Chrome and the settings                                                               |
-| `run.json`           | calibration score, duration, error counts                                                     |
+| `run.json`           | rounds, calibration score (median of the rounds), duration, error counts                      |
 | `session.log`        | progress, page errors and console messages                                                    |
 
 ### Columns in clicks.csv
@@ -142,6 +147,7 @@ Times are in ms after the click unless they say otherwise.
 
 | Column                                                                                 | Meaning                                                                                                           |
 | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `round`                                                                                | which of the 3 rounds the click belongs to                                                                        |
 | `totalClickToPixelsMs`                                                                 | click until the frame after the last canvas drew. The headline number.                                            |
 | `preloadStateAtClick`                                                                  | state of the target's atlases at the click: `not-started`, `reading`, `decoding` or `ready`                       |
 | `inputDelayMs`                                                                         | click event time until the first handler ran                                                                      |
@@ -152,8 +158,10 @@ Times are in ms after the click unless they say otherwise.
 | `revealWaitMs`                                                                         | textures ready until the canvas mounted. This is the time React waits before swapping the spinner for the canvas. |
 | `firstDrawCostMs`                                                                      | time inside the first `drawImage` of each canvas, summed                                                          |
 | `drawToPaintMs`                                                                        | last first draw until the next frame                                                                              |
-| `spinnerShown`                                                                         | 1 if the spinner was painted                                                                                      |
-| `spinnerVisibleMs`                                                                     | how long it stayed                                                                                                |
+| `spinnerMounted`                                                                       | 1 if the spinner was added to the page, visible or not: the app was in its loading state                          |
+| `spinnerMountedMs`                                                                     | how long the spinner stayed in the page                                                                           |
+| `spinnerVisible`                                                                       | 1 if the spinner actually became visible. It fades in after a delay, so short waits never show it.                |
+| `spinnerVisibleMs`                                                                     | how long it was visible                                                                                           |
 | `eventDurationMs`                                                                      | Event Timing duration of the click, empty when under 16 ms                                                        |
 | `reactCommits`                                                                         | React commits between the click and the paint                                                                     |
 | `idbReads`, `idbBytes`                                                                 | IDB reads the click started                                                                                       |

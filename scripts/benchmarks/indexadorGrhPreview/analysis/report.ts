@@ -3,13 +3,13 @@ import path from 'node:path';
 import type { SessionEvents } from '../../shared/chromeSession';
 import { toCsv } from '../../shared/node/csv.ts';
 import type { CsvRow, CsvValue } from '../../shared/node/csv.ts';
+import { ALL_ROUNDS } from '../../shared/node/schemas.ts';
 import type {
 	MetricKind,
 	RunMeta,
 	SummaryRow,
 } from '../../shared/node/schemas.ts';
 import { summarize } from '../../shared/node/stats.ts';
-import type { GitState } from '../../shared/specs';
 import type {
 	BenchTarget,
 	ClickRow,
@@ -20,6 +20,7 @@ import {
 	BENCHMARK_NAME,
 	REPEAT_CLICKS_PER_TARGET,
 	RESETS,
+	ROUNDS,
 } from '../config';
 import {
 	EXACT_METRICS,
@@ -30,11 +31,11 @@ import {
 
 export type RunResults = {
 	outDir: string;
-	git: GitState;
 	startedAt: Date;
 	durationSeconds: number;
 	complete: boolean;
 	calibrationMs: number;
+	calibrationsMs: ReadonlyArray<number>;
 	hostSpecs: string;
 	browserSpecs: ReadonlyArray<string>;
 	targets: ReadonlyArray<BenchTarget>;
@@ -84,9 +85,20 @@ const numbersOf = (
 		});
 };
 
+const ROUND_LABELS = Array.from({ length: ROUNDS }, (_, index) => {
+	return String(index + 1);
+});
+
+const PRELOAD_SPECS: ReadonlyArray<MetricSpec> = PRELOAD_METRICS.map(
+	(metric) => {
+		return { metric, kind: 'noisy' as const };
+	},
+);
+
+type GroupPosition = Pick<SummaryRow, 'round' | 'scenario' | 'target'>;
+
 const summarizeGroup = (
-	scenario: string,
-	target: string,
+	position: GroupPosition,
 	rows: ReadonlyArray<CsvRow>,
 	specs: ReadonlyArray<MetricSpec>,
 ): Array<SummaryRow> => {
@@ -95,35 +107,68 @@ const summarizeGroup = (
 		if (values.length === 0) {
 			return [];
 		}
-		return [{ scenario, target, metric, kind, ...summarize(values) }];
+		return [{ ...position, metric, kind, ...summarize(values) }];
 	});
 };
 
-const buildSummaryRows = (results: RunResults): Array<SummaryRow> => {
-	const validClicks = results.clickRows.filter((row) => {
-		return !row.invalid;
-	});
-	const clickGroups = groupBy(validClicks, (row) => {
+const summarizeRound = (
+	round: string,
+	clickRows: ReadonlyArray<ClickRow>,
+	preloadRows: ReadonlyArray<PreloadRow>,
+): Array<SummaryRow> => {
+	const clickGroups = groupBy(clickRows, (row) => {
 		return `${row.scenario}|${row.target}`;
 	});
 	const preloadGroups = groupBy(
-		results.preloadRows.filter((row) => {
+		preloadRows.filter((row) => {
 			return row.scenario === 'first-click-after-preload';
 		}),
 		(row) => {
 			return row.atlas;
 		},
 	);
-	const preloadSpecs = PRELOAD_METRICS.map((metric) => {
-		return { metric, kind: 'noisy' as const };
-	});
 	return [
 		...[...clickGroups].flatMap(([key, rows]) => {
 			const [scenario = '', target = ''] = key.split('|');
-			return summarizeGroup(scenario, target, rows, CLICK_METRICS);
+			return summarizeGroup(
+				{ round, scenario, target },
+				rows,
+				CLICK_METRICS,
+			);
 		}),
 		...[...preloadGroups].flatMap(([atlas, rows]) => {
-			return summarizeGroup('preload', atlas, rows, preloadSpecs);
+			return summarizeGroup(
+				{ round, scenario: 'preload', target: atlas },
+				rows,
+				PRELOAD_SPECS,
+			);
+		}),
+	];
+};
+
+const buildSummaryRows = (results: RunResults): Array<SummaryRow> => {
+	const validClicks = results.clickRows.filter((row) => {
+		return !row.invalid;
+	});
+	const roundNumbers = [
+		...new Set(
+			validClicks.map((row) => {
+				return row.round;
+			}),
+		),
+	];
+	return [
+		...summarizeRound(ALL_ROUNDS, validClicks, results.preloadRows),
+		...roundNumbers.flatMap((roundNumber) => {
+			return summarizeRound(
+				String(roundNumber),
+				validClicks.filter((row) => {
+					return row.round === roundNumber;
+				}),
+				results.preloadRows.filter((row) => {
+					return row.round === roundNumber;
+				}),
+			);
 		}),
 	];
 };
@@ -160,15 +205,19 @@ const table = (
 const makeLookup = (summaryRows: ReadonlyArray<SummaryRow>) => {
 	const byKey = new Map(
 		summaryRows.map((row) => {
-			return [`${row.scenario}|${row.target}|${row.metric}`, row];
+			return [
+				`${row.round}|${row.scenario}|${row.target}|${row.metric}`,
+				row,
+			];
 		}),
 	);
 	return (
 		scenario: string,
 		target: string,
 		metric: string,
+		round: string = ALL_ROUNDS,
 	): SummaryRow | undefined => {
-		return byKey.get(`${scenario}|${target}|${metric}`);
+		return byKey.get(`${round}|${scenario}|${target}|${metric}`);
 	};
 };
 
@@ -178,7 +227,7 @@ const groupKeys = (
 	const keys = new Set(
 		summaryRows
 			.filter((row) => {
-				return row.scenario !== 'preload';
+				return row.round === ALL_ROUNDS && row.scenario !== 'preload';
 			})
 			.map((row) => {
 				return `${row.scenario}|${row.target}`;
@@ -232,9 +281,16 @@ const renderTimeSection = (
 				'Min',
 				'Max',
 				'MAD',
+				'Round medians',
 			],
 			groupKeys(summaryRows).map(([scenario, target]) => {
 				const row = lookup(scenario, target, HEADLINE_METRIC);
+				const roundMedians = ROUND_LABELS.map((roundLabel) => {
+					return formatCell(
+						lookup(scenario, target, HEADLINE_METRIC, roundLabel)
+							?.median,
+					);
+				}).join(' / ');
 				return [
 					scenario,
 					target,
@@ -244,6 +300,7 @@ const renderTimeSection = (
 					row?.min,
 					row?.max,
 					row?.mad,
+					roundMedians,
 				];
 			}),
 		),
@@ -256,7 +313,7 @@ const breakdownSection = (
 	return [
 		'## Where the time goes (medians, ms after the click)',
 		'',
-		'Commit and textures ready are points in time. The others are durations.',
+		'Commit and textures ready are points in time. The others are durations. Spinner mounted is how long the app was in its loading state. Spinner visible is how long you could actually see the spinner, since it fades in after a delay.',
 		'',
 		...medianTable(summaryRows, [
 			['Input delay', 'inputDelayMs'],
@@ -267,6 +324,7 @@ const breakdownSection = (
 			['Reveal wait', 'revealWaitMs'],
 			['First draw cost', 'firstDrawCostMs'],
 			['Draw to paint', 'drawToPaintMs'],
+			['Spinner mounted', 'spinnerMountedMs'],
 			['Spinner visible', 'spinnerVisibleMs'],
 			['Total', 'totalClickToPixelsMs'],
 		]),
@@ -280,7 +338,8 @@ const countsSection = (
 		'## Counts (medians, the same on any PC)',
 		'',
 		...medianTable(summaryRows, [
-			['Spinner shown', 'spinnerShown'],
+			['Spinner mounted', 'spinnerMounted'],
+			['Spinner visible', 'spinnerVisible'],
 			['React commits', 'reactCommits'],
 			['IDB reads', 'idbReads'],
 			['IDB bytes', 'idbBytes'],
@@ -406,6 +465,7 @@ const memorySection = (
 		'',
 		...table(
 			[
+				'Round',
 				'Point',
 				'Renderer working set',
 				'Renderer private',
@@ -416,6 +476,7 @@ const memorySection = (
 			],
 			memoryRows.map((row) => {
 				return [
+					row.round,
 					row.point,
 					...columns.map((column) => {
 						return csvCell(row[column]);
@@ -457,11 +518,12 @@ const buildSummaryMarkdown = (
 	results: RunResults,
 	summaryRows: ReadonlyArray<SummaryRow>,
 ): string => {
-	const dirty = results.git.dirty ? ' (uncommitted changes)' : '';
 	return [
 		`# ${BENCHMARK_NAME} benchmark`,
 		'',
-		`${results.startedAt.toISOString()}${dirty}. Took ${results.durationSeconds}s. Calibration ${results.calibrationMs} ms. See specs.txt for the PC.`,
+		`${results.startedAt.toISOString()}. ${ROUNDS} rounds, took ${results.durationSeconds}s. Calibration ${results.calibrationMs} ms. See specs.txt for the PC.`,
+		'',
+		'Every table shows all rounds together. The round medians show how much the rounds differed.',
 		'',
 		...warningsSection(results),
 		...renderTimeSection(summaryRows),
@@ -481,8 +543,7 @@ const describeTarget = (target: BenchTarget): string => {
 const buildSpecs = (results: RunResults): string => {
 	return [
 		`date: ${results.startedAt.toISOString()}`,
-		`uncommitted changes: ${results.git.dirty ? 'yes' : 'no'}`,
-		`calibration: ${results.calibrationMs} ms`,
+		`calibration: ${results.calibrationMs} ms (rounds: ${results.calibrationsMs.join(', ')} ms)`,
 		'',
 		'== Host',
 		results.hostSpecs,
@@ -494,6 +555,7 @@ const buildSpecs = (results: RunResults): string => {
 		`node: ${process.version}`,
 		'',
 		'== Settings',
+		`rounds: ${ROUNDS}`,
 		`resets per scenario: ${RESETS}`,
 		`repeat clicks per target: ${REPEAT_CLICKS_PER_TARGET}`,
 		`preloaded atlases: ${results.preloadedAtlases.join(', ')}`,
@@ -507,7 +569,7 @@ const buildMeta = (results: RunResults): RunMeta => {
 		benchmark: BENCHMARK_NAME,
 		headlineMetric: HEADLINE_METRIC,
 		date: results.startedAt.toISOString(),
-		dirty: results.git.dirty,
+		rounds: ROUNDS,
 		calibrationMs: Number.isNaN(results.calibrationMs)
 			? null
 			: results.calibrationMs,

@@ -1,19 +1,23 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseSimpleCsv } from './csv.ts';
-import { runMetaSchema, summaryRowSchema } from './schemas.ts';
+import { ALL_ROUNDS, runMetaSchema, summaryRowSchema } from './schemas.ts';
 import type { SummaryRow } from './schemas.ts';
 import { median, round } from './stats.ts';
 
 const CALIBRATION_TOLERANCE = 0.1;
 
+type MetricRows = {
+	all: SummaryRow;
+	rounds: Array<SummaryRow>;
+};
+
 type RunSummary = {
 	dir: string;
 	benchmark: string | undefined;
 	headlineMetric: string | undefined;
-	dirty: boolean;
 	calibrationMs: number | null;
-	rows: Map<string, SummaryRow>;
+	metrics: Map<string, MetricRows>;
 };
 
 type Comparison = SummaryRow & {
@@ -25,6 +29,32 @@ type Comparison = SummaryRow & {
 
 const keyOf = (row: SummaryRow): string => {
 	return `${row.scenario}|${row.target}|${row.metric}`;
+};
+
+const groupByMetric = (
+	rows: ReadonlyArray<SummaryRow>,
+): Map<string, MetricRows> => {
+	const rounds = rows.filter((row) => {
+		return row.round !== ALL_ROUNDS;
+	});
+	return new Map(
+		rows
+			.filter((row) => {
+				return row.round === ALL_ROUNDS;
+			})
+			.map((all) => {
+				const key = keyOf(all);
+				return [
+					key,
+					{
+						all,
+						rounds: rounds.filter((row) => {
+							return keyOf(row) === key;
+						}),
+					},
+				];
+			}),
+	);
 };
 
 const readRun = (dir: string): RunSummary => {
@@ -47,13 +77,8 @@ const readRun = (dir: string): RunSummary => {
 		dir,
 		benchmark: meta.data.benchmark,
 		headlineMetric: meta.data.headlineMetric,
-		dirty: meta.data.dirty,
 		calibrationMs: meta.data.calibrationMs,
-		rows: new Map(
-			rows.map((row) => {
-				return [keyOf(row), row];
-			}),
-		),
+		metrics: groupByMetric(rows),
 	};
 };
 
@@ -64,33 +89,56 @@ const describeNoisyChange = (delta: number, noise: number): string => {
 	return delta < 0 ? 'lower' : 'higher';
 };
 
-const compareRow = (
-	candidate: SummaryRow,
-	baselineRows: ReadonlyArray<SummaryRow>,
-): Comparison => {
-	const medians = baselineRows.map((row) => {
+const spreadOf = (rows: ReadonlyArray<SummaryRow>): number => {
+	if (rows.length < 2) {
+		return 0;
+	}
+	const medians = rows.map((row) => {
 		return row.median;
 	});
-	const baseline = median(medians);
-	const delta = round(candidate.median - baseline);
-	if (candidate.kind === 'exact') {
+	return Math.max(...medians) - Math.min(...medians);
+};
+
+const compareMetric = (
+	candidate: MetricRows,
+	baselines: ReadonlyArray<MetricRows>,
+): Comparison => {
+	const baseline = round(
+		median(
+			baselines.map((metric) => {
+				return metric.all.median;
+			}),
+		),
+	);
+	const delta = round(candidate.all.median - baseline);
+	if (candidate.all.kind === 'exact') {
 		return {
-			...candidate,
+			...candidate.all,
 			baseline,
 			delta,
 			noise: null,
 			verdict: delta === 0 ? 'same' : 'changed',
 		};
 	}
-	const spread = Math.max(...medians) - Math.min(...medians);
-	const typicalMad = median(
-		baselineRows.map((row) => {
-			return row.mad;
+	const measured = [candidate, ...baselines];
+	const roundSpreads = measured.map((metric) => {
+		return spreadOf(metric.rounds);
+	});
+	const runSpread = spreadOf(
+		baselines.map((metric) => {
+			return metric.all;
 		}),
 	);
-	const noise = round(Math.max(spread, 2 * typicalMad));
+	const typicalMad = median(
+		measured.map((metric) => {
+			return metric.all.mad;
+		}),
+	);
+	const noise = round(
+		Math.max(...roundSpreads, runSpread, 2 * typicalMad),
+	);
 	return {
-		...candidate,
+		...candidate.all,
 		baseline,
 		delta,
 		noise,
@@ -102,13 +150,13 @@ const compareRuns = (
 	baselines: ReadonlyArray<RunSummary>,
 	candidate: RunSummary,
 ): Array<Comparison> => {
-	return [...candidate.rows].flatMap(([key, row]) => {
-		const baselineRows = baselines.flatMap((run) => {
-			const match = run.rows.get(key);
+	return [...candidate.metrics].flatMap(([key, metric]) => {
+		const baselineMetrics = baselines.flatMap((run) => {
+			const match = run.metrics.get(key);
 			return match ? [match] : [];
 		});
-		return baselineRows.length > 0
-			? [compareRow(row, baselineRows)]
+		return baselineMetrics.length > 0
+			? [compareMetric(metric, baselineMetrics)]
 			: [];
 	});
 };
@@ -213,8 +261,7 @@ const changesSection = (
 };
 
 const describeRun = (run: RunSummary): string => {
-	const dirty = run.dirty ? ' (uncommitted changes)' : '';
-	return `${path.basename(run.dir)}${dirty}`;
+	return path.basename(run.dir);
 };
 
 const main = (): void => {
@@ -224,7 +271,7 @@ const main = (): void => {
 	const candidateDir = dirs[dirs.length - 1];
 	if (dirs.length < 2 || candidateDir === undefined) {
 		process.stdout.write(
-			'Usage: node scripts/benchmarks/shared/node/compare.ts <baseline run>... <candidate run>\n',
+			'Usage: node scripts/benchmarks/shared/node/compare.ts <baseline run> <candidate run>\n',
 		);
 		process.exitCode = 1;
 		return;

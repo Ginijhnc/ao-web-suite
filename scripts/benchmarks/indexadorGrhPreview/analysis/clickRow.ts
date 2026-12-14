@@ -14,6 +14,8 @@ import type {
 import type {
 	ArmedClick,
 	LongFrame,
+	PreviewEvent,
+	PreviewEventKind,
 	RecorderSnapshot,
 	TextureLoad,
 } from '../page/recorder.types';
@@ -21,6 +23,7 @@ import type {
 const MB = 1024 * 1024;
 
 export type ClickInput = {
+	round: number;
 	scenario: ScenarioName;
 	target: BenchTarget;
 	reset: number;
@@ -109,21 +112,43 @@ const getPreloadState = (
 	return 'ready';
 };
 
+type SpinnerTimes = {
+	mounted: boolean;
+	mountedMs: number;
+	visible: boolean;
+	visibleMs: number;
+};
+
+const findPreviewEvent = (
+	snapshot: RecorderSnapshot,
+	kind: PreviewEventKind,
+	from: number,
+): PreviewEvent | undefined => {
+	return snapshot.previewEvents.find((event) => {
+		return event.kind === kind && event.at >= from;
+	});
+};
+
 const readSpinner = (
 	snapshot: RecorderSnapshot,
 	t0: number,
 	paintAt: number,
-): { shown: boolean; visibleMs: number } => {
-	const on = snapshot.previewEvents.find((event) => {
-		return event.kind === 'spinner-on' && event.at >= t0;
-	});
+): SpinnerTimes => {
+	const on = findPreviewEvent(snapshot, 'spinner-on', t0);
 	if (!on) {
-		return { shown: false, visibleMs: 0 };
+		return { mounted: false, mountedMs: 0, visible: false, visibleMs: 0 };
 	}
-	const off = snapshot.previewEvents.find((event) => {
-		return event.kind === 'spinner-off' && event.at >= on.at;
-	});
-	return { shown: true, visibleMs: (off?.at ?? paintAt) - on.at };
+	const offAt =
+		findPreviewEvent(snapshot, 'spinner-off', on.at)?.at ?? paintAt;
+	const visible = findPreviewEvent(snapshot, 'spinner-visible', on.at);
+	const visibleAt =
+		visible !== undefined && visible.at <= offAt ? visible.at : null;
+	return {
+		mounted: true,
+		mountedMs: offAt - on.at,
+		visible: visibleAt !== null,
+		visibleMs: visibleAt === null ? 0 : offAt - visibleAt,
+	};
 };
 
 const buildTimingFields = (input: ClickInput, times: ClickTimes) => {
@@ -171,7 +196,9 @@ const buildTimingFields = (input: ClickInput, times: ClickTimes) => {
 		commitMs: round(commitAt - t0),
 		waitedOnDecodeMs: round(maxOf(decodeEnds, t0) - t0),
 		texturesReadyMs: round(Math.max(commitAt, texturesReadyAt) - t0),
-		spinnerShown: spinner.shown ? 1 : 0,
+		spinnerMounted: spinner.mounted ? 1 : 0,
+		spinnerMountedMs: round(spinner.mountedMs),
+		spinnerVisible: spinner.visible ? 1 : 0,
 		spinnerVisibleMs: round(spinner.visibleMs),
 		revealWaitMs: round(
 			Math.max(0, mountAt - Math.max(commitAt, texturesReadyAt)),
@@ -297,6 +324,7 @@ const buildMemoryFields = (input: ClickInput) => {
 export const buildClickRow = (input: ClickInput): ClickRow => {
 	const times = readClickTimes(input.after.click);
 	return {
+		round: input.round,
 		scenario: input.scenario,
 		target: input.target.name,
 		reset: input.reset,
@@ -312,8 +340,7 @@ export const buildClickRow = (input: ClickInput): ClickRow => {
 export const buildPreloadRows = (
 	snapshot: RecorderSnapshot,
 	mark: number,
-	scenario: ScenarioName,
-	reset: number,
+	position: Pick<PreloadRow, 'round' | 'scenario' | 'reset'>,
 ): Array<PreloadRow> => {
 	const mountedAt =
 		snapshot.previewEvents.find((event) => {
@@ -328,8 +355,7 @@ export const buildPreloadRows = (
 			const decodeStart = load.decodeStart ?? idbEnd;
 			const decodeEnd = load.decodeEnd ?? decodeStart;
 			return {
-				scenario,
-				reset,
+				...position,
 				atlas: load.atlas,
 				failed: load.failed,
 				fileMb: round(load.bytes / MB),

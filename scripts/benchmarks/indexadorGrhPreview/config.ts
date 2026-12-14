@@ -22,6 +22,8 @@ export const BENCHMARK_NAME = 'Indexador Grh preview';
 
 export const VIEWPORT = { width: 1600, height: 900 } as const;
 
+export const ROUNDS = 3;
+
 export const RESETS = 10;
 
 export const REPEAT_CLICKS_PER_TARGET = 10;
