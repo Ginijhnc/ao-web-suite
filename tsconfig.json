@@ -47,7 +47,8 @@
 		"vitest.setup.ts",
 		"tests/**/*",
 		"e2e/**/*",
-		"fixtures/**/*"
+		"fixtures/**/*",
+		"scripts/benchmarks/**/*"
 	],
 	"references": [{ "path": "./tsconfig.node.json" }]
 }

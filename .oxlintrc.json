@@ -26,7 +26,8 @@
 		"playwright.config.ts",
 		"public/",
 		"playwright-report/",
-		".unlighthouse/"
+		".unlighthouse/",
+		"scripts/benchmarks/"
 	],
 	"rules": {
 		"constructor-super": "error",

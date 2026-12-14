@@ -22,6 +22,7 @@
 		"test:coverage": "vitest --coverage",
 		"test:e2e": "playwright test",
 		"test:e2e:debug": "playwright test --debug",
+		"bench:indexador:grh-preview": "playwright test -c scripts/benchmarks/indexadorGrhPreview/playwright.config.ts",
 		"prepare": "husky"
 	},
 	"dependencies": {
