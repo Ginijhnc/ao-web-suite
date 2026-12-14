@@ -1,0 +1,5 @@
+point,rendererWorkingSetMb,rendererPrivateMb,rendererGpuMemoryMb,gpuWorkingSetMb,gpuPrivateMb,gpuGpuMemoryMb
+start,417.05,273.26,0,280.23,215.24,165.6
+first-click-after-preload,517.08,298.88,0,693.44,563.67,451.62
+click-during-preload,510.87,292.55,0,713.81,583.84,480.59
+repeat-click,522.52,303.63,0,532.21,401.66,336.11

@@ -42,6 +42,7 @@
 		"pnpm-lock.yaml",
 		"public/",
 		"playwright-report/",
-		".unlighthouse/"
+		".unlighthouse/",
+		"scripts/benchmarks/"
 	]
 }

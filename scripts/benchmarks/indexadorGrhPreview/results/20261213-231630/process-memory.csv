@@ -1,0 +1,13 @@
+round,point,rendererWorkingSetMb,rendererPrivateMb,rendererGpuMemoryMb,gpuWorkingSetMb,gpuPrivateMb,gpuGpuMemoryMb
+1,start,426.89,290.88,0,283.94,219.4,168.48
+1,first-click-after-preload,643.86,433.35,0,668.67,539.3,449.8
+1,click-during-preload,801,590.36,0,728.2,598.39,479.72
+1,repeat-click,527.31,316.11,0,534.42,404.1,338.03
+2,start,417.62,277.05,0,280.11,215.78,164.4
+2,first-click-after-preload,538.01,321.36,0,666.41,537.28,449.83
+2,click-during-preload,511.07,294.52,0,726.77,597.54,478.39
+2,repeat-click,526.6,310.77,0,534.54,404.61,336.03
+3,start,413.27,269.73,0,275.91,211.82,164.43
+3,first-click-after-preload,635.41,416.07,0,720.84,592.15,450.08
+3,click-during-preload,791.1,571.7,0,782.17,653.35,481.04
+3,repeat-click,515.66,295.64,0,528.84,399.14,336.59
