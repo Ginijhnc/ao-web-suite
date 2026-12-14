@@ -82,7 +82,7 @@ export const SIDEBAR_INTERNAL_LINKS: ReadonlyArray<SidebarInternalLink> = [
 export const SIDEBAR_EXTERNAL_LINKS: ReadonlyArray<SidebarExternalLink> = [
 	{
 		label: 'Código',
-		href: 'https://github.com',
+		href: 'https://github.com/Ginijhnc/ao-web-suite',
 		icon: CodeIcon,
 	},
 ];
