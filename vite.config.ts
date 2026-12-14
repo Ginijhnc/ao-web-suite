@@ -1,29 +1,24 @@
 import path from 'path';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, normalizePath } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { deferCssPlugin } from './vite-plugin-defer-css.js';
 
 export default defineConfig({
 	plugins: [
 		react({
-			babel: {
-				plugins: [
-					[
-						'babel-plugin-react-compiler',
-						{
-							target: '19',
-							sources: [
-								path.resolve(import.meta.dirname, 'src'),
-							],
-							environment: {
-								enableResetCacheOnSourceFileChanges: true,
-							},
-						},
-					],
+			compiler: {
+				target: '19',
+				sources: [
+					normalizePath(
+						path.resolve(import.meta.dirname, 'src'),
+					),
 				],
+				environment: {
+					enableResetCacheOnSourceFileChanges: true,
+				},
 			},
-		} as never),
+		}),
 		deferCssPlugin(),
 		VitePWA({
 			registerType: 'autoUpdate',
