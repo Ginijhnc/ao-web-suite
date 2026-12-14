@@ -13,7 +13,10 @@ import { useIndice } from '@Stores/indicesStore';
 import theme from '@Theme/theme';
 import type { GraphicFileName } from '@Types/database';
 import { log } from '@Utils/logger';
-import { loadSpriteTextures } from '@Utils/textureCache';
+import {
+	getDecodedSpriteTextures,
+	loadSpriteTextures,
+} from '@Utils/textureCache';
 import {
 	canvasStyle,
 	cellStyle,
@@ -24,6 +27,7 @@ import type {
 	GrhCanvasProps,
 	GrhSpriteProps,
 	SpriteMessageProps,
+	SuspendedGrhCanvasProps,
 } from './GrhSprite.types';
 
 const SpriteMessage = ({
@@ -41,9 +45,8 @@ const SpriteMessage = ({
 const GrhCanvas = ({
 	grh,
 	frameFileNames,
-	request,
+	textures,
 }: GrhCanvasProps): React.ReactElement => {
-	const textures = use(request);
 	const width = Math.max(
 		...grh.frames.map((frame) => {
 			return frame.width;
@@ -132,6 +135,14 @@ const GrhCanvas = ({
 	);
 };
 
+const SuspendedGrhCanvas = ({
+	request,
+	...rest
+}: SuspendedGrhCanvasProps): React.ReactElement => {
+	const textures = use(request);
+	return <GrhCanvas {...rest} textures={textures} />;
+};
+
 /**
  * Draws one Grh and owns its loading and failure states, so in the 2x2
  * grid each direction can still be loading, or be broken, without
@@ -174,10 +185,21 @@ export const GrhSprite = ({
 			return fileName !== undefined;
 		},
 	);
-	const request = loadSpriteTextures(
-		`grh-${grhId}`,
-		Array.from(new Set(resolvedNames)),
-	);
+	const spriteKey = `grh-${grhId}`;
+	const uniqueNames = Array.from(new Set(resolvedNames));
+	const decoded = getDecodedSpriteTextures(spriteKey, uniqueNames);
+	if (decoded) {
+		return (
+			<div className={cellStyle}>
+				<GrhCanvas
+					grh={grh}
+					frameFileNames={resolvedNames}
+					textures={decoded}
+				/>
+			</div>
+		);
+	}
+	const request = loadSpriteTextures(spriteKey, uniqueNames);
 
 	return (
 		<div className={cellStyle}>
@@ -199,7 +221,7 @@ export const GrhSprite = ({
 						/>
 					}
 				>
-					<GrhCanvas
+					<SuspendedGrhCanvas
 						grh={grh}
 						frameFileNames={resolvedNames}
 						request={request}

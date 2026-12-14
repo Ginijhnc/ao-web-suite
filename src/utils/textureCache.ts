@@ -5,11 +5,15 @@ import { getGraphic } from '@Utils/database';
 type CachedTexture = {
 	promise: Promise<ImageBitmap>;
 	bytes: number;
+	bitmap: ImageBitmap | null;
 };
 
+type SpriteTextures = ReadonlyMap<GraphicFileName, ImageBitmap>;
+
 type SpriteRequest = {
-	promise: Promise<ReadonlyMap<GraphicFileName, ImageBitmap>>;
+	promise: Promise<SpriteTextures>;
 	fileNames: ReadonlyArray<GraphicFileName>;
+	textures: SpriteTextures | null;
 };
 
 const textures = new Map<GraphicFileName, CachedTexture>();
@@ -66,20 +70,30 @@ const evict = (): void => {
 	}
 };
 
+const markRecentlyUsed = (
+	fileName: GraphicFileName,
+): CachedTexture | undefined => {
+	const cached = textures.get(fileName);
+	if (cached) {
+		textures.delete(fileName);
+		textures.set(fileName, cached);
+	}
+	return cached;
+};
+
 /**
  * Returns the cached decode for a file, starting it on first use and
  * marking it as most recently used on every hit.
  */
 const loadTexture = (fileName: GraphicFileName): Promise<ImageBitmap> => {
-	const cached = textures.get(fileName);
+	const cached = markRecentlyUsed(fileName);
 	if (cached) {
-		textures.delete(fileName);
-		textures.set(fileName, cached);
 		return cached.promise;
 	}
 	const entry: CachedTexture = {
 		promise: decodeTexture(fileName),
 		bytes: 0,
+		bitmap: null,
 	};
 	textures.set(fileName, entry);
 	entry.promise.then(
@@ -89,6 +103,7 @@ const loadTexture = (fileName: GraphicFileName): Promise<ImageBitmap> => {
 				return;
 			}
 			entry.bytes = bitmap.width * bitmap.height * 4;
+			entry.bitmap = bitmap;
 			totalBytes += entry.bytes;
 			evict();
 		},
@@ -110,20 +125,26 @@ const loadTexture = (fileName: GraphicFileName): Promise<ImageBitmap> => {
 export const loadSpriteTextures = (
 	key: string,
 	fileNames: ReadonlyArray<GraphicFileName>,
-): Promise<ReadonlyMap<GraphicFileName, ImageBitmap>> => {
+): Promise<SpriteTextures> => {
 	const cached = spriteRequests.get(key);
 	if (cached) {
 		return cached.promise;
 	}
-	const promise = Promise.all(
-		fileNames.map(async (name) => {
-			const bitmap = await loadTexture(name);
-			return [name, bitmap] as const;
+	const request: SpriteRequest = {
+		promise: Promise.all(
+			fileNames.map(async (name) => {
+				const bitmap = await loadTexture(name);
+				return [name, bitmap] as const;
+			}),
+		).then((pairs) => {
+			const resolved = new Map(pairs);
+			request.textures = resolved;
+			return resolved;
 		}),
-	).then((pairs) => {
-		return new Map(pairs);
-	});
-	const request: SpriteRequest = { promise, fileNames };
+		fileNames,
+		textures: null,
+	};
+	const { promise } = request;
 	spriteRequests.set(key, request);
 	void promise.catch(() => {
 		/* not swallowed: same rejection is thrown by use() */
@@ -132,6 +153,32 @@ export const loadSpriteTextures = (
 		}
 	});
 	return promise;
+};
+
+export const getDecodedSpriteTextures = (
+	key: string,
+	fileNames: ReadonlyArray<GraphicFileName>,
+): SpriteTextures | null => {
+	const cached = spriteRequests.get(key);
+	if (cached?.textures) {
+		cached.fileNames.forEach(markRecentlyUsed);
+		return cached.textures;
+	}
+	const decoded = fileNames.flatMap((name) => {
+		const bitmap = textures.get(name)?.bitmap;
+		return bitmap ? [[name, bitmap] as const] : [];
+	});
+	if (decoded.length !== fileNames.length) {
+		return null;
+	}
+	fileNames.forEach(markRecentlyUsed);
+	const resolved = new Map(decoded);
+	spriteRequests.set(key, {
+		promise: Promise.resolve(resolved),
+		fileNames,
+		textures: resolved,
+	});
+	return resolved;
 };
 
 /**
