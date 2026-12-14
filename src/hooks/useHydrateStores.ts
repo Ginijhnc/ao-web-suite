@@ -18,11 +18,26 @@ import { onStoreMessage } from '@Utils/storeChannel';
 import { clearTextureCache } from '@Utils/textureCache';
 import { useMountEffect } from './useMountEffect';
 
-let hydrated = false;
+/* While developing, a code change could make the app forget the assets
+   were loaded, leaving pages blank. This remembers it until a reload. */
+type HydrationHotData = { hydrated?: boolean };
+
+const isHydrationHotData = (value: unknown): value is HydrationHotData => {
+	return typeof value === 'object' && value !== null;
+};
+
+const hotDataValue: unknown = import.meta.hot?.data;
+const hotData = isHydrationHotData(hotDataValue)
+	? hotDataValue
+	: undefined;
+let hydrated = hotData?.hydrated === true;
 const listeners = new Set<() => void>();
 
 const markHydrated = (): void => {
 	hydrated = true;
+	if (hotData) {
+		hotData.hydrated = true;
+	}
 	listeners.forEach((l) => {
 		l();
 	});
