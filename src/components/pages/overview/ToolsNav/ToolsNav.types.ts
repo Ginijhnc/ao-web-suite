@@ -5,5 +5,3 @@ export type Tool = {
 	route: RouteValue | null;
 	image: string;
 };
-
-export type ToolCardProps = Tool;
