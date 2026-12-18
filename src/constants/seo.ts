@@ -1,6 +1,13 @@
 import { APP_NAME, ROUTES, ROUTES_TITLES } from '@Constants/routes';
-import type { ValueOf } from '@Types/utility-types';
+import type { AvailableTutorial } from '@Types/tutorials';
 import { env } from '../env';
+
+export type PageMetaEntry = {
+	title: string;
+	description: string;
+	canonical: string;
+	ogImage: string;
+};
 
 const defaultOgImage = `${env.SITE_URL}/og_default.png`;
 
@@ -48,6 +55,15 @@ export const PAGES_META = {
 		canonical: `${env.SITE_URL}${ROUTES.CONFIGURACION}`,
 		ogImage: defaultOgImage,
 	},
-} as const;
+} as const satisfies Record<string, PageMetaEntry>;
 
-export type PageMetaEntry = ValueOf<typeof PAGES_META>;
+export const getTutorialMeta = (
+	tutorial: AvailableTutorial,
+): PageMetaEntry => {
+	return {
+		title: `${tutorial.title} · ${ROUTES_TITLES.TUTORIAL} · ${APP_NAME}`,
+		description: tutorial.description,
+		canonical: `${env.SITE_URL}${tutorial.route}`,
+		ogImage: defaultOgImage,
+	};
+};
