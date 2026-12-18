@@ -1,11 +1,23 @@
 import path from 'path';
+import mdx from '@mdx-js/rollup';
 import react from '@vitejs/plugin-react';
+import rehypeMdxImportMedia from 'rehype-mdx-import-media';
+import remarkGfm from 'remark-gfm';
 import { defineConfig, normalizePath } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { deferCssPlugin } from './vite-plugin-defer-css.js';
 
 export default defineConfig({
 	plugins: [
+		{
+			enforce: 'pre',
+			...mdx({
+				remarkPlugins: [remarkGfm],
+				rehypePlugins: [
+					[rehypeMdxImportMedia, { preserveQuery: 'props' }],
+				],
+			}),
+		},
 		react({
 			compiler: {
 				target: '19',
@@ -49,7 +61,9 @@ export default defineConfig({
 				/* Precache every build chunk so lazy routes (@Pages/*)
 				   resolve from cache offline instead of surfacing
 				   PageErrorFallback for what is really just uncached. */
-				globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+				globPatterns: [
+					'**/*.{js,css,html,ico,png,svg,webp,woff2}',
+				],
 				/* game_assets exceeds Workbox's 2 MiB precache limit and
 				   is handled by the runtimeCaching entry below instead. */
 				globIgnores: ['**/game_assets/**'],

@@ -1,33 +1,31 @@
-import dateadorImg from '@Assets/images/pages/dateador.png';
-import indexadorImg from '@Assets/images/pages/indexador.png';
-import mapeadorImg from '@Assets/images/pages/mapeador.png';
+import dateoImg from '@Assets/images/pages/dateo.webp';
+import indexacionImg from '@Assets/images/pages/indexacion.webp';
+import mapeoImg from '@Assets/images/pages/mapeo.webp';
 import { ROUTES, ROUTES_TITLES } from '@Constants/routes';
-import type { RouteValue } from '@Constants/routes';
-
-type Tutorial = {
-	title: string;
-	subtitle: string;
-	route: RouteValue | null;
-	image: string;
-};
+import type { Tutorial } from '@Types/tutorials';
 
 export const TUTORIALS: ReadonlyArray<Tutorial> = [
 	{
 		title: ROUTES_TITLES.TUTORIAL_INDEXACION,
 		subtitle: 'Gráficos, FXs, cuerpos, cabezas, armas y más',
+		description:
+			'Manual de indexación de gráficos, cuerpos, cabezas, cascos, armas, escudos y FXs para Argentum Online Web.',
 		route: ROUTES.TUTORIAL_INDEXACION,
-		image: indexadorImg,
+		image: indexacionImg,
+		loadContent: async () => {
+			return import('@Assets/tutorials/indexacion/indexacion.md');
+		},
 	},
 	{
 		title: ROUTES_TITLES.TUTORIAL_DATEO,
 		subtitle: 'Objetos, NPCs, hechizos, drops, pociones y más',
 		route: null,
-		image: dateadorImg,
+		image: dateoImg,
 	},
 	{
 		title: ROUTES_TITLES.TUTORIAL_MAPEO,
 		subtitle: 'Capas, triggers, traslados, bloqueos y más',
 		route: null,
-		image: mapeadorImg,
+		image: mapeoImg,
 	},
 ];

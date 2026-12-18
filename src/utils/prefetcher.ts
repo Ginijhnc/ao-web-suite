@@ -1,3 +1,6 @@
+import { TUTORIALS } from '@Constants/tutorials';
+import { isAvailableTutorial } from '@Helpers/tutorials';
+
 /**
  * Builds a prefetch function for a lazy-loaded page's chunk, so the
  * Suspense fallback rarely has anything to wait on by the time the
@@ -82,6 +85,29 @@ export const prefetchIndexadorPage = createPagePrefetcher(async () => {
 	]);
 
 	return indexadorPageModule;
+});
+
+const tutorialImages = import.meta.glob<string>(
+	'@Assets/tutorials/*/*.webp',
+	{ import: 'default' },
+);
+
+export const prefetchTutorials = createPagePrefetcher(async () => {
+	const [tutorialArticlePageModule, imageSources] = await Promise.all([
+		import('@Pages/TutorialArticlePage'),
+		Promise.all(
+			Object.values(tutorialImages).map(async (loadImage) => {
+				return loadImage();
+			}),
+		),
+		...TUTORIALS.filter(isAvailableTutorial).map(async (tutorial) => {
+			return tutorial.loadContent();
+		}),
+	]);
+
+	prefetchImages(imageSources);
+
+	return tutorialArticlePageModule;
 });
 
 export const prefetchLogsPage = createPagePrefetcher(async () => {
