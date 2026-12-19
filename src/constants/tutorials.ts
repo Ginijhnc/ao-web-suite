@@ -25,7 +25,12 @@ export const TUTORIALS: ReadonlyArray<Tutorial> = [
 	{
 		title: ROUTES_TITLES.TUTORIAL_MAPEO,
 		subtitle: 'Capas, triggers, traslados, bloqueos y más',
-		route: null,
+		description:
+			'Manual de mapeo de capas, bloqueos, traslados, triggers, NPCs y objetos, y conversión de mapas a JSON para Argentum Online Web.',
+		route: ROUTES.TUTORIAL_MAPEO,
 		image: mapeoImg,
+		loadContent: async () => {
+			return import('@Assets/tutorials/mapeo/mapeo.md');
+		},
 	},
 ];
