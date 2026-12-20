@@ -19,8 +19,13 @@ export const TUTORIALS: ReadonlyArray<Tutorial> = [
 	{
 		title: ROUTES_TITLES.TUTORIAL_DATEO,
 		subtitle: 'Objetos, NPCs, hechizos, drops, pociones y más',
-		route: null,
+		description:
+			'Manual de dateo de objetos, NPCs, drops, comerciantes y hechizos en los dats del servidor de Argentum Online Web.',
+		route: ROUTES.TUTORIAL_DATEO,
 		image: dateoImg,
+		loadContent: async () => {
+			return import('@Assets/tutorials/dateo/dateo.md');
+		},
 	},
 	{
 		title: ROUTES_TITLES.TUTORIAL_MAPEO,
