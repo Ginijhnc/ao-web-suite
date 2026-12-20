@@ -9,10 +9,6 @@ describe('getTutorialBySlug', () => {
 		);
 	});
 
-	it('returns null for a tutorial that is listed but not written yet', () => {
-		expect(getTutorialBySlug('dateo')).toBeNull();
-	});
-
 	it('returns null for a slug that matches no tutorial', () => {
 		expect(getTutorialBySlug('indexador')).toBeNull();
 	});

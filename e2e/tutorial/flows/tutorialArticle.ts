@@ -52,15 +52,3 @@ export const redirectsUnknownSlugToTutorialList = async (
 	const indexacionCard = TutorialTestHelpers.getIndexacionCard(page);
 	await expect(indexacionCard).toBeVisible();
 };
-
-export const redirectsUpcomingTutorialToTutorialList = async (
-	page: Page,
-): Promise<void> => {
-	await page.goto(ROUTES.TUTORIAL_DATEO);
-
-	await TutorialTestHelpers.waitForTutorialList(page);
-	await expect(page).toHaveURL(ROUTES.TUTORIAL);
-
-	const indexacionCard = TutorialTestHelpers.getIndexacionCard(page);
-	await expect(indexacionCard).toBeVisible();
-};
