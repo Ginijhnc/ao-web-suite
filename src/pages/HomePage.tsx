@@ -1,9 +1,9 @@
-import { HomeUploaders } from '@Components/pages/home';
-import { DemoUploadFab } from '@Components/pages/home/DemoUploadFab/DemoUploadFab';
-import { AppHeader } from '@Components/shared/AppHeader';
-import { Container } from '@Components/shared/Container';
-import { PageMetadata } from '@Components/shared/PageMeta';
+import { AppHeader } from '@Components/AppHeader';
+import { Container } from '@Components/Container';
+import { PageMetadata } from '@Components/PageMeta';
 import { PAGES_META } from '@Constants/seo';
+import { HomeUploaders } from '@Features/home';
+import { DemoUploadFab } from '@Features/home/DemoUploadFab/DemoUploadFab';
 import { useAssetsReady } from '@Hooks/useAssetsReady';
 import { useMountEffect } from '@Hooks/useMountEffect';
 import { prefetchLogsPage, runOnIdle } from '@Utils/prefetcher';

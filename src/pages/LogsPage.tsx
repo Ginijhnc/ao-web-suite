@@ -1,8 +1,8 @@
-import { LogsPageLayout } from '@Components/pages/logs/LogsPageLayout';
-import { AppHeader } from '@Components/shared/AppHeader';
-import { Container } from '@Components/shared/Container';
-import { PageMetadata } from '@Components/shared/PageMeta';
+import { AppHeader } from '@Components/AppHeader';
+import { Container } from '@Components/Container';
+import { PageMetadata } from '@Components/PageMeta';
 import { PAGES_META } from '@Constants/seo';
+import { LogsPageLayout } from '@Features/logs/LogsPageLayout';
 
 export const LogsPage = (): React.ReactElement => {
 	return (

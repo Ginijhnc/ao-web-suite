@@ -12,15 +12,15 @@ tester.run('no-deep-shared-import', rule, {
 	valid: [
 		// Barrel import is fine
 		{
-			code: `import { Button } from '@Components/shared/Button'`,
+			code: `import { Button } from '@Components/Button'`,
 		},
 		// Deep import into a different segment name is fine (Button/ButtonIcon)
 		{
-			code: `import { ButtonIcon } from '@Components/shared/Button/ButtonIcon'`,
+			code: `import { ButtonIcon } from '@Components/Button/ButtonIcon'`,
 		},
-		// Non-shared import is fine
+		// Feature import is fine
 		{
-			code: `import { something } from '@Components/pages/Logs'`,
+			code: `import { LogsTable } from '@Features/logs/LogsTable/LogsTable'`,
 		},
 		// Unrelated package is fine
 		{
@@ -30,25 +30,25 @@ tester.run('no-deep-shared-import', rule, {
 	invalid: [
 		// Repeating the segment name is the pattern that bypasses the barrel
 		{
-			code: `import { Button } from '@Components/shared/Button/Button'`,
+			code: `import { Button } from '@Components/Button/Button'`,
 			errors: [
 				{
 					messageId: 'deepSharedImport',
 					data: {
-						source: '@Components/shared/Button/Button',
-						fix: '@Components/shared/Button',
+						source: '@Components/Button/Button',
+						fix: '@Components/Button',
 					},
 				},
 			],
 		},
 		{
-			code: `import { StatusMessage } from '@Components/shared/StatusMessage/StatusMessage'`,
+			code: `import { StatusMessage } from '@Components/StatusMessage/StatusMessage'`,
 			errors: [
 				{
 					messageId: 'deepSharedImport',
 					data: {
-						source: '@Components/shared/StatusMessage/StatusMessage',
-						fix: '@Components/shared/StatusMessage',
+						source: '@Components/StatusMessage/StatusMessage',
+						fix: '@Components/StatusMessage',
 					},
 				},
 			],

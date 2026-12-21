@@ -95,6 +95,10 @@ export default defineConfig({
 				import.meta.dirname,
 				'./src/components',
 			),
+			'@Features': path.resolve(
+				import.meta.dirname,
+				'./src/features',
+			),
 			'@Pages': path.resolve(import.meta.dirname, './src/pages'),
 			'@Utils': path.resolve(import.meta.dirname, './src/utils'),
 			'@Hooks': path.resolve(import.meta.dirname, './src/hooks'),

@@ -1,9 +1,9 @@
-import { TutorialArticle } from '@Components/pages/tutorial/TutorialArticle';
-import { AppHeader } from '@Components/shared/AppHeader';
-import { Container } from '@Components/shared/Container';
-import { PageMetadata } from '@Components/shared/PageMeta';
+import { AppHeader } from '@Components/AppHeader';
+import { Container } from '@Components/Container';
+import { PageMetadata } from '@Components/PageMeta';
 import { ROUTES } from '@Constants/routes';
 import { getTutorialMeta } from '@Constants/seo';
+import { TutorialArticle } from '@Features/tutorial/TutorialArticle';
 import { getTutorialBySlug } from '@Helpers/tutorials';
 import type { TutorialArticleData } from '@Types/tutorials';
 import { redirect, useLoaderData } from 'react-router';

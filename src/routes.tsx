@@ -1,9 +1,9 @@
 import { Suspense } from 'react';
-import { DashboardLayout } from '@Components/shared/DashboardLayout';
-import { LoadingOverlay } from '@Components/shared/LoadingOverlay';
-import { NavigationProgressBar } from '@Components/shared/NavigationProgressBar';
-import { PageErrorFallback } from '@Components/shared/PageErrorFallback';
-import { RequireAssets } from '@Components/shared/RequireAssets';
+import { DashboardLayout } from '@Components/DashboardLayout';
+import { LoadingOverlay } from '@Components/LoadingOverlay';
+import { NavigationProgressBar } from '@Components/NavigationProgressBar';
+import { PageErrorFallback } from '@Components/PageErrorFallback';
+import { RequireAssets } from '@Components/RequireAssets';
 import { ROUTES } from '@Constants/routes';
 import { useAssetsReady } from '@Hooks/useAssetsReady';
 import { useDelayedFlag } from '@Hooks/useDelayedFlag';

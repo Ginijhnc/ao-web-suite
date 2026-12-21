@@ -1,5 +1,5 @@
 import { createContext, useContext, useState } from 'react';
-import { LoadingOverlay } from '@Components/shared/LoadingOverlay';
+import { LoadingOverlay } from '@Components/LoadingOverlay';
 
 type LoadingOverlayContextValue = {
 	showLoader: () => void;

@@ -1,8 +1,8 @@
-import { IndexadorLayout } from '@Components/pages/indexador/IndexadorLayout';
-import { AppHeader } from '@Components/shared/AppHeader';
-import { Container } from '@Components/shared/Container';
-import { PageMetadata } from '@Components/shared/PageMeta';
+import { AppHeader } from '@Components/AppHeader';
+import { Container } from '@Components/Container';
+import { PageMetadata } from '@Components/PageMeta';
 import { PAGES_META } from '@Constants/seo';
+import { IndexadorLayout } from '@Features/indexador/IndexadorLayout';
 
 export const IndexadorPage = (): React.ReactElement => {
 	return (

@@ -1,7 +1,7 @@
 import commentConventions from './rules/comment-conventions.js';
 import namingConvention from './rules/naming-convention.js';
 import noAiIsms from './rules/no-ai-isms.js';
-import noCrossPageHookImport from './rules/no-cross-page-hook-import.js';
+import noCrossFeatureHookImport from './rules/no-cross-feature-hook-import.js';
 import noDeepSharedImport from './rules/no-deep-shared-import.js';
 import noDefaultExportComponent from './rules/no-default-export-component.js';
 import noDirectEnvAccess from './rules/no-direct-env-access.js';
@@ -19,7 +19,7 @@ const localPlugin = {
 		'comment-conventions': commentConventions,
 		'naming-convention': namingConvention,
 		'no-ai-isms': noAiIsms,
-		'no-cross-page-hook-import': noCrossPageHookImport,
+		'no-cross-feature-hook-import': noCrossFeatureHookImport,
 		'no-deep-shared-import': noDeepSharedImport,
 		'no-default-export-component': noDefaultExportComponent,
 		'no-direct-env-access': noDirectEnvAccess,

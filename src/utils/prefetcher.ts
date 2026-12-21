@@ -116,8 +116,8 @@ export const prefetchLogsPage = createPagePrefetcher(async () => {
 
 export const prefetchLogRowActions = createPagePrefetcher(async () => {
 	const [, , { default: borderSquareImg }] = await Promise.all([
-		import('@Components/pages/logs/LogsTable/LogRowMenu'),
-		import('@Components/pages/logs/LogsTable/LogDetailDialog'),
+		import('@Features/logs/LogsTable/LogRowMenu'),
+		import('@Features/logs/LogsTable/LogDetailDialog'),
 		import('@Assets/images/textures/border_square.png'),
 	]);
 
