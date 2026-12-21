@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { STORE_NAMES } from '@Constants/storage';
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import type { LogEntry, LogLevel } from '@Stores/logStore';
 import type { StoreName } from '@Types/database';
 
@@ -243,8 +243,29 @@ const assertLastLogContains = async (
 	expect(await getLastLogMessage(page, level)).toContain(text);
 };
 
+const getBox = async (
+	locator: Locator,
+): Promise<{
+	top: number;
+	bottom: number;
+	left: number;
+	right: number;
+}> => {
+	const box = await locator.boundingBox();
+	if (!box) {
+		throw new Error('Element has no bounding box, it is not visible');
+	}
+	return {
+		top: box.y,
+		bottom: box.y + box.height,
+		left: box.x,
+		right: box.x + box.width,
+	};
+};
+
 export const GeneralTestHelpers = {
 	getFilePathsFromDirectory,
+	getBox,
 	getIdbEntry,
 	assertIdbStoreHasKeys,
 	assertIdbStoreHasEntry,

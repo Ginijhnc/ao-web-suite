@@ -124,3 +124,8 @@ export const LOGS_MESSAGES = {
 	DIALOG_CHUNK_ERROR:
 		'No se pudo cargar el popup de detalle. Intentá recargar la página.',
 } as const;
+
+export const APP_MESSAGES = {
+	OFFLINE: 'Sin conexión. Estás usando la versión offline.',
+	BACK_ONLINE: 'Volviste a estar en línea.',
+} as const;

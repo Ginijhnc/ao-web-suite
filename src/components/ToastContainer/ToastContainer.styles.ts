@@ -23,6 +23,17 @@ export const toastBaseStyle = css`
 	}
 `;
 
+export const snackbarTransitionStyle = css`
+	transition:
+		opacity 0.2s ease,
+		visibility 0.2s ease;
+`;
+
+export const snackbarHiddenStyle = css`
+	opacity: 0;
+	visibility: hidden;
+`;
+
 export const successToastStyle = css`
 	background-color: hsl(145, 45%, 25%) !important;
 	color: hsl(145, 70%, 90%) !important;

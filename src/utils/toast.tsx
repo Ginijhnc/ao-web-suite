@@ -1,6 +1,10 @@
 import { WarningIcon } from '@Components/icons/WarningIcon';
+import { Snackbar } from '@Components/Snackbar';
+import type { SnackbarProps } from '@Components/Snackbar/Snackbar.types';
 import {
 	errorToastStyle,
+	snackbarHiddenStyle,
+	snackbarTransitionStyle,
 	successToastStyle,
 	toastBaseStyle,
 	warningIconContainerStyle,
@@ -32,4 +36,31 @@ const error = (message: string): void => {
 	});
 };
 
-export const Toast = { success, warning, error } as const;
+type SnackbarOptions = Pick<SnackbarProps, 'message'> & {
+	id: string;
+	duration: number;
+};
+
+const snackbar = ({ id, message, duration }: SnackbarOptions): void => {
+	const dismiss = (): void => {
+		toast.dismiss(id);
+	};
+
+	toast.custom(
+		(t) => {
+			return (
+				<div
+					className={cx(
+						snackbarTransitionStyle,
+						!t.visible && snackbarHiddenStyle,
+					)}
+				>
+					<Snackbar message={message} onClose={dismiss} />
+				</div>
+			);
+		},
+		{ id, duration, position: 'bottom-right' },
+	);
+};
+
+export const Toast = { success, warning, error, snackbar } as const;

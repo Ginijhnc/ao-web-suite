@@ -14,19 +14,21 @@ export const Snackbar = ({
 	onClose,
 }: SnackbarProps): React.ReactElement => {
 	return (
-		<div className={snackbarStyle}>
+		<div role="status" className={snackbarStyle}>
 			<Text renderAs="span" weight="regular">
 				{message}
 			</Text>
-			<button
-				type="button"
-				className={snackbarActionStyle}
-				onClick={onAction}
-			>
-				<Text renderAs="span" weight="bold">
-					{actionLabel}
-				</Text>
-			</button>
+			{actionLabel && (
+				<button
+					type="button"
+					className={snackbarActionStyle}
+					onClick={onAction}
+				>
+					<Text renderAs="span" weight="bold">
+						{actionLabel}
+					</Text>
+				</button>
+			)}
 			<button
 				type="button"
 				aria-label="Cerrar notificación"
