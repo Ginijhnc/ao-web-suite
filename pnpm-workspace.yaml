@@ -4,8 +4,5 @@ minimumReleaseAge: 14400 # 10 days
 savePrefix: ''
 minimumReleaseAgeExclude:
     - cross-spawn
-    # TO DO - Pendiente: remove these two entries after 2026-12-14T18:29Z, when 7.1.1-rc passes minimumReleaseAge
-    - typescript@7.1.1-rc
-    - '@typescript/typescript-*'
 overrides:
     cross-spawn: 7.1.2

@@ -17,8 +17,12 @@ export const snackbarStyle = css`
 
 	// message
 	& > span {
-		white-space: nowrap;
-		line-height: 1;
+		line-height: 1.25;
+
+		@media (min-width: ${theme.breakpoints.values.sm}em) {
+			white-space: nowrap;
+			line-height: 1;
+		}
 	}
 
 	body[data-fab-visible='true'] & {
