@@ -17,6 +17,7 @@ import { ROUTES } from '@Constants/routes';
 import { HOME_SELECTORS } from '@Constants/selectors';
 import { useFileUploader } from '@Features/home/_hooks/useFileUploader';
 import { useAppNavigate } from '@Hooks/useAppNavigate';
+import { useAssetsReady } from '@Hooks/useAssetsReady';
 import { useDisclosure } from '@Hooks/useDisclosure';
 import { useDats } from '@Stores/datsStore';
 import { useGraphicsFiles } from '@Stores/graphicsStore';
@@ -152,9 +153,7 @@ export const HomeUploaders = (): React.ReactElement => {
 	const dats = useDats();
 	const indices = useIndices();
 	const navigate = useAppNavigate();
-
-	const EXPECTED_DATS_COUNT = Object.values(DAT_NAMES).length;
-	const EXPECTED_INDICES_COUNT = Object.values(INDICES_NAMES).length;
+	const isDashboardEnabled = useAssetsReady();
 
 	const storeSizes: Record<FileType, number> = {
 		[FILE_TYPES.GRAPHICS]: graphicsFiles.length,
@@ -162,10 +161,6 @@ export const HomeUploaders = (): React.ReactElement => {
 		[FILE_TYPES.INDICES]: indices.size,
 	};
 	const isClearDisabled = storeSizes[selected] === 0;
-	const isDashboardEnabled =
-		graphicsFiles.length > 0 &&
-		dats.size === EXPECTED_DATS_COUNT &&
-		indices.size === EXPECTED_INDICES_COUNT;
 
 	if (isDashboardEnabled) {
 		prefetchOverviewPage();
