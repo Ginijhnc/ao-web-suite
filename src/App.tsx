@@ -1,4 +1,4 @@
-import { ToastContainer } from '@Components/shared/ToastContainer';
+import { ToastContainer } from '@Components/ToastContainer';
 import { AppProviders } from '@Contexts/AppProviders';
 import { useHydrateStores } from '@Hooks/useHydrateStores';
 import CssBaseline from '@mui/material/CssBaseline';

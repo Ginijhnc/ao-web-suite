@@ -291,7 +291,7 @@
 				"local/no-hardcoded-theme-colors": "error",
 				"local/no-deep-shared-import": "error",
 				"local/require-use-disclosure-destructuring": "error",
-				"local/no-cross-page-hook-import": "error",
+				"local/no-cross-feature-hook-import": "error",
 				"local/no-direct-env-access": "error",
 				"local/comment-conventions": "error",
 				"local/prefer-cx-classnames": "error",

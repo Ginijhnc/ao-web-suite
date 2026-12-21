@@ -1,7 +1,7 @@
 import './rules/comment-conventions.test.js';
 import './rules/naming-convention.test.js';
 import './rules/no-ai-isms.test.js';
-import './rules/no-cross-page-hook-import.test.js';
+import './rules/no-cross-feature-hook-import.test.js';
 import './rules/no-deep-shared-import.test.js';
 import './rules/no-default-export-component.test.js';
 import './rules/no-direct-env-access.test.js';

@@ -27,6 +27,7 @@
 
 		"paths": {
 			"@Components/*": ["./src/components/*"],
+			"@Features/*": ["./src/features/*"],
 			"@Pages/*": ["./src/pages/*"],
 			"@SharedStyles/*": ["./src/styles/*"],
 			"@Constants/*": ["./src/constants/*"],

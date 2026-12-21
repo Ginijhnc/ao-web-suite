@@ -1,0 +1,55 @@
+import { Chip } from '@Components/Chip';
+import type { IconName } from '@Components/icons';
+import { SearchField } from '@Components/SearchField';
+import {
+	barStyle,
+	chipsGroupStyle,
+	searchFieldStyle,
+} from './LogsFilterBar.styles';
+import type {
+	LevelFilter,
+	LogsFilterBarProps,
+} from './LogsFilterBar.types';
+
+const LEVEL_OPTIONS: ReadonlyArray<{
+	value: LevelFilter;
+	label: string;
+	icon?: IconName;
+}> = [
+	{ value: 'all', label: 'Todos' },
+	{ value: 'error', label: 'Error', icon: 'ErrorFilledIcon' },
+	{ value: 'warn', label: 'Warn', icon: 'WarningIcon' },
+];
+
+export const LogsFilterBar = ({
+	level,
+	onLevelChange,
+	search,
+	onSearchChange,
+}: LogsFilterBarProps): React.ReactElement => {
+	return (
+		<div className={barStyle}>
+			<div className={chipsGroupStyle}>
+				{LEVEL_OPTIONS.map((option) => {
+					return (
+						<Chip
+							key={option.value}
+							label={option.label}
+							icon={option.icon}
+							active={level === option.value}
+							onClick={() => {
+								onLevelChange(option.value);
+							}}
+						/>
+					);
+				})}
+			</div>
+			<SearchField
+				className={searchFieldStyle}
+				label="Buscar por mensaje"
+				value={search}
+				onChange={onSearchChange}
+			/>
+		</div>
+	);
+};

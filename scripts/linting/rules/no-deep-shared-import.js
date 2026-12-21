@@ -3,7 +3,7 @@ const noDeepSharedImport = {
 		type: 'suggestion',
 		docs: {
 			description:
-				'Disallow imports that bypass the barrel export of a component in @Components/shared.',
+				'Disallow imports that bypass the barrel export of a component in @Components.',
 		},
 		messages: {
 			deepSharedImport:
@@ -16,9 +16,7 @@ const noDeepSharedImport = {
 		return {
 			ImportDeclaration(node) {
 				const source = node.source.value;
-				const match = /^(@Components\/shared\/([^/]+))\/\2$/.exec(
-					source,
-				);
+				const match = /^(@Components\/([^/]+))\/\2$/.exec(source);
 
 				if (!match) return;
 

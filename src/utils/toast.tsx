@@ -5,7 +5,7 @@ import {
 	toastBaseStyle,
 	warningIconContainerStyle,
 	warningToastStyle,
-} from '@Components/shared/ToastContainer/ToastContainer.styles';
+} from '@Components/ToastContainer/ToastContainer.styles';
 import { cx } from '@emotion/css';
 import toast from 'react-hot-toast';
 

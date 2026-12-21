@@ -31,6 +31,7 @@ export default defineConfig({
 	resolve: {
 		alias: {
 			'@Components': path.resolve(__dirname, './src/components'),
+			'@Features': path.resolve(__dirname, './src/features'),
 			'@Pages': path.resolve(__dirname, './src/pages'),
 			'@Utils': path.resolve(__dirname, './src/utils'),
 			'@Hooks': path.resolve(__dirname, './src/hooks'),
