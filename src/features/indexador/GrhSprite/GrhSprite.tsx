@@ -3,16 +3,11 @@ import { ErrorBoundary } from '@Components/ErrorBoundary';
 import { Spinner } from '@Components/Spinner';
 import { Text } from '@Components/Text';
 import { INDICES_NAMES } from '@Constants/indices';
-import {
-	getFrameIndex,
-	getGraphicFileName,
-	resolveGrh,
-} from '@Helpers/grh';
+import { useGrhAnimation } from '@Features/indexador/_hooks/useGrhAnimation';
+import { getSpriteImages } from '@Helpers/grh';
 import { useGraphicsFiles } from '@Stores/graphicsStore';
 import { useIndice } from '@Stores/indicesStore';
 import theme from '@Theme/theme';
-import type { GraphicFileName } from '@Types/database';
-import { log } from '@Utils/logger';
 import {
 	getDecodedSpriteTextures,
 	loadSpriteTextures,
@@ -42,86 +37,8 @@ const SpriteMessage = ({
 	);
 };
 
-const GrhCanvas = ({
-	grh,
-	frameFileNames,
-	textures,
-}: GrhCanvasProps): React.ReactElement => {
-	const width = Math.max(
-		...grh.frames.map((frame) => {
-			return frame.width;
-		}),
-	);
-	const height = Math.max(
-		...grh.frames.map((frame) => {
-			return frame.height;
-		}),
-	);
-
-	const attachCanvas = (canvas: HTMLCanvasElement | null) => {
-		if (!canvas) {
-			return;
-		}
-		const ctx = canvas.getContext('2d');
-		if (!ctx) {
-			log.error(`GrhCanvas(${grh.id}): could not get a 2D context`);
-			return;
-		}
-		ctx.imageSmoothingEnabled = false;
-		let warnedMissingBitmap = false;
-
-		const drawFrame = (index: number) => {
-			const frame = grh.frames[index];
-			const fileName = frameFileNames[index];
-			const bitmap =
-				fileName === undefined
-					? undefined
-					: textures.get(fileName);
-			if (!frame || !bitmap) {
-				if (!warnedMissingBitmap) {
-					warnedMissingBitmap = true;
-					log.warn(
-						`GrhCanvas(${grh.id}): missing texture ${fileName ?? 'unknown'} for frame ${index}`,
-					);
-				}
-				return;
-			}
-			ctx.clearRect(0, 0, width, height);
-			ctx.drawImage(
-				bitmap,
-				frame.offX,
-				frame.offY,
-				frame.width,
-				frame.height,
-				0,
-				0,
-				frame.width,
-				frame.height,
-			);
-		};
-
-		drawFrame(0);
-		if (grh.frameDurationMs === null) {
-			return;
-		}
-
-		const startedAt = performance.now();
-		let lastIndex = 0;
-		let rafId = 0;
-		const tick = (now: number) => {
-			const index = getFrameIndex(now - startedAt, grh);
-			if (index !== lastIndex) {
-				drawFrame(index);
-				lastIndex = index;
-			}
-			rafId = requestAnimationFrame(tick);
-		};
-		rafId = requestAnimationFrame(tick);
-
-		return () => {
-			cancelAnimationFrame(rafId);
-		};
-	};
+const GrhCanvas = (props: GrhCanvasProps): React.ReactElement => {
+	const { attachCanvas, width, height } = useGrhAnimation(props);
 
 	return (
 		<canvas
@@ -130,7 +47,7 @@ const GrhCanvas = ({
 			height={height}
 			className={canvasStyle}
 			role="img"
-			aria-label={`Grh ${grh.id}`}
+			aria-label={`Grh ${props.grh.id}`}
 		/>
 	);
 };
@@ -157,8 +74,10 @@ export const GrhSprite = ({
 	if (graficos?.name !== INDICES_NAMES.GRAFICOS) {
 		return <div className={cellStyle} />;
 	}
-	const grh = resolveGrh(graficos.entries, grhId);
-	if (!grh) {
+
+	const sprite = getSpriteImages(graficos.entries, files, grhId);
+
+	if (sprite.status === 'no-grh') {
 		return (
 			<div className={cellStyle}>
 				<SpriteMessage text="Sin gráfico" />
@@ -166,40 +85,33 @@ export const GrhSprite = ({
 		);
 	}
 
-	const frameFileNames = grh.frames.map((frame) => {
-		return getGraphicFileName(files, frame.grafico);
-	});
-	const missingFrame = grh.frames[frameFileNames.indexOf(undefined)];
-	if (missingFrame) {
+	if (sprite.status === 'missing-graphic') {
 		return (
 			<div className={cellStyle}>
 				<SpriteMessage
-					text={`Falta el gráfico ${missingFrame.grafico}`}
+					text={`Falta el gráfico ${sprite.grafico}`}
 				/>
 			</div>
 		);
 	}
 
-	const resolvedNames = frameFileNames.filter(
-		(fileName): fileName is GraphicFileName => {
-			return fileName !== undefined;
-		},
-	);
+	const { grh, frameFileNames, uniqueFileNames } = sprite;
 	const spriteKey = `grh-${grhId}`;
-	const uniqueNames = Array.from(new Set(resolvedNames));
-	const decoded = getDecodedSpriteTextures(spriteKey, uniqueNames);
+	const decoded = getDecodedSpriteTextures(spriteKey, uniqueFileNames);
+
 	if (decoded) {
 		return (
 			<div className={cellStyle}>
 				<GrhCanvas
 					grh={grh}
-					frameFileNames={resolvedNames}
+					frameFileNames={frameFileNames}
 					textures={decoded}
 				/>
 			</div>
 		);
 	}
-	const request = loadSpriteTextures(spriteKey, uniqueNames);
+
+	const request = loadSpriteTextures(spriteKey, uniqueFileNames);
 
 	return (
 		<div className={cellStyle}>
@@ -223,7 +135,7 @@ export const GrhSprite = ({
 				>
 					<SuspendedGrhCanvas
 						grh={grh}
-						frameFileNames={resolvedNames}
+						frameFileNames={frameFileNames}
 						request={request}
 					/>
 				</Suspense>

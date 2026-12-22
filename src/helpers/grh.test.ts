@@ -10,6 +10,7 @@ import {
 	getMostUsedGraphicFileNames,
 	getPreviewGrhIds,
 	getPreviewIssues,
+	getSpriteImages,
 	isEmptyEntry,
 	resolveGrh,
 } from './grh';
@@ -258,6 +259,35 @@ describe('getGraphicFileName', () => {
 
 	it('returns undefined when the graphic was not uploaded', () => {
 		expect(getGraphicFileName(files, 'a1')).toBeUndefined();
+	});
+});
+
+describe('getSpriteImages', () => {
+	it('reports the graphic a frame needs when it was not uploaded', () => {
+		expect(getSpriteImages(graficos, files, asGrhId(30))).toEqual({
+			status: 'missing-graphic',
+			grafico: 4006,
+		});
+	});
+
+	it('keeps one file name per frame and loads each texture once', () => {
+		const allFiles: ReadonlyArray<FileMeta> = [
+			...files,
+			{ name: '4006.png', size: 1, type: 'image/png' },
+		];
+		const sprite = getSpriteImages(graficos, allFiles, asGrhId(30));
+		if (sprite.status !== 'ready') {
+			throw new Error(
+				`Expected a ready sprite, got ${sprite.status}`,
+			);
+		}
+		expect(sprite.frameFileNames).toEqual([
+			'a0.png',
+			'a0.png',
+			'4006.png',
+			'a0.png',
+		]);
+		expect(sprite.uniqueFileNames).toEqual(['a0.png', '4006.png']);
 	});
 });
 
