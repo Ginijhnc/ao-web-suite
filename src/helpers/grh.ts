@@ -209,6 +209,47 @@ export const getGraphicFileName = (
 	return map.get(String(grafico).toLowerCase());
 };
 
+export type SpriteImages =
+	| { status: 'no-grh' }
+	| { status: 'missing-graphic'; grafico: string | number }
+	| {
+			status: 'ready';
+			grh: ResolvedGrh;
+			frameFileNames: ReadonlyArray<GraphicFileName>;
+			uniqueFileNames: ReadonlyArray<GraphicFileName>;
+	  };
+
+/**
+ * Finds the uploaded image each frame of a Grh is cut from, or the
+ * reason the Grh cannot be drawn. Returns one image name per frame in
+ * frame order, and a second list without repeats so an image shared
+ * by several frames is only loaded once.
+ */
+export const getSpriteImages = (
+	graficos: GraficosIndice,
+	files: ReadonlyArray<FileMeta>,
+	grhId: GrhId,
+): SpriteImages => {
+	const grh = resolveGrh(graficos, grhId);
+	if (!grh) {
+		return { status: 'no-grh' };
+	}
+	const frameFileNames: Array<GraphicFileName> = [];
+	for (const frame of grh.frames) {
+		const fileName = getGraphicFileName(files, frame.grafico);
+		if (!fileName) {
+			return { status: 'missing-graphic', grafico: frame.grafico };
+		}
+		frameFileNames.push(fileName);
+	}
+	return {
+		status: 'ready',
+		grh,
+		frameFileNames,
+		uniqueFileNames: Array.from(new Set(frameFileNames)),
+	};
+};
+
 /**
  * Ranks uploaded images by how many static Grhs point at them and
  * returns the top `count`. A couple of atlases hold most Grhs, so
