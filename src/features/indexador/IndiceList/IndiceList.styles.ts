@@ -1,4 +1,7 @@
-import { INDICE_ROW_HEIGHT_PX } from '@Constants/indexador';
+import {
+	GRAFICOS_LIST_ROWS_LG,
+	INDICE_ROW_HEIGHT_PX,
+} from '@Constants/indexador';
 import { css } from '@emotion/css';
 import theme from '@Theme/theme';
 
@@ -41,7 +44,7 @@ export const graficosViewportStyle = css`
 	height: ${8 * INDICE_ROW_HEIGHT_PX}px;
 
 	@media (min-width: ${theme.breakpoints.values.lg}em) {
-		height: ${22 * INDICE_ROW_HEIGHT_PX}px;
+		height: ${GRAFICOS_LIST_ROWS_LG * INDICE_ROW_HEIGHT_PX}px;
 	}
 `;
 
