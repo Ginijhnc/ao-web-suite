@@ -31,8 +31,8 @@ export const ANIMATION_TAG = '(ANIMACIÓN)';
 // px on purpose: the virtualizer needs a fixed pixel height for its math
 export const INDICE_ROW_HEIGHT_PX = 23;
 
-// upper bound for the tallest list viewport, actual heights live in CSS
-export const MAX_VISIBLE_ROWS = 24;
+// the graficos list on desktop is the tallest viewport and shows this many rows
+export const GRAFICOS_LIST_ROWS_LG = 22;
 
 export const INDICE_LIST_OVERSCAN = 8;
 

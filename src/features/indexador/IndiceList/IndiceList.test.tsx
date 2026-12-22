@@ -5,7 +5,7 @@ import {
 	GRAFICOS_LIST_TITLE,
 	INDICE_LIST_OVERSCAN,
 	INDICE_ROW_HEIGHT_PX,
-	MAX_VISIBLE_ROWS,
+	GRAFICOS_LIST_ROWS_LG,
 } from '@Constants/indexador';
 import { INDICE_LABELS } from '@Constants/indices';
 import { armasStripped } from '@Fixtures/indices/armas/valid/armas';
@@ -103,7 +103,7 @@ describe('IndiceList', () => {
 		const rows = screen.getAllByRole('button');
 		expect(rows.length).toBeGreaterThan(0);
 		expect(rows.length).toBeLessThanOrEqual(
-			MAX_VISIBLE_ROWS + INDICE_LIST_OVERSCAN * 2,
+			GRAFICOS_LIST_ROWS_LG + 1 + INDICE_LIST_OVERSCAN * 2,
 		);
 	});
 
