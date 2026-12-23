@@ -3,6 +3,7 @@ import {
 	INDICES_NAMES,
 	type IndiceName,
 } from '@Constants/indices';
+import type { IndiceEntryField } from '@Helpers/indices';
 import type { Direction } from '@Types/indices';
 
 export const SIDE_INDICES_ORDER = [
@@ -61,3 +62,70 @@ export const MAX_PRELOADED_TEXTURES = 2;
 export const EMPTY_GRH_ID = 0;
 
 export const EMPTY_ENTRY_TAG = '(VACÍO)';
+
+/** Rows of inputs in the edit dialog. Fields in one row sit side by side. */
+export type FieldRows = ReadonlyArray<ReadonlyArray<IndiceEntryField>>;
+
+// one row per direction, in the reading order of the preview grid
+const DIRECTIONAL_FIELD_ROWS: FieldRows = [
+	['id'],
+	...DIRECTION_ORDER.map((direction) => {
+		return [direction];
+	}),
+];
+
+const CUERPOS_FIELD_ROWS: FieldRows = [
+	...DIRECTIONAL_FIELD_ROWS,
+	['offHeadX', 'offHeadY'],
+];
+
+const FXS_FIELD_ROWS = [
+	['id'],
+	['animacion'],
+	['offX', 'offY'],
+] as const satisfies FieldRows;
+
+const GRAFICOS_STATIC_FIELD_ROWS = [
+	['id'],
+	['grafico'],
+	['offX', 'width'],
+	['offY', 'height'],
+	['css'],
+] as const satisfies FieldRows;
+
+// animations are a graficos variant, so they are not keyed by índice
+export const GRAFICOS_ANIMATION_FIELD_ROWS = [
+	['id'],
+	['frames'],
+	['velocidad'],
+] as const satisfies FieldRows;
+
+/** The rows of inputs the edit dialog shows for each índice. */
+export const INDICE_FIELD_ROWS = {
+	[INDICES_NAMES.ARMAS]: DIRECTIONAL_FIELD_ROWS,
+	[INDICES_NAMES.CABEZAS]: DIRECTIONAL_FIELD_ROWS,
+	[INDICES_NAMES.CASCOS]: DIRECTIONAL_FIELD_ROWS,
+	[INDICES_NAMES.ESCUDOS]: DIRECTIONAL_FIELD_ROWS,
+	[INDICES_NAMES.CUERPOS]: CUERPOS_FIELD_ROWS,
+	[INDICES_NAMES.FXS]: FXS_FIELD_ROWS,
+	[INDICES_NAMES.GRAFICOS]: GRAFICOS_STATIC_FIELD_ROWS,
+} as const satisfies Record<IndiceName, FieldRows>;
+
+export const INDICE_FIELD_LABELS = {
+	id: 'ID del índice',
+	up: 'Arriba',
+	down: 'Abajo',
+	left: 'Izquierda',
+	right: 'Derecha',
+	offHeadX: 'OffHeadX',
+	offHeadY: 'OffHeadY',
+	animacion: 'Animación',
+	offX: 'OffX',
+	offY: 'OffY',
+	grafico: 'Gráfico',
+	width: 'Ancho',
+	height: 'Alto',
+	css: 'CSS',
+	frames: 'Frames',
+	velocidad: 'Velocidad',
+} as const satisfies Record<IndiceEntryField, string>;

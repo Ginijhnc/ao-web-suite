@@ -8,6 +8,13 @@ const getNavLink = (page: Page, label: RouteTitleValue): Locator => {
 		.getByRole('button', { name: label });
 };
 
+const navigateTo = async (
+	page: Page,
+	label: RouteTitleValue,
+): Promise<void> => {
+	await getNavLink(page, label).click();
+};
+
 const assertLinksDisabled = async (
 	page: Page,
 	labels: ReadonlyArray<RouteTitleValue>,
@@ -62,6 +69,7 @@ const getLogsBadge = (page: Page): Locator => {
 
 export const SidebarTestHelpers = {
 	getNavLink,
+	navigateTo,
 	assertLinksDisabled,
 	assertLinksEnabled,
 	collapseSidebar,

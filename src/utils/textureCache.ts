@@ -1,6 +1,7 @@
+import { DB_STORE_NAMES } from '@Constants/database';
 import { TEXTURE_CACHE_MAX_BYTES } from '@Constants/indexador';
-import type { GraphicFileName } from '@Types/database';
-import { getGraphic } from '@Utils/database';
+import type { GraphicFileName, StoredGraphic } from '@Types/database';
+import { getRecord } from '@Utils/database';
 
 type CachedTexture = {
 	promise: Promise<ImageBitmap>;
@@ -27,7 +28,10 @@ let totalBytes = 0;
 const decodeTexture = async (
 	fileName: GraphicFileName,
 ): Promise<ImageBitmap> => {
-	const result = await getGraphic(fileName);
+	const result = await getRecord<StoredGraphic>(
+		DB_STORE_NAMES.GRAPHICS,
+		fileName,
+	);
 	if (!result.success) {
 		throw new Error(
 			`loadTexture(${fileName}): ${result.error.message}`,

@@ -1,0 +1,1 @@
+export { IndiceEditDialog } from './IndiceEditDialog';

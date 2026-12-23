@@ -1,3 +1,4 @@
+import { createContext, use, useId } from 'react';
 import { CloseIcon } from '@Components/icons';
 import { Text } from '@Components/Text';
 import { cx } from '@emotion/css';
@@ -23,6 +24,12 @@ import type {
 	DialogRootProps,
 } from './Dialog.types';
 
+/* Each dialog labels itself with its own title id. With one shared id,
+   a dialog opened over another (the discard confirmation over the
+   índice editor) would point at the first title in the page, so screen
+   readers would announce it with the wrong dialog's name. */
+const DialogTitleIdContext = createContext<string | undefined>(undefined);
+
 const DialogRoot = ({
 	open,
 	onClose,
@@ -30,13 +37,15 @@ const DialogRoot = ({
 	className,
 	children,
 }: DialogRootProps) => {
+	const titleId = useId();
+
 	return (
 		<Modal open={open} onClose={onClose}>
 			<div className={dialogOverlayStyle}>
 				<div
 					role="dialog"
 					aria-modal="true"
-					aria-labelledby="dialog-title"
+					aria-labelledby={titleId}
 					className={cx(
 						dialogBaseStyle,
 						dialogSizeStyles[size],
@@ -44,7 +53,9 @@ const DialogRoot = ({
 					)}
 				>
 					<DialogCloseButton onClose={onClose} />
-					{children}
+					<DialogTitleIdContext value={titleId}>
+						{children}
+					</DialogTitleIdContext>
 				</div>
 			</div>
 		</Modal>
@@ -73,14 +84,11 @@ const DialogHeader = ({
 	className,
 	...rest
 }: DialogHeaderProps) => {
+	const titleId = use(DialogTitleIdContext);
+
 	return (
 		<div className={cx(dialogHeaderStyle, className)} {...rest}>
-			<Text
-				renderAs="p"
-				id="dialog-title"
-				size="xl"
-				weight="semiBold"
-			>
+			<Text renderAs="p" id={titleId} size="xl" weight="semiBold">
 				{title}
 			</Text>
 		</div>

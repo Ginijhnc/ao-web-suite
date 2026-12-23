@@ -3,7 +3,6 @@ import type {
 	DbRecord,
 	DeleteResult,
 	GetResult,
-	StoredGraphic,
 	StoreName,
 } from '@Types/database';
 import { log } from '@Utils/logger';
@@ -130,20 +129,22 @@ export const writeFiles = async (
 };
 
 /**
- * Retrieves a single graphic including its binary data by name.
+ * Retrieves a single record by its key. A missing record is a failed
+ * result, not undefined, so callers handle both cases the same way.
  */
-export const getGraphic = async (
+export const getRecord = async <T extends DbRecord>(
+	storeName: StoreName,
 	name: string,
-): Promise<GetResult<StoredGraphic>> => {
+): Promise<GetResult<T>> => {
 	try {
 		const db = await getDb();
-		return await new Promise<GetResult<StoredGraphic>>((resolve) => {
-			const tx = db.transaction(DB_STORE_NAMES.GRAPHICS, 'readonly');
-			const store = tx.objectStore(DB_STORE_NAMES.GRAPHICS);
+		return await new Promise<GetResult<T>>((resolve) => {
+			const tx = db.transaction(storeName, 'readonly');
+			const store = tx.objectStore(storeName);
 			const request = store.get(name);
 
 			request.onsuccess = () => {
-				const value = request.result as StoredGraphic | undefined;
+				const value = request.result as T | undefined;
 				if (!value) {
 					resolve({
 						success: false,

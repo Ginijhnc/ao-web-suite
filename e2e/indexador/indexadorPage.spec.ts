@@ -1,6 +1,7 @@
 import { test } from '@playwright/test';
 import { assertCorruptAtlasShowsError } from './flows/indexadorCorruptAtlas';
 import { assertCropPastImageDrawsTrimmed } from './flows/indexadorCropPastImage';
+import { assertEditSavesAndSurvivesReload } from './flows/indexadorEditSave';
 import { assertPreviewRendersGrhsAndAnimations } from './flows/indexadorPreview';
 import { assertSearchJumpsToTypedId } from './flows/indexadorSearch';
 
@@ -26,4 +27,10 @@ test('indexador: searching an id jumps to it in the targeted índice', async ({
 	page,
 }) => {
 	await assertSearchJumpsToTypedId(page);
+});
+
+test('indexador: an edited entry is saved and survives a reload', async ({
+	page,
+}) => {
+	await assertEditSavesAndSurvivesReload(page);
 });

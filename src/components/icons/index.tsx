@@ -10,6 +10,7 @@ import { CodeIcon } from './CodeIcon';
 import { CopyIcon } from './CopyIcon';
 import { DatsIcon } from './DatsIcon';
 import { DownloadIcon } from './DownloadIcon';
+import { EditIcon } from './EditIcon';
 import { ErrorFilledIcon } from './ErrorFilledIcon';
 import { ErrorOutlineIcon } from './ErrorOutlineIcon';
 import { EyeIcon } from './EyeIcon';
@@ -44,6 +45,7 @@ export {
 	CopyIcon,
 	DatsIcon,
 	DownloadIcon,
+	EditIcon,
 	ErrorFilledIcon,
 	ErrorOutlineIcon,
 	EyeIcon,
@@ -79,6 +81,7 @@ export const icons = {
 	CopyIcon,
 	DatsIcon,
 	DownloadIcon,
+	EditIcon,
 	ErrorFilledIcon,
 	ErrorOutlineIcon,
 	EyeIcon,

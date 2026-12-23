@@ -98,6 +98,7 @@ describe('IndiceList', () => {
 				name="graficos"
 				selectedId={null}
 				onSelect={vi.fn()}
+				onEdit={vi.fn()}
 			/>,
 		);
 		const rows = screen.getAllByRole('button');
@@ -113,6 +114,7 @@ describe('IndiceList', () => {
 				name="graficos"
 				selectedId={null}
 				onSelect={vi.fn()}
+				onEdit={vi.fn()}
 			/>,
 		);
 		expect(
@@ -129,6 +131,7 @@ describe('IndiceList', () => {
 				name="graficos"
 				selectedId={null}
 				onSelect={vi.fn()}
+				onEdit={vi.fn()}
 			/>,
 		);
 		const viewport = getViewport(GRAFICOS_LIST_TITLE);
@@ -153,6 +156,7 @@ describe('IndiceList', () => {
 				name="cabezas"
 				selectedId={null}
 				onSelect={onSelect}
+				onEdit={vi.fn()}
 			/>,
 		);
 		await user.click(screen.getByRole('button', { name: '2' }));
@@ -168,6 +172,7 @@ describe('IndiceList', () => {
 				name="cabezas"
 				selectedId={2}
 				onSelect={vi.fn()}
+				onEdit={vi.fn()}
 			/>,
 		);
 		expect(screen.getByRole('button', { name: '2' })).toHaveAttribute(
@@ -187,6 +192,7 @@ describe('IndiceList', () => {
 				name="cabezas"
 				selectedId={null}
 				onSelect={onSelect}
+				onEdit={vi.fn()}
 			/>,
 		);
 		fireEvent.keyDown(getViewport(INDICE_LABELS.cabezas), {
@@ -205,6 +211,7 @@ describe('IndiceList', () => {
 				name="cabezas"
 				selectedId={2}
 				onSelect={onSelect}
+				onEdit={vi.fn()}
 			/>,
 		);
 		fireEvent.keyDown(getViewport(INDICE_LABELS.cabezas), {
@@ -223,6 +230,7 @@ describe('IndiceList', () => {
 				name="cabezas"
 				selectedId={2}
 				onSelect={onSelect}
+				onEdit={vi.fn()}
 			/>,
 		);
 		fireEvent.keyDown(getViewport(INDICE_LABELS.cabezas), {
@@ -238,6 +246,7 @@ describe('IndiceList', () => {
 				name="cabezas"
 				selectedId={1}
 				onSelect={onSelect}
+				onEdit={vi.fn()}
 			/>,
 		);
 		fireEvent.keyDown(getViewport(INDICE_LABELS.cabezas), {
@@ -254,6 +263,7 @@ describe('IndiceList', () => {
 				name="graficos"
 				selectedId={1}
 				onSelect={onSelect}
+				onEdit={vi.fn()}
 			/>,
 		);
 		await user.click(screen.getByRole('button', { name: '1' }));
@@ -278,6 +288,7 @@ describe('IndiceList', () => {
 				name="graficos"
 				selectedId={1}
 				onSelect={onSelect}
+				onEdit={vi.fn()}
 			/>,
 		);
 		await user.tab();
@@ -290,6 +301,7 @@ describe('IndiceList', () => {
 				name="graficos"
 				selectedId={2}
 				onSelect={onSelect}
+				onEdit={vi.fn()}
 			/>,
 		);
 		scrollTo(
@@ -311,6 +323,7 @@ describe('IndiceList', () => {
 				name="cascos"
 				selectedId={null}
 				onSelect={vi.fn()}
+				onEdit={vi.fn()}
 			/>,
 		);
 		expect(
@@ -327,6 +340,7 @@ describe('IndiceList', () => {
 				name="armas"
 				selectedId={null}
 				onSelect={vi.fn()}
+				onEdit={vi.fn()}
 			/>,
 		);
 		const labels = screen.getAllByRole('button').map((row) => {
@@ -343,6 +357,7 @@ describe('IndiceList', () => {
 				name="graficos"
 				selectedId={null}
 				onSelect={vi.fn()}
+				onEdit={vi.fn()}
 			/>,
 		);
 		expect(screen.queryByRole('button', { name: '3001' })).toBeNull();

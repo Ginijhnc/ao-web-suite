@@ -48,10 +48,23 @@ export const graficosViewportStyle = css`
 	}
 `;
 
+export const rowStyle = css`
+	display: flex;
+	height: ${INDICE_ROW_HEIGHT_PX}px;
+
+	&:hover {
+		background-color: ${theme.palette.primary.main};
+	}
+
+	&:has(> [aria-pressed='true']) {
+		background-color: ${theme.palette.neutral.main};
+	}
+`;
+
 export const rowButtonStyle = css`
 	display: block;
-	width: 100%;
-	height: ${INDICE_ROW_HEIGHT_PX}px;
+	flex: 1;
+	min-width: 0;
 	padding: 0 0.6em;
 	border: none;
 	background: none;
@@ -64,12 +77,28 @@ export const rowButtonStyle = css`
 	overflow: hidden;
 	text-overflow: ellipsis;
 	cursor: pointer;
+`;
 
-	&:hover {
-		background-color: ${theme.palette.primary.main};
+export const editButtonStyle = css`
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	aspect-ratio: 1;
+	height: 100%;
+	padding: 0;
+	border: none;
+	background: none;
+	cursor: pointer;
+
+	svg {
+		width: 0.85rem;
+		height: 0.85rem;
+		fill: ${theme.palette.text.secondary};
 	}
 
-	&[aria-pressed='true'] {
-		background-color: ${theme.palette.neutral.main};
+	&:hover svg,
+	&:focus-visible svg {
+		fill: ${theme.palette.text.primary};
 	}
 `;

@@ -38,6 +38,30 @@ const scrollToRow = async (
 	await scrollUntilRendered(page, row, MAX_SCROLL_ATTEMPTS);
 };
 
+const getEditDialog = (page: Page): Locator => {
+	return page.getByRole('dialog', { name: /^Editar índice/i });
+};
+
+const clickEditPencil = async (
+	page: Page,
+	listTitle: string,
+	id: number,
+): Promise<Locator> => {
+	const list = getList(page, listTitle);
+	// an empty entry reads "2 - (VACÍO)", and 2 must not match 20
+	const row = list.getByRole('button', {
+		name: new RegExp(`^${id}( - |$)`),
+	});
+	await row.click();
+	const editButton = list.getByRole('button', {
+		name: `Editar índice ${id}`,
+	});
+	await editButton.click();
+	const dialog = getEditDialog(page);
+	await dialog.waitFor({ state: 'visible' });
+	return dialog;
+};
+
 const captureCanvasPng = async (canvas: Locator): Promise<Buffer> => {
 	const dataUrl = await canvas.evaluate((element: HTMLCanvasElement) => {
 		return element.toDataURL('image/png');
@@ -48,6 +72,8 @@ const captureCanvasPng = async (canvas: Locator): Promise<Buffer> => {
 export const IndexadorTestHelpers = {
 	getPreview,
 	getList,
+	getEditDialog,
+	clickEditPencil,
 	scrollToRow,
 	captureCanvasPng,
 };

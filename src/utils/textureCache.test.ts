@@ -2,8 +2,8 @@ import type {
 	GetResult,
 	GraphicFileName,
 	StoredGraphic,
+	StoreName,
 } from '@Types/database';
-import type { getGraphic } from '@Utils/database';
 import {
 	describe,
 	it,
@@ -15,9 +15,15 @@ import {
 } from 'vitest';
 import type * as TextureCache from './textureCache';
 
-const { getGraphicMock } = vi.hoisted(() => {
+const { getRecordMock } = vi.hoisted(() => {
 	return {
-		getGraphicMock: vi.fn<typeof getGraphic>(),
+		getRecordMock:
+			vi.fn<
+				(
+					storeName: StoreName,
+					name: string,
+				) => Promise<GetResult<StoredGraphic>>
+			>(),
 	};
 });
 
@@ -31,7 +37,7 @@ beforeAll(async () => {
 	vi.resetModules();
 	vi.doMock('@Utils/database', () => {
 		return {
-			getGraphic: getGraphicMock,
+			getRecord: getRecordMock,
 		};
 	});
 	textureCache = await import('./textureCache');
@@ -48,7 +54,7 @@ const asFileName = (name: string): GraphicFileName => {
 	return name as GraphicFileName;
 };
 
-/** A successful `getGraphic` result. Fake bytes: decoding is stubbed. */
+/** A successful graphic read. Fake bytes: decoding is stubbed. */
 const storedGraphic = (name: string): GetResult<StoredGraphic> => {
 	return {
 		success: true,
@@ -63,11 +69,12 @@ const storedGraphic = (name: string): GetResult<StoredGraphic> => {
 };
 
 /**
- * Calls to `getGraphic` for one file, which is how many times the cache
- * read it from IndexedDB: the way tests see cache hits and misses.
+ * Reads of one file from the graphics store, which is how many times
+ * the cache read it from IndexedDB: the way tests see cache hits and
+ * misses.
  */
 const readsOf = (name: string): number => {
-	return getGraphicMock.mock.calls.filter(([fileName]) => {
+	return getRecordMock.mock.calls.filter(([, fileName]) => {
 		return fileName === name;
 	}).length;
 };
@@ -97,7 +104,7 @@ const loadInSequence = (
 beforeEach(() => {
 	vi.clearAllMocks();
 	textureCache.clearTextureCache();
-	getGraphicMock.mockImplementation((name: string) => {
+	getRecordMock.mockImplementation((_storeName, name) => {
 		return Promise.resolve(storedGraphic(name));
 	});
 	vi.stubGlobal(
@@ -137,7 +144,7 @@ describe('loadSpriteTextures', () => {
 	});
 
 	it('names the file when the IDB read fails and retries on the next request', async () => {
-		getGraphicMock.mockResolvedValueOnce({
+		getRecordMock.mockResolvedValueOnce({
 			success: false,
 			error: new Error('not found'),
 		});
@@ -191,7 +198,7 @@ describe('preloadTexture', () => {
 	});
 
 	it('rejects with the file name so the failure can be logged, and a sprite retries it', async () => {
-		getGraphicMock.mockResolvedValueOnce({
+		getRecordMock.mockResolvedValueOnce({
 			success: false,
 			error: new Error('not found'),
 		});

@@ -67,6 +67,20 @@ export const INDICE_SCHEMAS = {
 	[INDICES_NAMES.GRAFICOS]: graficosIndiceSchema,
 } as const satisfies Record<IndiceName, z.ZodType>;
 
+/**
+ * Maps each índice name to the schema of a single entry, so an entry
+ * edited in the Indexador is checked with the same rules as an upload.
+ */
+export const INDICE_ENTRY_SCHEMAS = {
+	[INDICES_NAMES.ARMAS]: directionalEntrySchema,
+	[INDICES_NAMES.CABEZAS]: directionalEntrySchema,
+	[INDICES_NAMES.CASCOS]: directionalEntrySchema,
+	[INDICES_NAMES.CUERPOS]: cuerposEntrySchema,
+	[INDICES_NAMES.ESCUDOS]: directionalEntrySchema,
+	[INDICES_NAMES.FXS]: fxsEntrySchema,
+	[INDICES_NAMES.GRAFICOS]: graficosEntrySchema,
+} as const satisfies Record<IndiceName, z.ZodType>;
+
 export type IndiceEntriesByName = {
 	[K in IndiceName]: z.infer<(typeof INDICE_SCHEMAS)[K]>;
 };
@@ -103,3 +117,4 @@ export type GraficosAnimationEntry = z.infer<
 	typeof graficosAnimationEntrySchema
 >;
 export type GraficosEntry = GraficosIndice[number];
+export type FxsEntry = FxsIndice[number];

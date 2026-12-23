@@ -1,11 +1,16 @@
+import { useState } from 'react';
 import { SIDE_INDICES_ORDER } from '@Constants/indexador';
 import { INDICES_NAMES } from '@Constants/indices';
 import { useIndexadorSearch } from '@Features/indexador/_hooks/useIndexadorSearch';
 import { useIndexadorTextures } from '@Features/indexador/_hooks/useIndexadorTextures';
-import { useIndiceSelection } from '@Features/indexador/_hooks/useIndiceSelection';
+import {
+	useIndiceSelection,
+	type IndiceSelection,
+} from '@Features/indexador/_hooks/useIndiceSelection';
 import { GrhPreview } from '../GrhPreview';
 import { IndexadorFooter } from '../IndexadorFooter';
 import { IndexadorSearchBar } from '../IndexadorSearchBar';
+import { IndiceEditDialog } from '../IndiceEditDialog';
 import { IndiceList } from '../IndiceList';
 import {
 	graficosAreaStyle,
@@ -19,6 +24,7 @@ export const IndexadorLayout = (): React.ReactElement => {
 	const { selection, getSelectedEntryId, selectEntry } =
 		useIndiceSelection();
 	const search = useIndexadorSearch(selectEntry);
+	const [editing, setEditing] = useState<IndiceSelection | null>(null);
 	useIndexadorTextures();
 
 	return (
@@ -32,6 +38,7 @@ export const IndexadorLayout = (): React.ReactElement => {
 							name={name}
 							selectedId={getSelectedEntryId(name)}
 							onSelect={selectEntry}
+							onEdit={setEditing}
 						/>
 					);
 				})}
@@ -66,6 +73,15 @@ export const IndexadorLayout = (): React.ReactElement => {
 				</section>
 			</div>
 			<IndexadorFooter />
+			{editing && (
+				<IndiceEditDialog
+					key={`${editing.indice}-${editing.id}`}
+					selection={editing}
+					onClose={() => {
+						setEditing(null);
+					}}
+				/>
+			)}
 		</div>
 	);
 };

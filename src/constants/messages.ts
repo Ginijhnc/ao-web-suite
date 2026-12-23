@@ -1,3 +1,6 @@
+/* Goes here: user-facing sentences like toasts, dialogs, input and form
+   helper texts. */
+
 import type { FileType } from '@Constants/database';
 import { DAT_NAMES } from '@Constants/dats';
 import { INDICES_NAMES } from '@Constants/indices';
@@ -79,6 +82,25 @@ export const INDICES_MESSAGES = {
 	DUPLICATE_FIELDS: (fileName: string) => {
 		return `"${fileName}" contiene campos duplicados dentro de una misma entrada. Revisá los logs para más información.`;
 	},
+} as const;
+
+export const INDEXADOR_MESSAGES = {
+	EDIT_SAVE_SUCCESS: (id: number) => {
+		return `El índice ${id} fue guardado correctamente.`;
+	},
+	EDIT_SAVE_ERROR:
+		'No se pudo guardar el índice. Revisá los logs para más información.',
+	DISCARD_CONFIRM:
+		'Hay cambios sin guardar en este índice. Si cerrás ahora se van a perder.',
+} as const;
+
+/** Helper texts under any form field with an error, not tied to a feature. */
+export const FORM_MESSAGES = {
+	REQUIRED: 'Campo obligatorio.',
+	NOT_INTEGER: 'Debe ser un número entero.',
+	INVALID: 'Valor inválido.',
+	NOT_POSITIVE: 'Debe ser mayor a 0.',
+	NEGATIVE: 'No puede ser negativo.',
 } as const;
 
 export const DATS_MESSAGES = {

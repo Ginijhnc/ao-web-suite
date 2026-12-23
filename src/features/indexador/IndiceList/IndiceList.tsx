@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { EditIcon } from '@Components/icons';
 import { Text } from '@Components/Text';
 import {
 	ANIMATION_TAG,
@@ -17,9 +18,11 @@ import { useVirtualList } from '@Hooks/useVirtualList';
 import { useIndice } from '@Stores/indicesStore';
 import { IndiceIcon } from '../IndiceIcon';
 import {
+	editButtonStyle,
 	graficosViewportStyle,
 	headerStyle,
 	rowButtonStyle,
+	rowStyle,
 	sectionStyle,
 	sideViewportStyle,
 	viewportStyle,
@@ -30,9 +33,11 @@ const IndiceRow = ({
 	label,
 	selected,
 	onSelect,
+	onEdit,
+	editLabel,
 }: IndiceRowProps): React.ReactElement => {
 	return (
-		<li>
+		<li className={rowStyle}>
 			<button
 				type="button"
 				aria-pressed={selected}
@@ -41,6 +46,17 @@ const IndiceRow = ({
 			>
 				{label}
 			</button>
+			{selected && onEdit && (
+				<button
+					type="button"
+					className={editButtonStyle}
+					aria-label={editLabel}
+					title="Editar índice"
+					onClick={onEdit}
+				>
+					<EditIcon aria-hidden />
+				</button>
+			)}
 		</li>
 	);
 };
@@ -49,6 +65,7 @@ export const IndiceList = ({
 	name,
 	selectedId,
 	onSelect,
+	onEdit,
 	ref,
 }: IndiceListProps): React.ReactElement => {
 	const indice = useIndice(name);
@@ -124,6 +141,16 @@ export const IndiceList = ({
 									onSelect={() => {
 										selectEntry(entry.id);
 									}}
+									onEdit={
+										onEdit &&
+										(() => {
+											onEdit({
+												indice: name,
+												id: entry.id,
+											});
+										})
+									}
+									editLabel={`Editar índice ${entry.id}`}
 								/>
 							);
 						})}
