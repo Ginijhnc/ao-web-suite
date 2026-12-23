@@ -53,6 +53,7 @@ const theme = createTheme({
 		text: {
 			primary: 'hsl(0, 0%, 88%)',
 			secondary: 'hsl(40, 5%, 70%)',
+			disabled: 'hsl(40, 5%, 70%, 50%)',
 		},
 		background: {
 			paper: 'hsl(25, 20%, 12%, 20%)',
@@ -97,6 +98,10 @@ const theme = createTheme({
 						'& .MuiInputLabel-root': {
 							fontSize: '0.875rem',
 						},
+						'& .MuiInputLabel-root.Mui-focused:not(.Mui-error)':
+							{
+								color: t.palette.text.primary,
+							},
 						'& .MuiOutlinedInput-notchedOutline': {
 							borderColor: t.palette.neutral.main,
 							transition: 'border-color 0.1s',

@@ -1,10 +1,11 @@
 import type { IndiceName } from '@Constants/indices';
-import type { ParsedIndice } from '@Helpers/indices';
+import type { IndiceEntry, ParsedIndice } from '@Helpers/indices';
 import { create } from 'zustand';
 
 type IndicesActions = {
 	setIndices: (indices: ReadonlyArray<ParsedIndice>) => void;
 	upsertIndices: (indices: ReadonlyArray<ParsedIndice>) => void;
+	updateEntry: (name: IndiceName, entry: IndiceEntry) => void;
 	clear: () => void;
 };
 
@@ -34,6 +35,18 @@ export const useIndicesStore = create<IndicesState>()((set, get) => {
 				for (const indice of indices) {
 					map.set(indice.name, indice);
 				}
+				set({ indices: map });
+			},
+			updateEntry: (name, entry) => {
+				const current = get().indices.get(name);
+				if (!current) {
+					return;
+				}
+				const entries = current.entries.map((existing) => {
+					return existing.id === entry.id ? entry : existing;
+				});
+				const map = new Map(get().indices);
+				map.set(name, { name, entries } as ParsedIndice);
 				set({ indices: map });
 			},
 			clear: () => {

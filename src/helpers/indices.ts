@@ -33,6 +33,15 @@ export const stripZeroSentinels = (
 /** A single entry of any índice. */
 export type IndiceEntry = ParsedIndice['entries'][number];
 
+/* Every field name that any índice entry can have. Lets the field
+   labels and form rows be checked by the compiler, so a typo or a
+   renamed field fails to build. */
+export type IndiceEntryField = IndiceEntry extends infer E
+	? E extends unknown
+		? keyof E
+		: never
+	: never;
+
 /** Parsed and zero-stripped content of a single índice file. */
 export type ParsedIndice = ValueOf<{
 	[K in IndiceName]: { name: K; entries: IndiceEntriesByName[K] };
