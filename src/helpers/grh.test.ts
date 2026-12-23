@@ -1,10 +1,15 @@
 import type { ParsedIndice } from '@Helpers/indices';
 import type { FileMeta } from '@Types/database';
-import type { GraficosIndice, GrhId } from '@Types/indices';
+import type {
+	GraficosIndice,
+	GraficosStaticEntry,
+	GrhId,
+} from '@Types/indices';
 import { describe, it, expect } from 'vitest';
 import {
 	formatPreviewIssue,
 	getEntriesById,
+	getDrawableFrame,
 	getFrameIndex,
 	getGraphicFileName,
 	getMostUsedGraphicFileNames,
@@ -132,6 +137,45 @@ describe('resolveGrh', () => {
 
 	it('returns null for an id missing from graficos', () => {
 		expect(resolveGrh(graficos, asGrhId(999))).toBeNull();
+	});
+});
+
+describe('getDrawableFrame', () => {
+	const a1Image = { width: 3916, height: 2633 };
+	const grh1 = {
+		id: 1,
+		grafico: 'a1',
+		offX: 1273,
+		offY: 1664,
+		width: 32,
+		height: 32,
+	} as GraficosStaticEntry;
+
+	it('keeps a crop that fits inside its image', () => {
+		expect(getDrawableFrame(grh1, a1Image)).toEqual(grh1);
+	});
+
+	it('trims a crop that goes past the right edge of its image', () => {
+		const frame = { ...grh1, offX: 1530, width: 32424 };
+		expect(getDrawableFrame(frame, a1Image).width).toBe(2386);
+	});
+
+	it('trims a crop that goes past the bottom edge of its image', () => {
+		const frame = { ...grh1, height: 2000 };
+		expect(getDrawableFrame(frame, a1Image).height).toBe(969);
+	});
+
+	it('draws nothing when the offset starts outside its image', () => {
+		const frame = { ...grh1, offX: 4000, offY: 3000 };
+		expect(getDrawableFrame(frame, a1Image)).toMatchObject({
+			width: 0,
+			height: 0,
+		});
+	});
+
+	it('keeps the frame as is while its image is not loaded', () => {
+		const frame = { ...grh1, width: 32424 };
+		expect(getDrawableFrame(frame, undefined)).toEqual(frame);
 	});
 });
 

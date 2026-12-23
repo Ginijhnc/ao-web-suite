@@ -1,5 +1,5 @@
 import type { GrhCanvasProps } from '@Features/indexador/GrhSprite/GrhSprite.types';
-import { getFrameIndex } from '@Helpers/grh';
+import { getDrawableFrame, getFrameIndex } from '@Helpers/grh';
 import { log } from '@Utils/logger';
 
 export const useGrhAnimation = ({
@@ -7,13 +7,20 @@ export const useGrhAnimation = ({
 	frameFileNames,
 	textures,
 }: GrhCanvasProps) => {
+	const frames = grh.frames.map((frame, index) => {
+		const fileName = frameFileNames[index];
+		return getDrawableFrame(
+			frame,
+			fileName === undefined ? undefined : textures.get(fileName),
+		);
+	});
 	const width = Math.max(
-		...grh.frames.map((frame) => {
+		...frames.map((frame) => {
 			return frame.width;
 		}),
 	);
 	const height = Math.max(
-		...grh.frames.map((frame) => {
+		...frames.map((frame) => {
 			return frame.height;
 		}),
 	);
@@ -31,7 +38,7 @@ export const useGrhAnimation = ({
 		let warnedMissingBitmap = false;
 
 		const drawFrame = (index: number) => {
-			const frame = grh.frames[index];
+			const frame = frames[index];
 			const fileName = frameFileNames[index];
 			const bitmap =
 				fileName === undefined

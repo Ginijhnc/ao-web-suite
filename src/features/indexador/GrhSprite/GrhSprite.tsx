@@ -99,46 +99,45 @@ export const GrhSprite = ({
 	const spriteKey = `grh-${grhId}`;
 	const decoded = getDecodedSpriteTextures(spriteKey, uniqueFileNames);
 
-	if (decoded) {
-		return (
-			<div className={cellStyle}>
-				<GrhCanvas
-					grh={grh}
-					frameFileNames={frameFileNames}
-					textures={decoded}
-				/>
-			</div>
-		);
-	}
-
-	const request = loadSpriteTextures(spriteKey, uniqueFileNames);
-
 	return (
 		<div className={cellStyle}>
 			<ErrorBoundary
+				key={spriteKey}
 				fallback={() => {
-					/* texture failed to load: IDB read error, missing record or a
-					corrupt image that createImageBitmap could not decode */
+					/* the texture could not be loaded (IDB read error, missing
+					record or an image createImageBitmap could not decode) or
+					the canvas could not draw it */
 					return (
-						<SpriteMessage text="No se pudo cargar el gráfico." />
+						<SpriteMessage text="No se pudo mostrar el gráfico." />
 					);
 				}}
 			>
-				<Suspense
-					fallback={
-						<Spinner
-							size={3}
-							color={theme.palette.text.secondary}
-							className={spinnerStyle}
-						/>
-					}
-				>
-					<SuspendedGrhCanvas
+				{decoded ? (
+					<GrhCanvas
 						grh={grh}
 						frameFileNames={frameFileNames}
-						request={request}
+						textures={decoded}
 					/>
-				</Suspense>
+				) : (
+					<Suspense
+						fallback={
+							<Spinner
+								size={3}
+								color={theme.palette.text.secondary}
+								className={spinnerStyle}
+							/>
+						}
+					>
+						<SuspendedGrhCanvas
+							grh={grh}
+							frameFileNames={frameFileNames}
+							request={loadSpriteTextures(
+								spriteKey,
+								uniqueFileNames,
+							)}
+						/>
+					</Suspense>
+				)}
 			</ErrorBoundary>
 		</div>
 	);
