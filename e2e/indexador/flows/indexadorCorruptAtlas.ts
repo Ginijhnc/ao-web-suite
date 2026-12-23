@@ -52,7 +52,7 @@ export const assertCorruptAtlasShowsError = async (
 
 	const preview = IndexadorTestHelpers.getPreview(page);
 	await expect(
-		preview.getByText('No se pudo cargar el gráfico.'),
+		preview.getByText('No se pudo mostrar el gráfico.'),
 	).toBeVisible();
 	await GeneralTestHelpers.assertLastLogContains(page, 'error', 'a1');
 

@@ -123,6 +123,25 @@ export const getFrameIndex = (
 };
 
 /**
+ * The part of a frame its image can provide. A crop past the image
+ * edge has nothing to draw there, and sizing the canvas from it could
+ * go beyond what the browser is able to allocate.
+ */
+export const getDrawableFrame = (
+	frame: GraficosStaticEntry,
+	image: Pick<ImageBitmap, 'width' | 'height'> | undefined,
+): GraficosStaticEntry => {
+	if (!image) {
+		return frame;
+	}
+	const availableWidth = image.width - frame.offX;
+	const availableHeight = image.height - frame.offY;
+	const width = Math.max(0, Math.min(frame.width, availableWidth));
+	const height = Math.max(0, Math.min(frame.height, availableHeight));
+	return { ...frame, width, height };
+};
+
+/**
  * Tells whether an entry points to no graphic at all: every direction,
  * or the fx animacion, is Grh 0. These are free slots of the índice,
  * so the list tags them instead of hiding them.
