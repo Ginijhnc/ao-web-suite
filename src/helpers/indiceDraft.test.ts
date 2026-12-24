@@ -1,5 +1,5 @@
 import { INDICES_NAMES } from '@Constants/indices';
-import { FORM_MESSAGES } from '@Constants/messages';
+import { FORM_MESSAGES, INDEXADOR_MESSAGES } from '@Constants/messages';
 import type { IndiceEntry } from '@Helpers/indices';
 import type { GraficosIndice } from '@Types/indices';
 import { describe, expect, it } from 'vitest';
@@ -44,7 +44,7 @@ const graficos = [
 	{ id: 25, frames: [15, 16], velocidad: 555.5555 },
 ] as GraficosIndice;
 
-const [grh1] = graficos as ReadonlyArray<IndiceEntry>;
+const [grh1, grh9, , , grh25] = graficos as ReadonlyArray<IndiceEntry>;
 
 // weapons point to walk animations
 const arma1 = {
@@ -86,6 +86,55 @@ const check = ({ name, original, changes = {} }: CheckOptions) => {
 
 describe('checkDraft', () => {
 	describe('reading the draft back', () => {
+		it('gives back the same static Grh when nothing changed', () => {
+			const result = check({
+				name: INDICES_NAMES.GRAFICOS,
+				original: grh1,
+			});
+			expect(result.errors).toEqual({});
+			expect(result.entry).toEqual(grh1);
+		});
+
+		it('keeps a numeric grafico a number', () => {
+			const result = check({
+				name: INDICES_NAMES.GRAFICOS,
+				original: grh9,
+				changes: { offX: '2' },
+			});
+			expect(result.entry).toMatchObject({
+				grafico: 14034,
+				offX: 2,
+			});
+		});
+
+		it('saves a grafico made of digits as a number, even over an atlas name', () => {
+			const result = check({
+				name: INDICES_NAMES.GRAFICOS,
+				original: grh1,
+				changes: { grafico: '14034' },
+			});
+			expect(result.entry).toMatchObject({ grafico: 14034 });
+		});
+
+		it('requires css on an entry that has one', () => {
+			const result = check({
+				name: INDICES_NAMES.GRAFICOS,
+				original: grh1,
+				changes: { css: '' },
+			});
+			expect(result.errors).toEqual({ css: FORM_MESSAGES.REQUIRED });
+			expect(result.entry).toBeNull();
+		});
+
+		it('reads frames written as a comma-separated list', () => {
+			const result = check({
+				name: INDICES_NAMES.GRAFICOS,
+				original: grh25,
+				changes: { frames: '16, 15,16' },
+			});
+			expect(result.entry).toMatchObject({ frames: [16, 15, 16] });
+		});
+
 		it('accepts a negative head offset on a cuerpo', () => {
 			const result = check({
 				name: INDICES_NAMES.CUERPOS,
@@ -117,6 +166,57 @@ describe('checkDraft', () => {
 				up: FORM_MESSAGES.REQUIRED,
 			});
 			expect(result.entry).toBeNull();
+		});
+
+		it('rejects a decimal in a whole number field', () => {
+			const result = check({
+				name: INDICES_NAMES.GRAFICOS,
+				original: grh1,
+				changes: { offX: '1.5' },
+			});
+			expect(result.errors).toEqual({
+				offX: FORM_MESSAGES.NOT_INTEGER,
+			});
+		});
+
+		it('accepts a decimal velocidad but not text', () => {
+			const decimal = check({
+				name: INDICES_NAMES.GRAFICOS,
+				original: grh25,
+				changes: { velocidad: '300.5' },
+			});
+			const text = check({
+				name: INDICES_NAMES.GRAFICOS,
+				original: grh25,
+				changes: { velocidad: 'rápido' },
+			});
+			expect(decimal.errors).toEqual({});
+			expect(text.errors).toEqual({
+				velocidad: FORM_MESSAGES.NOT_NUMBER,
+			});
+		});
+
+		it('asks for a dot when a decimal velocidad is typed with a comma', () => {
+			const result = check({
+				name: INDICES_NAMES.GRAFICOS,
+				original: grh25,
+				changes: { velocidad: '555,66' },
+			});
+			expect(result.errors).toEqual({
+				velocidad: FORM_MESSAGES.DECIMAL_COMMA,
+			});
+		});
+
+		it('rejects frames with an empty item', () => {
+			const result = check({
+				name: INDICES_NAMES.GRAFICOS,
+				original: grh25,
+				changes: { frames: '15,,16' },
+			});
+			expect(result.errors).toEqual({
+				frames: INDEXADOR_MESSAGES.EDIT_FIELD_ERRORS
+					.INVALID_FRAMES,
+			});
 		});
 	});
 });

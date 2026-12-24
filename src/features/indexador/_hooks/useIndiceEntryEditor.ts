@@ -1,8 +1,16 @@
 import { useState } from 'react';
-import { INDICE_FIELD_ROWS, type FieldRows } from '@Constants/indexador';
-import type { IndiceName } from '@Constants/indices';
+import {
+	GRAFICOS_ANIMATION_FIELD_ROWS,
+	INDICE_FIELD_ROWS,
+	type FieldRows,
+} from '@Constants/indexador';
+import { INDICES_NAMES, type IndiceName } from '@Constants/indices';
 import { INDEXADOR_MESSAGES } from '@Constants/messages';
-import { getEntriesById, getEntryGrhIds } from '@Helpers/grh';
+import {
+	getEntriesById,
+	getEntryGrhIds,
+	isAnimationEntry,
+} from '@Helpers/grh';
 import {
 	checkDraft,
 	dropLeadingZeros,
@@ -17,10 +25,13 @@ import type {
 	ParsedIndice,
 } from '@Helpers/indices';
 import { useIndice } from '@Stores/indicesStore';
+import type { GraficosEntry, GraficosIndice } from '@Types/indices';
 import { saveIndiceEntry } from '@Utils/indiceEdits';
 import { log } from '@Utils/logger';
 import { Toast } from '@Utils/toast';
 import type { IndiceSelection } from './useIndiceSelection';
+
+const EMPTY_GRAFICOS: GraficosIndice = [];
 
 /**
  * The rows of inputs for an entry. css only shows up when the entry
@@ -29,6 +40,9 @@ import type { IndiceSelection } from './useIndiceSelection';
  * https://github.com/horacioMartinez/dakara-client/blob/master/tools/misc/spritesheet%20a%20grh%20conversor/spritesheet_a_grh_generator.py
  */
 const getFieldRows = (name: IndiceName, entry: IndiceEntry): FieldRows => {
+	if (isAnimationEntry(entry)) {
+		return GRAFICOS_ANIMATION_FIELD_ROWS;
+	}
 	return INDICE_FIELD_ROWS[name]
 		.map((row) => {
 			return row.filter((field) => {
@@ -48,6 +62,14 @@ const findEntry = (
 		return undefined;
 	}
 	return getEntriesById<IndiceEntry>(indice.entries).get(id);
+};
+
+const getGraficosEntries = (
+	graficos: ParsedIndice | undefined,
+): GraficosIndice => {
+	return graficos?.name === INDICES_NAMES.GRAFICOS
+		? graficos.entries
+		: EMPTY_GRAFICOS;
 };
 
 /** Whether any input differs from the saved entry. */
@@ -71,6 +93,29 @@ const pickTouchedErrors = (
 		}
 	}
 	return visible;
+};
+
+/**
+ * The preview draws Grhs from the graficos list in the store. While a
+ * Grh is being edited, it must draw the draft instead, so this returns
+ * a copy of that list with the edited Grh replaced by the draft. For
+ * other índices, or while nothing has changed yet, it returns
+ * undefined and the preview keeps using the store.
+ */
+const getGraficosOverride = (
+	selection: IndiceSelection,
+	graficos: GraficosIndice,
+	previewEntry: IndiceEntry,
+	isDirty: boolean,
+): GraficosIndice | undefined => {
+	if (selection.indice !== INDICES_NAMES.GRAFICOS || !isDirty) {
+		return undefined;
+	}
+	return graficos.map((existing) => {
+		return existing.id === previewEntry.id
+			? (previewEntry as GraficosEntry)
+			: existing;
+	});
 };
 
 /**
@@ -106,6 +151,7 @@ export const useIndiceEntryEditor = (
 	onSaved: () => void,
 ) => {
 	const indice = useIndice(selection.indice);
+	const graficos = getGraficosEntries(useIndice(INDICES_NAMES.GRAFICOS));
 	const entry = findEntry(indice, selection.id);
 
 	const [draft, setDraft] = useState<EntryDraft>(() => {
@@ -176,6 +222,12 @@ export const useIndiceEntryEditor = (
 		isDirty,
 		saving,
 		previewGrhIds: getEntryGrhIds(previewEntry),
+		graficosOverride: getGraficosOverride(
+			selection,
+			graficos,
+			previewEntry,
+			isDirty,
+		),
 		setField,
 		touchField,
 		handleSubmit,

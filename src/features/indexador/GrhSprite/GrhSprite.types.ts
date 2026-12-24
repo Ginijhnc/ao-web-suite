@@ -1,9 +1,14 @@
 import type { ResolvedGrh } from '@Helpers/grh';
 import type { GraphicFileName } from '@Types/database';
-import type { GrhId } from '@Types/indices';
+import type { GraficosIndice, GrhId } from '@Types/indices';
 
 export type GrhSpriteProps = {
 	grhId: GrhId;
+	/**
+	 * Graficos entries to draw from instead of the stored ones. The edit
+	 * dialog passes the draft's.
+	 */
+	graficosOverride?: GraficosIndice;
 };
 
 export type SpriteMessageProps = {

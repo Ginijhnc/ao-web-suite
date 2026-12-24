@@ -40,6 +40,7 @@ type InputMode = React.HTMLAttributes<HTMLInputElement>['inputMode'];
    can be negative and a numeric pad may have no minus key, so they get
    the full keyboard. */
 const INPUT_MODES: Partial<Record<IndiceEntryField, InputMode>> = {
+	grafico: 'text',
 	velocidad: 'decimal',
 	frames: 'text',
 	offX: 'text',
@@ -196,6 +197,7 @@ export const IndiceEditDialog = ({
 							directional={isDirectionalIndice(
 								selection.indice,
 							)}
+							graficosOverride={editor.graficosOverride}
 						/>
 					</section>
 					<IndiceEditFields editor={editor} />

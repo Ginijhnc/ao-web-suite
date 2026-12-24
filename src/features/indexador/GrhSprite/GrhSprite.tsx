@@ -67,6 +67,7 @@ const SuspendedGrhCanvas = ({
  */
 export const GrhSprite = ({
 	grhId,
+	graficosOverride,
 }: GrhSpriteProps): React.ReactElement => {
 	const graficos = useIndice(INDICES_NAMES.GRAFICOS);
 	const files = useGraphicsFiles();
@@ -75,7 +76,11 @@ export const GrhSprite = ({
 		return <div className={cellStyle} />;
 	}
 
-	const sprite = getSpriteImages(graficos.entries, files, grhId);
+	const sprite = getSpriteImages(
+		graficosOverride ?? graficos.entries,
+		files,
+		grhId,
+	);
 
 	if (sprite.status === 'no-grh') {
 		return (
@@ -96,7 +101,8 @@ export const GrhSprite = ({
 	}
 
 	const { grh, frameFileNames, uniqueFileNames } = sprite;
-	const spriteKey = `grh-${grhId}`;
+	// file names in the key, so an edited grafico never reuses old textures
+	const spriteKey = `grh-${grhId}-${uniqueFileNames.join('|')}`;
 	const decoded = getDecodedSpriteTextures(spriteKey, uniqueFileNames);
 
 	return (

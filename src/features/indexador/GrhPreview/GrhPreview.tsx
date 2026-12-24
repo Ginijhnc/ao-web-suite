@@ -13,6 +13,7 @@ import type { GrhPreviewProps } from './GrhPreview.types';
 export const GrhPreview = ({
 	grhIds,
 	directional,
+	graficosOverride,
 }: GrhPreviewProps): React.ReactElement => {
 	return (
 		<div
@@ -25,6 +26,7 @@ export const GrhPreview = ({
 					<GrhSprite
 						key={directional ? DIRECTION_ORDER[index] : grhId}
 						grhId={grhId}
+						graficosOverride={graficosOverride}
 					/>
 				);
 			})}

@@ -92,12 +92,19 @@ export const INDEXADOR_MESSAGES = {
 		'No se pudo guardar el índice. Revisá los logs para más información.',
 	DISCARD_CONFIRM:
 		'Hay cambios sin guardar en este índice. Si cerrás ahora se van a perder.',
+	/** Helper texts under a field of the índice edit dialog that has an error. */
+	EDIT_FIELD_ERRORS: {
+		INVALID_FRAMES:
+			'Debe ser una lista de números separados por comas.',
+	},
 } as const;
 
 /** Helper texts under any form field with an error, not tied to a feature. */
 export const FORM_MESSAGES = {
 	REQUIRED: 'Campo obligatorio.',
 	NOT_INTEGER: 'Debe ser un número entero.',
+	NOT_NUMBER: 'Debe ser un número.',
+	DECIMAL_COMMA: 'Usá punto para los decimales, por ejemplo 222.2222',
 	INVALID: 'Valor inválido.',
 	NOT_POSITIVE: 'Debe ser mayor a 0.',
 	NEGATIVE: 'No puede ser negativo.',
