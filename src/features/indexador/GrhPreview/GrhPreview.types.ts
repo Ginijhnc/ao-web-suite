@@ -1,5 +1,6 @@
-import type { IndiceSelection } from '@Features/indexador/_hooks/useIndiceSelection';
+import type { GrhId } from '@Types/indices';
 
 export type GrhPreviewProps = {
-	selection: IndiceSelection;
+	grhIds: ReadonlyArray<GrhId>;
+	directional: boolean;
 };

@@ -13,8 +13,10 @@ import {
 } from '@Constants/indexador';
 import { INDEXADOR_MESSAGES } from '@Constants/messages';
 import { useIndiceEntryEditor } from '@Features/indexador/_hooks/useIndiceEntryEditor';
+import { isDirectionalIndice } from '@Helpers/grh';
 import type { IndiceEntryField } from '@Helpers/indices';
 import TextField from '@mui/material/TextField';
+import { GrhPreview } from '../GrhPreview';
 import {
 	bodyStyle,
 	fieldRowStyle,
@@ -22,6 +24,7 @@ import {
 	formStyle,
 	helperTextStyle,
 	idFieldStyle,
+	previewStyle,
 	titleStyle,
 } from './IndiceEditDialog.styles';
 import type {
@@ -147,8 +150,8 @@ const IndiceEditFields = ({
 };
 
 /**
- * Edits the values of one índice entry and saves them once every
- * value is valid.
+ * Edits the values of one índice entry, with a live preview of the
+ * changes, and saves them once every value is valid.
  */
 export const IndiceEditDialog = ({
 	selection,
@@ -184,6 +187,17 @@ export const IndiceEditDialog = ({
 					}}
 					noValidate
 				>
+					<section
+						className={previewStyle}
+						aria-label="Vista previa"
+					>
+						<GrhPreview
+							grhIds={editor.previewGrhIds}
+							directional={isDirectionalIndice(
+								selection.indice,
+							)}
+						/>
+					</section>
 					<IndiceEditFields editor={editor} />
 				</form>
 			</DialogBody>

@@ -8,6 +8,7 @@ import { INDICES_NAMES, type IndiceName } from '@Constants/indices';
 import type { IndiceEntry, ParsedIndice } from '@Helpers/indices';
 import type { FileMeta, GraphicFileName } from '@Types/database';
 import type {
+	FxsEntry,
 	GraficosAnimationEntry,
 	GraficosEntry,
 	GraficosIndice,
@@ -59,13 +60,33 @@ export const getEntriesById = <T extends { id: number }>(
 };
 
 /**
- * Narrows a graficos entry to an animation. Animations list frame ids
+ * Narrows an entry to a graficos animation. Animations list frame ids
  * instead of a texture region, so every renderer branches on this.
  */
-const isAnimationEntry = (
-	entry: GraficosEntry,
+export const isAnimationEntry = (
+	entry: IndiceEntry,
 ): entry is GraficosAnimationEntry => {
 	return 'frames' in entry;
+};
+
+/**
+ * Narrows an entry to a static Grh, the only kind that crops a region
+ * out of an image.
+ */
+export const isGraficosStaticEntry = (
+	entry: IndiceEntry,
+): entry is GraficosStaticEntry => {
+	return 'grafico' in entry;
+};
+
+/** Narrows any índice entry to a graficos one, static or animated. */
+const isGraficosEntry = (entry: IndiceEntry): entry is GraficosEntry => {
+	return isGraficosStaticEntry(entry) || isAnimationEntry(entry);
+};
+
+/** Narrows any índice entry to an fx, the only kind with an animacion field. */
+const isFxEntry = (entry: IndiceEntry): entry is FxsEntry => {
+	return 'animacion' in entry;
 };
 
 /**
@@ -147,10 +168,10 @@ export const getDrawableFrame = (
  * so the list tags them instead of hiding them.
  */
 export const isEmptyEntry = (entry: IndiceEntry): boolean => {
-	if ('frames' in entry || 'grafico' in entry) {
+	if (isGraficosEntry(entry)) {
 		return false;
 	}
-	if ('animacion' in entry) {
+	if (isFxEntry(entry)) {
 		return entry.animacion === EMPTY_GRH_ID;
 	}
 	return DIRECTION_ORDER.every((direction) => {
@@ -182,13 +203,23 @@ export const getPreviewGrhIds = (
 		// graficos is the only índice whose entry ids are Grh ids
 		return [id as GrhId];
 	}
-	if (indice.name === INDICES_NAMES.FXS) {
-		const entry = getEntriesById(indice.entries).get(id);
-		return entry ? [entry.animacion] : [];
+	const entry = getEntriesById<IndiceEntry>(indice.entries).get(id);
+	return entry ? getEntryGrhIds(entry) : [];
+};
+
+/**
+ * Same as getPreviewGrhIds, for an entry already in hand. The edit
+ * dialog passes its draft here, so the preview follows the inputs.
+ */
+export const getEntryGrhIds = (
+	entry: IndiceEntry,
+): ReadonlyArray<GrhId> => {
+	if (isGraficosEntry(entry)) {
+		// graficos is the only índice whose entry ids are Grh ids
+		return [entry.id];
 	}
-	const entry = getEntriesById(indice.entries).get(id);
-	if (!entry) {
-		return [];
+	if (isFxEntry(entry)) {
+		return [entry.animacion];
 	}
 	return DIRECTION_ORDER.map((direction) => {
 		return entry[direction];

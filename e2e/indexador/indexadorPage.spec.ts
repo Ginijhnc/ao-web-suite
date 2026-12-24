@@ -1,6 +1,7 @@
 import { test } from '@playwright/test';
 import { assertCorruptAtlasShowsError } from './flows/indexadorCorruptAtlas';
 import { assertCropPastImageDrawsTrimmed } from './flows/indexadorCropPastImage';
+import { assertEditPreviewShowsMissingGrh } from './flows/indexadorEditPreview';
 import { assertEditSavesAndSurvivesReload } from './flows/indexadorEditSave';
 import { assertPreviewRendersGrhsAndAnimations } from './flows/indexadorPreview';
 import { assertSearchJumpsToTypedId } from './flows/indexadorSearch';
@@ -33,4 +34,10 @@ test('indexador: an edited entry is saved and survives a reload', async ({
 	page,
 }) => {
 	await assertEditSavesAndSurvivesReload(page);
+});
+
+test('indexador: a missing Grh in the edit dialog empties the corresponding square', async ({
+	page,
+}) => {
+	await assertEditPreviewShowsMissingGrh(page);
 });

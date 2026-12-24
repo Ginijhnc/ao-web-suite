@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { INDICE_FIELD_ROWS, type FieldRows } from '@Constants/indexador';
 import type { IndiceName } from '@Constants/indices';
 import { INDEXADOR_MESSAGES } from '@Constants/messages';
-import { getEntriesById } from '@Helpers/grh';
+import { getEntriesById, getEntryGrhIds } from '@Helpers/grh';
 import {
 	checkDraft,
 	dropLeadingZeros,
 	entryToDraft,
+	getDraftPreviewEntry,
 	type EntryDraft,
 	type FieldErrors,
 } from '@Helpers/indiceDraft';
@@ -96,7 +97,9 @@ const saveEdit = async (
 
 /**
  * Holds the draft of the edit dialog. A field shows its errors once
- * it was left (or on save), then updates them on every change.
+ * it was left (or on save), then updates them on every change. The
+ * preview follows the draft, keeping the saved value of any field
+ * that cannot be read yet.
  */
 export const useIndiceEntryEditor = (
 	selection: IndiceSelection,
@@ -125,6 +128,7 @@ export const useIndiceEntryEditor = (
 		draft,
 	});
 	const isDirty = isDraftDirty(draft, entryToDraft(entry));
+	const previewEntry = getDraftPreviewEntry(entry, check.values);
 
 	const setField = (field: IndiceEntryField, value: string): void => {
 		setDraft((previous) => {
@@ -171,6 +175,7 @@ export const useIndiceEntryEditor = (
 		errors: pickTouchedErrors(check.errors, touched),
 		isDirty,
 		saving,
+		previewGrhIds: getEntryGrhIds(previewEntry),
 		setField,
 		touchField,
 		handleSubmit,

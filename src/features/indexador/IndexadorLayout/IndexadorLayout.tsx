@@ -7,6 +7,8 @@ import {
 	useIndiceSelection,
 	type IndiceSelection,
 } from '@Features/indexador/_hooks/useIndiceSelection';
+import { getPreviewGrhIds, isDirectionalIndice } from '@Helpers/grh';
+import { useIndices } from '@Stores/indicesStore';
 import { GrhPreview } from '../GrhPreview';
 import { IndexadorFooter } from '../IndexadorFooter';
 import { IndexadorSearchBar } from '../IndexadorSearchBar';
@@ -21,11 +23,19 @@ import {
 } from './IndexadorLayout.styles';
 
 export const IndexadorLayout = (): React.ReactElement => {
-	const { selection, getSelectedEntryId, selectEntry } =
-		useIndiceSelection();
+	const {
+		selection: selectedEntry,
+		getSelectedEntryId,
+		selectEntry,
+	} = useIndiceSelection();
 	const search = useIndexadorSearch(selectEntry);
+	const indices = useIndices();
 	const [editing, setEditing] = useState<IndiceSelection | null>(null);
 	useIndexadorTextures();
+
+	const selectedIndiceData = selectedEntry
+		? indices.get(selectedEntry.indice)
+		: undefined;
 
 	return (
 		<div className={layoutStyle}>
@@ -64,10 +74,16 @@ export const IndexadorLayout = (): React.ReactElement => {
 					className={previewAreaStyle}
 					aria-label="Vista previa"
 				>
-					{selection && (
+					{selectedEntry && selectedIndiceData && (
 						<GrhPreview
-							key={`${selection.indice}-${selection.id}`}
-							selection={selection}
+							key={`${selectedEntry.indice}-${selectedEntry.id}`}
+							grhIds={getPreviewGrhIds(
+								selectedIndiceData,
+								selectedEntry.id,
+							)}
+							directional={isDirectionalIndice(
+								selectedEntry.indice,
+							)}
 						/>
 					)}
 				</section>
