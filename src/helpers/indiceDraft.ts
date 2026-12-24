@@ -150,3 +150,15 @@ export const checkDraft = ({
 		entry: null,
 	};
 };
+
+/**
+ * The entry as the preview should draw it: the original with every
+ * field that could be read from the draft. Fields with an error keep
+ * their saved value, so the preview never goes blank while typing.
+ */
+export const getDraftPreviewEntry = (
+	original: IndiceEntry,
+	values: DraftValues,
+): IndiceEntry => {
+	return { ...original, ...values } as IndiceEntry;
+};

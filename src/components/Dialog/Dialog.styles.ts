@@ -17,7 +17,7 @@ export const dialogBaseStyle = css`
 	flex-direction: column;
 	position: relative;
 	width: 100%;
-	max-height: 45rem;
+	max-height: min(45rem, 100%);
 	padding: 2.5em 1.5em 1.5em 1.5em;
 	background-color: ${theme.palette.primary.main};
 	background-image:
@@ -64,6 +64,7 @@ export const dialogSizeStyles = {
 } satisfies Record<DialogSize, string>;
 
 export const dialogHeaderStyle = css`
+	flex-shrink: 0;
 	display: flex;
 	justify-content: center;
 	align-items: center;
@@ -75,6 +76,7 @@ export const dialogHeaderStyle = css`
 `;
 
 export const dialogIconStyle = css`
+	flex-shrink: 0;
 	display: flex;
 	justify-content: center;
 	align-items: center;
@@ -93,9 +95,50 @@ export const dialogBodyStyle = css`
 	align-items: center;
 	gap: 0.75rem;
 	text-align: center;
+	flex: 1 1 auto;
+	min-height: 0;
+	overflow-y: auto;
+`;
+
+export const dialogBodyWrapperStyle = css`
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	flex: 1 1 auto;
+	min-height: 0;
+`;
+
+export const dialogScrollFadeStyle = css`
+	position: absolute;
+	bottom: 0;
+	left: 0;
+	right: 1em;
+	height: 1.5rem;
+	background: linear-gradient(
+		to top,
+		hsl(18, 12%, 12%, 80%) 0%,
+		hsl(18, 12%, 12%, 50%) 40%,
+		transparent 100%
+	);
+	// fades out toward both ends instead of stopping at a hard edge
+	mask-image: linear-gradient(
+		to right,
+		transparent 0%,
+		black 10%,
+		black 90%,
+		transparent 100%
+	);
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity 0.3s ease;
+`;
+
+export const dialogScrollFadeVisibleStyle = css`
+	opacity: 1;
 `;
 
 export const dialogFooterStyle = css`
+	flex-shrink: 0;
 	display: flex;
 	flex-direction: row;
 	justify-content: center;
@@ -104,6 +147,7 @@ export const dialogFooterStyle = css`
 `;
 
 export const dialogDividerStyle = css`
+	flex-shrink: 0;
 	border: none;
 	border-top: 1px solid ${theme.palette.divider};
 	margin: 0 0 1.5rem;

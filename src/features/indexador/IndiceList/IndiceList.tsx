@@ -12,7 +12,7 @@ import {
 import { INDICES_NAMES } from '@Constants/indices';
 import { cx } from '@emotion/css';
 import { useIndiceListNavigation } from '@Features/indexador/_hooks/useIndiceListNavigation';
-import { isEmptyEntry } from '@Helpers/grh';
+import { isAnimationEntry, isEmptyEntry } from '@Helpers/grh';
 import type { IndiceEntry } from '@Helpers/indices';
 import { useVirtualList } from '@Hooks/useVirtualList';
 import { useIndice } from '@Stores/indicesStore';
@@ -100,7 +100,7 @@ export const IndiceList = ({
 	});
 
 	const getLabel = (entry: IndiceEntry) => {
-		if (isGraficos && 'frames' in entry) {
+		if (isGraficos && isAnimationEntry(entry)) {
 			return `${entry.id} - ${ANIMATION_TAG}`;
 		}
 		if (isEmptyEntry(entry)) {

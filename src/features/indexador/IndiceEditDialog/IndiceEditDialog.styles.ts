@@ -21,6 +21,28 @@ export const formStyle = css`
 	flex-direction: column;
 	gap: 1.25rem;
 	padding-top: 0.5em;
+
+	@media (min-width: ${theme.breakpoints.values.md}em) {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		grid-template-areas: 'fields preview';
+		align-items: start;
+		column-gap: 1.5rem;
+	}
+`;
+
+export const previewStyle = css`
+	grid-area: preview;
+	flex-shrink: 0;
+	width: 100%;
+	max-width: 16rem;
+	aspect-ratio: 1;
+	margin: 0 auto;
+	overflow: hidden;
+
+	@media (min-width: ${theme.breakpoints.values.md}em) {
+		max-width: none;
+	}
 `;
 
 export const fieldsStyle = css`

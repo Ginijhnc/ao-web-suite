@@ -1,13 +1,50 @@
 import { INDICES_NAMES } from '@Constants/indices';
 import { FORM_MESSAGES } from '@Constants/messages';
 import type { IndiceEntry } from '@Helpers/indices';
+import type { GraficosIndice } from '@Types/indices';
 import { describe, expect, it } from 'vitest';
 import {
 	checkDraft,
 	dropLeadingZeros,
 	entryToDraft,
+	getDraftPreviewEntry,
 	type EntryDraft,
 } from './indiceDraft';
+
+// entries taken from the demo graficos.json
+const graficos = [
+	{
+		id: 1,
+		offX: 1273,
+		offY: 1664,
+		grafico: 'a1',
+		height: 32,
+		width: 32,
+		css: 1,
+	},
+	{ id: 9, offX: 0, offY: 0, grafico: 14034, height: 188, width: 256 },
+	{
+		id: 15,
+		offX: 411,
+		offY: 1131,
+		grafico: 'a1',
+		height: 30,
+		width: 11,
+		css: 15158,
+	},
+	{
+		id: 16,
+		offX: 422,
+		offY: 1131,
+		grafico: 'a1',
+		height: 30,
+		width: 11,
+		css: 15158,
+	},
+	{ id: 25, frames: [15, 16], velocidad: 555.5555 },
+] as GraficosIndice;
+
+const [grh1] = graficos as ReadonlyArray<IndiceEntry>;
 
 // weapons point to walk animations
 const arma1 = {
@@ -105,5 +142,21 @@ describe('dropLeadingZeros', () => {
 
 	it('keeps a grafico as typed, since it is an image name', () => {
 		expect(dropLeadingZeros('grafico', '014034')).toBe('014034');
+	});
+});
+
+describe('getDraftPreviewEntry', () => {
+	it('keeps the saved value of a field that cannot be read yet', () => {
+		if (!grh1) {
+			throw new Error('Missing test entry');
+		}
+		const { values } = checkDraft({
+			name: INDICES_NAMES.GRAFICOS,
+			draft: { ...entryToDraft(grh1), offX: '12', width: '-' },
+		});
+		expect(getDraftPreviewEntry(grh1, values)).toMatchObject({
+			offX: 12,
+			width: 32,
+		});
 	});
 });
