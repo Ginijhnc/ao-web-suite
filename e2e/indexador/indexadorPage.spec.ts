@@ -1,7 +1,11 @@
 import { test } from '@playwright/test';
 import { assertCorruptAtlasShowsError } from './flows/indexadorCorruptAtlas';
 import { assertCropPastImageDrawsTrimmed } from './flows/indexadorCropPastImage';
-import { assertEditPreviewShowsMissingGrh } from './flows/indexadorEditPreview';
+import {
+	assertEditPreviewDrawsTheDraft,
+	assertEditPreviewFollowsTheOffsets,
+	assertEditPreviewShowsMissingGrh,
+} from './flows/indexadorEditPreview';
 import { assertEditSavesAndSurvivesReload } from './flows/indexadorEditSave';
 import { assertPreviewRendersGrhsAndAnimations } from './flows/indexadorPreview';
 import { assertSearchJumpsToTypedId } from './flows/indexadorSearch';
@@ -40,4 +44,16 @@ test('indexador: a missing Grh in the edit dialog empties the corresponding squa
 	page,
 }) => {
 	await assertEditPreviewShowsMissingGrh(page);
+});
+
+test('indexador: the edit dialog preview draws the edited crop', async ({
+	page,
+}) => {
+	await assertEditPreviewDrawsTheDraft(page);
+});
+
+test('indexador: the edit dialog preview follows the edited offsets', async ({
+	page,
+}) => {
+	await assertEditPreviewFollowsTheOffsets(page);
 });

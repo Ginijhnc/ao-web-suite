@@ -46,7 +46,7 @@ const IndiceRow = ({
 			>
 				{label}
 			</button>
-			{selected && onEdit && (
+			{selected && (
 				<button
 					type="button"
 					className={editButtonStyle}
@@ -141,15 +141,12 @@ export const IndiceList = ({
 									onSelect={() => {
 										selectEntry(entry.id);
 									}}
-									onEdit={
-										onEdit &&
-										(() => {
-											onEdit({
-												indice: name,
-												id: entry.id,
-											});
-										})
-									}
+									onEdit={() => {
+										onEdit({
+											indice: name,
+											id: entry.id,
+										});
+									}}
 									editLabel={`Editar índice ${entry.id}`}
 								/>
 							);

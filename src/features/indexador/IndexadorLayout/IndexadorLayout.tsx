@@ -59,6 +59,7 @@ export const IndexadorLayout = (): React.ReactElement => {
 					name={INDICES_NAMES.GRAFICOS}
 					selectedId={getSelectedEntryId(INDICES_NAMES.GRAFICOS)}
 					onSelect={selectEntry}
+					onEdit={setEditing}
 				/>
 			</div>
 			<div className={previewColumnStyle}>

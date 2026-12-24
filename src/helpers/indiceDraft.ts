@@ -1,9 +1,15 @@
 import type { IndiceName } from '@Constants/indices';
-import { FORM_MESSAGES } from '@Constants/messages';
+import { FORM_MESSAGES, INDEXADOR_MESSAGES } from '@Constants/messages';
 import type { IndiceEntry, IndiceEntryField } from '@Helpers/indices';
 import { INDICE_ENTRY_SCHEMAS } from '@Types/indices';
 
 const INTEGER_PATTERN = /^-?\d+$/;
+
+const NUMBER_PATTERN = /^-?\d+(\.\d+)?$/;
+
+/* a decimal written with a comma ("555,66"), as a Spanish keypad offers.
+   Índice files only use a dot, so it gets its own message */
+const DECIMAL_COMMA_PATTERN = /^-?\d+,\d+$/;
 
 // finds the zeros in front of a number ("012"), so dropLeadingZeros can remove them
 const LEADING_ZEROS_PATTERN = /(^|[^\d.])0+(?=\d)/g;
@@ -70,16 +76,59 @@ const parseInteger = (text: string): FieldParse => {
 		: { ok: false, error: FORM_MESSAGES.NOT_INTEGER };
 };
 
+const parseNumber = (text: string): FieldParse => {
+	if (NUMBER_PATTERN.test(text)) {
+		return { ok: true, value: Number(text) };
+	}
+	if (DECIMAL_COMMA_PATTERN.test(text)) {
+		return { ok: false, error: FORM_MESSAGES.DECIMAL_COMMA };
+	}
+	return { ok: false, error: FORM_MESSAGES.NOT_NUMBER };
+};
+
+const parseFrames = (text: string): FieldParse => {
+	const parts = text.split(',').map((part) => {
+		return part.trim();
+	});
+	const valid = parts.every((part) => {
+		return INTEGER_PATTERN.test(part);
+	});
+	return valid
+		? { ok: true, value: parts.map(Number) }
+		: {
+				ok: false,
+				error: INDEXADOR_MESSAGES.EDIT_FIELD_ERRORS.INVALID_FRAMES,
+			};
+};
+
+// fields that are not whole numbers, every other field is one
+const VALUE_PARSERS: Partial<
+	Record<IndiceEntryField, (text: string) => FieldParse>
+> = {
+	frames: parseFrames,
+	velocidad: parseNumber,
+};
+
 /**
  * Reads one input as the type its field holds. Every input shown is
- * required.
+ * required: css only shows up for entries that already have one.
  */
-const parseField = (raw: string): FieldParse => {
+const parseField = (field: IndiceEntryField, raw: string): FieldParse => {
 	const text = raw.trim();
 	if (text === '') {
 		return { ok: false, error: FORM_MESSAGES.REQUIRED };
 	}
-	return parseInteger(text);
+	/* a grafico made of digits names a standalone image ("14034.png") and
+	   is saved as a number. Anything else names an atlas ("a1", "x22")
+	   and is saved as a string, like the spritesheet tool writes them */
+	if (field === 'grafico') {
+		return {
+			ok: true,
+			value: INTEGER_PATTERN.test(text) ? Number(text) : text,
+		};
+	}
+	const parse = VALUE_PARSERS[field] ?? parseInteger;
+	return parse(text);
 };
 
 type ParsedDraft = {
@@ -92,7 +141,7 @@ const parseDraft = (draft: EntryDraft): ParsedDraft => {
 	const inputErrors: FieldErrors = {};
 	for (const [key, raw] of Object.entries(draft)) {
 		const field = key as IndiceEntryField;
-		const parsed = parseField(raw);
+		const parsed = parseField(field, raw);
 		if (parsed.ok) {
 			values[field] = parsed.value;
 		} else {

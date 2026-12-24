@@ -95,7 +95,9 @@ Y en `graficos.json` es:
 }
 ```
 
-El ancho y el alto no cambian, sólo el punto de origen del recorte. El campo `css` es informativo y el cliente no lo usa para dibujar, así que un Grh nuevo puede omitirlo.
+El ancho y el alto no cambian, sólo el punto de origen del recorte.
+
+El campo `css` no se usa para dibujar en el mapa, pero el cliente sí lo usa en las pantallas que muestran gráficos fuera del mapa: el inventario, la bóveda, el comercio, la herrería, la carpintería y la creación de personaje. Esas pantallas no recortan el atlas, sino que cargan la imagen original desde `graficos/css/<css>.png`. Por eso un Grh nuevo que vaya a aparecer en alguna de ellas necesita su `css`, y esa imagen tiene que estar en la carpeta `graficos/css` del cliente.
 
 Lo mismo pasa con la Poción Roja (`[OBJ38]` en el `Obj.dat`, con `GrhIndex=542`). En el `Graficos.ind` clásico (Alkon VB6) era `Grh542=1-23002-0-0-32-32`, un Grh que ocupa la imagen 23002 entera. Esa imagen quedó en la x 2952, y 2352 del atlas `a1`, así que los offsets pasan de 0, 0 a esa misma posición:
 
