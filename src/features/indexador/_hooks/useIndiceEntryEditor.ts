@@ -9,6 +9,7 @@ import { INDEXADOR_MESSAGES } from '@Constants/messages';
 import {
 	getEntriesById,
 	getEntryGrhIds,
+	getUploadedGraphicNames,
 	isAnimationEntry,
 } from '@Helpers/grh';
 import {
@@ -24,6 +25,7 @@ import type {
 	IndiceEntryField,
 	ParsedIndice,
 } from '@Helpers/indices';
+import { useGraphicsFiles } from '@Stores/graphicsStore';
 import { useIndice } from '@Stores/indicesStore';
 import type { GraficosEntry, GraficosIndice } from '@Types/indices';
 import { saveIndiceEntry } from '@Utils/indiceEdits';
@@ -152,6 +154,7 @@ export const useIndiceEntryEditor = (
 ) => {
 	const indice = useIndice(selection.indice);
 	const graficos = getGraficosEntries(useIndice(INDICES_NAMES.GRAFICOS));
+	const files = useGraphicsFiles();
 	const entry = findEntry(indice, selection.id);
 
 	const [draft, setDraft] = useState<EntryDraft>(() => {
@@ -219,6 +222,7 @@ export const useIndiceEntryEditor = (
 		rows,
 		draft,
 		errors: pickTouchedErrors(check.errors, touched),
+		graficoOptions: getUploadedGraphicNames(files),
 		isDirty,
 		saving,
 		previewGrhIds: getEntryGrhIds(previewEntry),

@@ -194,6 +194,62 @@ const theme = createTheme({
 				},
 			},
 		},
+		MuiAutocomplete: {
+			styleOverrides: {
+				popupIndicator: ({ theme: t }) => {
+					return {
+						color: t.palette.text.secondary,
+					};
+				},
+				paper: ({ theme: t }) => {
+					return {
+						backgroundColor: t.palette.background.default,
+						border: `2px solid ${t.palette.divider}`,
+						color: t.palette.text.secondary,
+						fontFamily: 'inherit',
+					};
+				},
+				listbox: ({ theme: t }) => {
+					return {
+						padding: 0,
+						maxHeight: '20rem',
+						'& .MuiAutocomplete-option': {
+							fontFamily: 'inherit',
+							fontSize: '0.875rem',
+							lineHeight: 1,
+							color: t.palette.text.secondary,
+							padding: '0.55em 0.9em',
+							minHeight: 'unset',
+						},
+						'& .MuiAutocomplete-option.Mui-focused': {
+							backgroundColor: 'hsl(25, 15%, 18%)',
+							color: t.palette.text.primary,
+						},
+						'& .MuiAutocomplete-option[aria-selected="true"]':
+							{
+								backgroundColor: 'hsl(25, 15%, 14%)',
+								color: t.palette.text.primary,
+							},
+						'& .MuiAutocomplete-option[aria-selected="true"].Mui-focused':
+							{
+								backgroundColor: 'hsl(25, 15%, 18%)',
+							},
+						'& .MuiAutocomplete-option:active': {
+							backgroundColor: 'hsl(25, 15%, 14%)',
+						},
+					};
+				},
+				noOptions: ({ theme: t }) => {
+					return {
+						fontFamily: 'inherit',
+						fontSize: '0.875rem',
+						lineHeight: 1,
+						color: t.palette.text.secondary,
+						padding: '0.85em 1em',
+					};
+				},
+			},
+		},
 	},
 	breakpoints: {
 		values: BREAKPOINTS,

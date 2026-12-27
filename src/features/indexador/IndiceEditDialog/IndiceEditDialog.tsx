@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { AutocompleteField } from '@Components/AutocompleteField';
 import { Button } from '@Components/Button';
 import { ConfirmationDialog } from '@Components/ConfirmationDialog';
 import {
@@ -40,7 +41,6 @@ type InputMode = React.HTMLAttributes<HTMLInputElement>['inputMode'];
    can be negative and a numeric pad may have no minus key, so they get
    the full keyboard. */
 const INPUT_MODES: Partial<Record<IndiceEntryField, InputMode>> = {
-	grafico: 'text',
 	velocidad: 'decimal',
 	frames: 'text',
 	offX: 'text',
@@ -87,6 +87,22 @@ const IndiceEditField = ({
 	const handleBlur = () => {
 		editor.touchField(field);
 	};
+
+	if (field === 'grafico') {
+		return (
+			<AutocompleteField
+				label={label}
+				value={value}
+				options={editor.graficoOptions}
+				error={error !== undefined}
+				helperText={helperText}
+				onChange={(next) => {
+					editor.setField(field, next);
+				}}
+				onBlur={handleBlur}
+			/>
+		);
+	}
 
 	return (
 		<TextField

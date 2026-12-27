@@ -11,6 +11,7 @@ import {
 	getEntriesById,
 	getDrawableFrame,
 	getFrameIndex,
+	getUploadedGraphicNames,
 	getGraphicFileName,
 	getMostUsedGraphicFileNames,
 	getPreviewGrhIds,
@@ -303,6 +304,23 @@ describe('getGraphicFileName', () => {
 
 	it('returns undefined when the graphic was not uploaded', () => {
 		expect(getGraphicFileName(files, 'a1')).toBeUndefined();
+	});
+});
+
+describe('getUploadedGraphicNames', () => {
+	it('puts atlases first and sorts a2 before a10 and 999 before 1000', () => {
+		const uploaded: ReadonlyArray<FileMeta> = [
+			{ name: 'a10.png', size: 1, type: 'image/png' },
+			{ name: '1000.png', size: 1, type: 'image/png' },
+			{ name: 'a2.png', size: 1, type: 'image/png' },
+			{ name: '999.png', size: 1, type: 'image/png' },
+		];
+		expect(getUploadedGraphicNames(uploaded)).toEqual([
+			'a2',
+			'a10',
+			'999',
+			'1000',
+		]);
 	});
 });
 

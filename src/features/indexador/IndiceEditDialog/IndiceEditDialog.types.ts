@@ -15,7 +15,12 @@ type IndiceEntryEditor = Exclude<
 // the part of the editor the inputs read and write
 type FieldsEditor = Pick<
 	IndiceEntryEditor,
-	'rows' | 'draft' | 'errors' | 'setField' | 'touchField'
+	| 'rows'
+	| 'draft'
+	| 'errors'
+	| 'graficoOptions'
+	| 'setField'
+	| 'touchField'
 >;
 
 export type IndiceEditFieldsProps = {

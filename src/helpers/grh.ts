@@ -231,6 +231,19 @@ const fileNameByBasenameCache = new WeakMap<
 	ReadonlyMap<string, GraphicFileName>
 >();
 
+const basenamesCache = new WeakMap<
+	ReadonlyArray<FileMeta>,
+	ReadonlyArray<string>
+>();
+
+// orders "a2" before "a10" and "999" before "1000"
+const naturalCollator = new Intl.Collator(undefined, { numeric: true });
+
+const getBasename = (fileName: string): string => {
+	const dot = fileName.lastIndexOf('.');
+	return dot === -1 ? fileName : fileName.slice(0, dot);
+};
+
 /**
  * Resolves the extension-less `grafico` field ("a0", 4006) to its IDB
  * key ("a0.png"). Basenames are unique thanks to the graphics
@@ -244,12 +257,9 @@ export const getGraphicFileName = (
 	if (!map) {
 		map = new Map(
 			files.map((file) => {
-				const dot = file.name.lastIndexOf('.');
-				const base =
-					dot === -1 ? file.name : file.name.slice(0, dot);
 				// FileMeta names come from IDB, so they are real keys
 				return [
-					base.toLowerCase(),
+					getBasename(file.name).toLowerCase(),
 					file.name as GraphicFileName,
 				] as const;
 			}),
@@ -257,6 +267,43 @@ export const getGraphicFileName = (
 		fileNameByBasenameCache.set(files, map);
 	}
 	return map.get(String(grafico).toLowerCase());
+};
+
+const DIGITS_PATTERN = /^\d+$/;
+
+/**
+ * Sorts graphic names with atlases ("a0", "x22") before standalone
+ * images ("4006"). Within each group, the numbers inside a name are
+ * compared by value, so "a2" comes before "a10" and "999" before
+ * "1000", where a plain alphabetical sort would put them the other
+ * way around.
+ */
+const compareBasenames = (first: string, second: string): number => {
+	const numericOrder =
+		Number(DIGITS_PATTERN.test(first)) -
+		Number(DIGITS_PATTERN.test(second));
+	return numericOrder || naturalCollator.compare(first, second);
+};
+
+/**
+ * The names of the uploaded graphics without their extension, which
+ * are the values a `grafico` field can take, sorted with
+ * compareBasenames.
+ */
+export const getUploadedGraphicNames = (
+	files: ReadonlyArray<FileMeta>,
+): ReadonlyArray<string> => {
+	const cached = basenamesCache.get(files);
+	if (cached) {
+		return cached;
+	}
+	const basenames = files
+		.map((file) => {
+			return getBasename(file.name);
+		})
+		.sort(compareBasenames);
+	basenamesCache.set(files, basenames);
+	return basenames;
 };
 
 export type SpriteImages =
