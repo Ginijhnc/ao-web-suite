@@ -6,6 +6,7 @@ import {
 	assertEditPreviewFollowsTheOffsets,
 	assertEditPreviewShowsMissingGrh,
 } from './flows/indexadorEditPreview';
+import { assertReuploadAndClearWarnAboutEdits } from './flows/indexadorEditReplace';
 import { assertEditSavesAndSurvivesReload } from './flows/indexadorEditSave';
 import { assertPreviewRendersGrhsAndAnimations } from './flows/indexadorPreview';
 import { assertSearchJumpsToTypedId } from './flows/indexadorSearch';
@@ -56,4 +57,10 @@ test('indexador: the edit dialog preview follows the edited offsets', async ({
 	page,
 }) => {
 	await assertEditPreviewFollowsTheOffsets(page);
+});
+
+test('indexador: re-uploading or clearing an edited índice warns before losing the edit', async ({
+	page,
+}) => {
+	await assertReuploadAndClearWarnAboutEdits(page);
 });

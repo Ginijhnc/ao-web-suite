@@ -7,7 +7,10 @@ import {
 } from '@Constants/database';
 import { DATS_ACCEPTED_EXTENSIONS } from '@Constants/dats';
 import { GRAPHICS_ACCEPTED_EXTENSIONS } from '@Constants/graphics';
-import { INDICES_ACCEPTED_EXTENSIONS } from '@Constants/indices';
+import {
+	INDICES_ACCEPTED_EXTENSIONS,
+	type IndiceName,
+} from '@Constants/indices';
 import {
 	DATS_MESSAGES,
 	GRAPHICS_MESSAGES,
@@ -15,13 +18,16 @@ import {
 	RESOURCES_MESSAGES,
 } from '@Constants/messages';
 import { useUploadStatus } from '@Contexts/UploadStatusContext';
+import { buildIndiceRecords, getIndiceBasename } from '@Helpers/indices';
 import { getDatsActions } from '@Stores/datsStore';
 import { getGraphicsActions } from '@Stores/graphicsStore';
-import { getIndicesActions } from '@Stores/indicesStore';
+import {
+	getEditedIndiceNames,
+	getIndicesActions,
+} from '@Stores/indicesStore';
 import type {
 	DatRecord,
 	FileMeta,
-	IndiceRecord,
 	ParsedUploads,
 	StoreName,
 	StoredGraphic,
@@ -89,15 +95,8 @@ const indicesConfig: FileTypeConfig = {
 		uploadSuccess: INDICES_MESSAGES.UPLOAD_SUCCESS,
 		uploadReplaced: INDICES_MESSAGES.UPLOAD_REPLACED,
 	},
-	buildRecordsFromValidation: ({ parsedIndices }) => {
-		const uploadedAt = Date.now();
-		return (parsedIndices ?? []).map((indice): IndiceRecord => {
-			return {
-				name: `${indice.name}.json`,
-				entries: indice.entries,
-				uploadedAt,
-			};
-		});
+	buildRecordsFromValidation: ({ parsedIndices, indiceTexts }) => {
+		return buildIndiceRecords(parsedIndices ?? [], indiceTexts);
 	},
 };
 
@@ -266,6 +265,24 @@ export const getReplacedNames = (
 };
 
 /**
+ * Returns the file names of the selected índices that have edits not
+ * exported yet. Replacing them would throw those edits away, so the
+ * confirmation says so. Matched case-insensitively, like the keys.
+ */
+export const getEditedReplacements = (
+	files: ReadonlyArray<File>,
+	editedNames: ReadonlySet<IndiceName>,
+): ReadonlyArray<string> => {
+	const replaced = new Set(
+		files.flatMap((f) => {
+			const name = getIndiceBasename(f.name);
+			return editedNames.has(name) ? [`${name}.json`] : [];
+		}),
+	);
+	return Array.from(replaced);
+};
+
+/**
  * Returns the stored keys that an upload matches only when casing is
  * ignored, paired with the new name. IDB keys are case-sensitive, so
  * the stored key has to be deleted or it survives the replacement.
@@ -372,6 +389,52 @@ const buildReplaceMessage = (
 };
 
 /**
+ * Builds the "Borrar" dialog text. Clearing índices with edits not
+ * exported yet gets a stronger warning, since those edits are lost.
+ */
+export const buildClearMessage = (
+	fileType: FileType,
+	editedNames: ReadonlySet<IndiceName>,
+): string => {
+	if (fileType !== FILE_TYPES.INDICES || editedNames.size === 0) {
+		return RESOURCES_MESSAGES.CLEAR_CONFIRM(fileType);
+	}
+	const fileNames = [...editedNames].sort().map((name) => {
+		return `${name}.json`;
+	});
+	return INDICES_MESSAGES.CLEAR_UNEXPORTED_CHANGES_CONFIRM(
+		truncateNameList(fileNames),
+	);
+};
+
+/**
+ * Builds the replace dialog text. Replacing an índice with edits not
+ * exported yet gets a stronger warning, since those edits are lost.
+ */
+const buildConfirmMessage = (
+	fileType: FileType,
+	files: ReadonlyArray<File>,
+	existingKeys: ReadonlyArray<string>,
+	replacedNames: ReadonlyArray<string>,
+): string => {
+	const editedNames =
+		fileType === FILE_TYPES.INDICES
+			? getEditedReplacements(files, getEditedIndiceNames())
+			: [];
+	if (editedNames.length > 0) {
+		return INDICES_MESSAGES.UPLOAD_REPLACE_EDITED_CONFIRM(
+			truncateNameList(editedNames),
+		);
+	}
+	return buildReplaceMessage(
+		fileType,
+		files,
+		existingKeys,
+		replacedNames,
+	);
+};
+
+/**
  * Separated from the file-input change handler so the handler only
  * owns the input lifecycle (reading files, resetting the value) and
  * not the validate-persist-notify flow.
@@ -390,6 +453,7 @@ const runUpload = async (
 
 	const parsed: ParsedUploads = {
 		parsedIndices: result.parsedIndices,
+		indiceTexts: result.indiceTexts,
 		parsedDats: result.parsedDats,
 	};
 	const replacedNames = getReplacedNames(
@@ -402,7 +466,7 @@ const runUpload = async (
 			fileType,
 			fileArray,
 			existingKeys: result.existingKeys ?? [],
-			confirmMessage: buildReplaceMessage(
+			confirmMessage: buildConfirmMessage(
 				fileType,
 				fileArray,
 				result.existingKeys ?? [],

@@ -68,6 +68,13 @@ const hydrateIndices = async (): Promise<void> => {
 	const indiceRecords = await getAll<IndiceRecord>(
 		DB_STORE_NAMES.INDICES,
 	);
+	const editedNames = indiceRecords
+		.filter((r) => {
+			return r.editedAt !== undefined;
+		})
+		.map((r) => {
+			return getIndiceBasename(r.name);
+		});
 	getIndicesActions().setIndices(
 		indiceRecords.map((r) => {
 			return {
@@ -75,6 +82,7 @@ const hydrateIndices = async (): Promise<void> => {
 				entries: r.entries,
 			} as ParsedIndice;
 		}),
+		new Set(editedNames),
 	);
 };
 
