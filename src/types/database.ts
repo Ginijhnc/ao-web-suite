@@ -24,6 +24,13 @@ export type IndiceRecord = {
 	name: string;
 	entries: ParsedIndice['entries'];
 	uploadedAt: number;
+	/**
+	 * File text as uploaded, or as last exported. Kept so an export
+	 * only changes the lines of edited entries.
+	 */
+	rawText: string;
+	/** Set by an Indexador edit, removed by an export or a re-upload. */
+	editedAt?: number;
 };
 
 export type DatRecord = {
@@ -59,6 +66,8 @@ export type DeleteResult =
  */
 export type ParsedUploads = {
 	parsedIndices?: ReadonlyArray<ParsedIndice>;
+	/** Text of each uploaded índice file, keyed by índice name. */
+	indiceTexts?: ReadonlyMap<string, string>;
 	parsedDats?: ReadonlyArray<ParsedDat>;
 };
 

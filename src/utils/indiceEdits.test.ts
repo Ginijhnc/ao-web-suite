@@ -34,6 +34,7 @@ const storedArmas = (
 			name: 'armas.json',
 			entries: armas.entries,
 			uploadedAt: 1,
+			rawText: '[]',
 			...overrides,
 		},
 	};
@@ -63,7 +64,7 @@ describe('saveIndiceEntry', () => {
 		getIndicesActions().setIndices([armas]);
 	});
 
-	it('updates the store once saved', async () => {
+	it('updates the store and marks the índice as edited once saved', async () => {
 		getRecordMock.mockResolvedValue(storedArmas());
 		writeFilesMock.mockResolvedValue(undefined);
 
@@ -79,11 +80,17 @@ describe('saveIndiceEntry', () => {
 			useIndicesStore.getState().indices.get(INDICES_NAMES.ARMAS)
 				?.entries,
 		).toEqual(expectedEntries);
+		expect(useIndicesStore.getState().editedNames).toEqual(
+			new Set([INDICES_NAMES.ARMAS]),
+		);
 		const [, [written]] = writeFilesMock.mock.calls[0] as [
 			unknown,
 			[IndiceRecord],
 		];
 		expect(written.entries).toEqual(expectedEntries);
+		// the original text must survive, the export is built from it
+		expect(written.rawText).toBe('[]');
+		expect(written.editedAt).toEqual(expect.any(Number));
 	});
 
 	it('does not update the store when the IDB write fails', async () => {
@@ -95,5 +102,6 @@ describe('saveIndiceEntry', () => {
 		).rejects.toThrow('QuotaExceededError');
 
 		expect(getStoredArma(3)).toMatchObject({ up: 4725 });
+		expect(useIndicesStore.getState().editedNames.size).toBe(0);
 	});
 });

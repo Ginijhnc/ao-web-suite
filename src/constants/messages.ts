@@ -82,6 +82,12 @@ export const INDICES_MESSAGES = {
 	DUPLICATE_FIELDS: (fileName: string) => {
 		return `"${fileName}" contiene campos duplicados dentro de una misma entrada. Revisá los logs para más información.`;
 	},
+	UPLOAD_REPLACE_EDITED_CONFIRM: (names: string) => {
+		return `Hay cambios sin exportar en ${names} que se perderán al reemplazar. ¿Continuar?`;
+	},
+	CLEAR_UNEXPORTED_CHANGES_CONFIRM: (names: string) => {
+		return `Hay cambios sin exportar en ${names} que se van a perder. ¿Borrar igual?`;
+	},
 } as const;
 
 export const INDEXADOR_MESSAGES = {

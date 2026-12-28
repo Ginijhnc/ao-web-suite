@@ -8,16 +8,12 @@ import {
 	INDICES_MESSAGES,
 	RESOURCES_MESSAGES,
 } from '@Constants/messages';
+import { buildIndiceRecords } from '@Helpers/indices';
 import { useMountEffect } from '@Hooks/useMountEffect';
 import { getDatsActions } from '@Stores/datsStore';
 import { getGraphicsActions } from '@Stores/graphicsStore';
 import { getIndicesActions } from '@Stores/indicesStore';
-import type {
-	DatRecord,
-	FileMeta,
-	IndiceRecord,
-	StoredGraphic,
-} from '@Types/database';
+import type { DatRecord, FileMeta, StoredGraphic } from '@Types/database';
 import { writeFiles } from '@Utils/database';
 import { log } from '@Utils/logger';
 import { clearTextureCache } from '@Utils/textureCache';
@@ -118,15 +114,9 @@ const uploadIndices = async (
 		Toast.error(result.message);
 		return;
 	}
-	const uploadedAt = Date.now();
-	const records = (result.parsedIndices ?? []).map(
-		(indice): IndiceRecord => {
-			return {
-				name: `${indice.name}.json`,
-				entries: indice.entries,
-				uploadedAt,
-			};
-		},
+	const records = buildIndiceRecords(
+		result.parsedIndices ?? [],
+		result.indiceTexts,
 	);
 	await writeFiles(DB_STORE_NAMES.INDICES, records);
 	getIndicesActions().upsertIndices(result.parsedIndices ?? []);

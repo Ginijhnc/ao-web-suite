@@ -12,16 +12,18 @@ import {
 	INDICES_ACCEPTED_EXTENSIONS,
 	INDICES_NAMES,
 } from '@Constants/indices';
-import { RESOURCES_MESSAGES } from '@Constants/messages';
 import { ROUTES } from '@Constants/routes';
 import { HOME_SELECTORS } from '@Constants/selectors';
-import { useFileUploader } from '@Features/home/_hooks/useFileUploader';
+import {
+	buildClearMessage,
+	useFileUploader,
+} from '@Features/home/_hooks/useFileUploader';
 import { useAppNavigate } from '@Hooks/useAppNavigate';
 import { useAssetsReady } from '@Hooks/useAssetsReady';
 import { useDisclosure } from '@Hooks/useDisclosure';
 import { useDats } from '@Stores/datsStore';
 import { useGraphicsFiles } from '@Stores/graphicsStore';
-import { useIndices } from '@Stores/indicesStore';
+import { useEditedIndiceNames, useIndices } from '@Stores/indicesStore';
 import {
 	prefetchIndexadorPage,
 	prefetchOverviewPage,
@@ -152,6 +154,7 @@ export const HomeUploaders = (): React.ReactElement => {
 	const graphicsFiles = useGraphicsFiles();
 	const dats = useDats();
 	const indices = useIndices();
+	const editedIndiceNames = useEditedIndiceNames();
 	const navigate = useAppNavigate();
 	const isDashboardEnabled = useAssetsReady();
 
@@ -227,7 +230,7 @@ export const HomeUploaders = (): React.ReactElement => {
 			<ConfirmationDialog
 				open={isDeleteConfirmationOpen}
 				title={`Borrar ${selected.toLowerCase()}`}
-				message={RESOURCES_MESSAGES.CLEAR_CONFIRM(selected)}
+				message={buildClearMessage(selected, editedIndiceNames)}
 				confirmLabel="Borrar"
 				onConfirm={handleConfirmClear}
 				onCancel={onDeleteConfirmationClose}

@@ -84,7 +84,15 @@ const buildParseErrorMessage = (
 };
 
 type OneFileResult =
-	| { valid: true; indice: ParsedIndice }
+	| {
+			valid: true;
+			indice: ParsedIndice;
+			/**
+			 * The file text as uploaded. Stored with the record, so an
+			 * export only changes the lines of edited entries.
+			 */
+			rawText: string;
+	  }
 	| { valid: false; message: string };
 
 /**
@@ -113,7 +121,7 @@ export const validateOneFile = async (
 
 	const parsed = parseIndiceFile(file.name, text);
 	if (parsed.success) {
-		return { valid: true, indice: parsed.parsed };
+		return { valid: true, indice: parsed.parsed, rawText: text };
 	}
 
 	const message = buildParseErrorMessage(file.name, parsed.reason);
@@ -132,6 +140,7 @@ const validateFilesSequentially = (
 	files: ReadonlyArray<File>,
 	index: number,
 	accumulated: Array<ParsedIndice>,
+	texts: Map<string, string>,
 ): Promise<ValidationResult> => {
 	const file = files[index];
 
@@ -139,6 +148,7 @@ const validateFilesSequentially = (
 		return Promise.resolve({
 			valid: true,
 			parsedIndices: accumulated,
+			indiceTexts: texts,
 		});
 	}
 
@@ -147,7 +157,13 @@ const validateFilesSequentially = (
 			return result;
 		}
 		accumulated.push(result.indice);
-		return validateFilesSequentially(files, index + 1, accumulated);
+		texts.set(result.indice.name, result.rawText);
+		return validateFilesSequentially(
+			files,
+			index + 1,
+			accumulated,
+			texts,
+		);
 	});
 };
 
@@ -169,7 +185,12 @@ export const validateIndicesFiles = async (
 		return known;
 	}
 
-	const result = await validateFilesSequentially(files, 0, []);
+	const result = await validateFilesSequentially(
+		files,
+		0,
+		[],
+		new Map(),
+	);
 	if (!result.valid) {
 		return result;
 	}
@@ -178,6 +199,7 @@ export const validateIndicesFiles = async (
 	return {
 		valid: true,
 		parsedIndices: result.parsedIndices,
+		indiceTexts: result.indiceTexts,
 		existingKeys,
 	};
 };

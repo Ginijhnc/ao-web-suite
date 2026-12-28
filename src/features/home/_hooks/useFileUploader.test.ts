@@ -1,12 +1,15 @@
 import { FILE_TYPES } from '@Constants/database';
 import type { FileType } from '@Constants/database';
+import { INDICES_MESSAGES, RESOURCES_MESSAGES } from '@Constants/messages';
 import { UploadStatusProvider } from '@Contexts/UploadStatusContext';
 import type { ParsedDat } from '@Helpers/dats';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ValidationResult } from '@Types/database';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import {
+	buildClearMessage,
 	getCaseRenames,
+	getEditedReplacements,
 	getReplacedNames,
 	useFileUploader,
 } from './useFileUploader';
@@ -276,5 +279,74 @@ describe('getCaseRenames', () => {
 		expect(getCaseRenames(files, ['a0.png', '4006.png'])).toEqual([
 			{ from: 'a0.png', to: 'A0.png' },
 		]);
+	});
+});
+
+describe('getEditedReplacements', () => {
+	it('reports a selected índice that has edits not exported yet', () => {
+		const files = [{ name: 'armas.json' } as File];
+		expect(getEditedReplacements(files, new Set(['armas']))).toEqual([
+			'armas.json',
+		]);
+	});
+
+	it('matches the selected file case-insensitively', () => {
+		const files = [{ name: 'Armas.JSON' } as File];
+		expect(getEditedReplacements(files, new Set(['armas']))).toEqual([
+			'armas.json',
+		]);
+	});
+
+	it('returns an empty array when nothing was edited', () => {
+		const files = [{ name: 'armas.json' } as File];
+		expect(getEditedReplacements(files, new Set())).toEqual([]);
+	});
+
+	it('only reports the selected índices that were edited', () => {
+		const files = [
+			{ name: 'armas.json' } as File,
+			{ name: 'cabezas.json' } as File,
+			{ name: 'cuerpos.json' } as File,
+		];
+		expect(
+			getEditedReplacements(files, new Set(['cabezas', 'fxs'])),
+		).toEqual(['cabezas.json']);
+	});
+
+	it('reports an edited índice once when it was selected twice', () => {
+		const files = [
+			{ name: 'cabezas.json' } as File,
+			{ name: 'CABEZAS.JSON' } as File,
+		];
+		expect(getEditedReplacements(files, new Set(['cabezas']))).toEqual(
+			['cabezas.json'],
+		);
+	});
+});
+
+describe('buildClearMessage', () => {
+	it('warns about unexported edits when clearing edited índices', () => {
+		expect(
+			buildClearMessage(
+				FILE_TYPES.INDICES,
+				new Set(['cuerpos', 'armas']),
+			),
+		).toBe(
+			INDICES_MESSAGES.CLEAR_UNEXPORTED_CHANGES_CONFIRM(
+				'armas.json, cuerpos.json',
+			),
+		);
+	});
+
+	it('uses the generic message when no índice was edited', () => {
+		expect(buildClearMessage(FILE_TYPES.INDICES, new Set())).toBe(
+			RESOURCES_MESSAGES.CLEAR_CONFIRM(FILE_TYPES.INDICES),
+		);
+	});
+
+	it('uses the generic message for dats even with edited índices', () => {
+		expect(
+			buildClearMessage(FILE_TYPES.DATS, new Set(['armas'])),
+		).toBe(RESOURCES_MESSAGES.CLEAR_CONFIRM(FILE_TYPES.DATS));
 	});
 });

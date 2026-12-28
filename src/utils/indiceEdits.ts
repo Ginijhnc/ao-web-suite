@@ -35,6 +35,7 @@ export const saveIndiceEntry = async (
 			...record,
 			// entries keep the shape of the índice they came from
 			entries: entries as IndiceRecord['entries'],
+			editedAt: Date.now(),
 		},
 	]);
 	getIndicesActions().updateEntry(name, entry);

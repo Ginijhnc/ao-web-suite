@@ -1,4 +1,5 @@
 import type { IndiceName } from '@Constants/indices';
+import type { IndiceRecord } from '@Types/database';
 import { INDICE_SCHEMAS, type IndiceEntriesByName } from '@Types/indices';
 import type { ValueOf } from '@Types/utility-types';
 
@@ -27,6 +28,29 @@ export const stripZeroSentinels = (
 ): ReadonlyArray<unknown> => {
 	return raw.filter((entry) => {
 		return entry !== 0;
+	});
+};
+
+/**
+ * Builds the IDB records of freshly uploaded índices. They start
+ * without `editedAt`, so an upload clears any edit still pending.
+ */
+export const buildIndiceRecords = (
+	parsedIndices: ReadonlyArray<ParsedIndice>,
+	indiceTexts: ReadonlyMap<string, string> | undefined,
+): ReadonlyArray<IndiceRecord> => {
+	const uploadedAt = Date.now();
+	return parsedIndices.map((indice): IndiceRecord => {
+		const rawText = indiceTexts?.get(indice.name);
+		if (rawText === undefined) {
+			throw new Error(`Missing the uploaded text of ${indice.name}`);
+		}
+		return {
+			name: `${indice.name}.json`,
+			entries: indice.entries,
+			uploadedAt,
+			rawText,
+		};
 	});
 };
 
